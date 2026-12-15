@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prática Penal OAB</title>
-<meta name="claude:search" content="Plataforma de aula de prática penal para a 2ª fase da OAB (FGV): treino relâmpago de identificação da peça, biblioteca de peças com estrutura e fundamentos, simulados no formato FGV com cronômetro de 5 horas e correção por IA de peças manuscritas fotografadas. Inclui banco de teses defensivas, histórico das peças cobradas, ranking da turma e plano de semestre. Visual de folha de resposta pautada com caneta azul e marca-texto.">
+<title>Prática Penal</title>
+<meta name="claude:search" content="Plataforma da disciplina de Prática Penal para alunos que começam do zero: mapa interativo do processo penal do fato à execução, trilha de 13 lições com exemplos e testes, glossário, treino de identificação da peça, biblioteca de peças, simulados com espelho e correção por IA de peças manuscritas fotografadas. Inclui banco de teses, histórico das peças cobradas na 2ª fase da OAB, ranking da turma e plano de ensino de 18 semanas. Visual de folha pautada com caneta azul e marca-texto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
 --bg:light-dark(#ffffff,#130a0d);--ink:light-dark(#16110f,#f4ecee);--mute:light-dark(#5d5458,#b9aab0);
 --wine:#7a1027;--wine2:light-dark(#5c0b1d,#3a0812);--paper:light-dark(#fffdf7,#1c1316);--rule:light-dark(#c9d6f2,#36304a);
 --pen:light-dark(#1d3fae,#9db2ff);--hl:light-dark(#ffe45c,rgba(255,220,70,.32));--line:light-dark(#e6dfe1,#3a2c31);
---card:light-dark(#faf6f7,#1d1317);--ok:light-dark(#0d7a3e,#5fd38e);--bad:light-dark(#b3261e,#ff8a80)}
+--card:light-dark(#faf6f7,#1d1317);--acc:light-dark(#7a1027,#ff8fa6);--ok:light-dark(#0d7a3e,#5fd38e);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -58,9 +58,7 @@ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 3
 .score strong{color:var(--ink);font-size:17px}
 .figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 .figs div{padding:16px 12px;border-right:1px solid var(--line)}.figs div:last-child{border:0}
-.figs b{display:block;font-family:Archivo,sans-serif;font-size:clamp(26px,3.5vw,40px);font-weight:800;color:var(--wine)}
-:root[data-theme=dark] .figs b{color:#ff8fa6}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .figs b{color:#ff8fa6}}
+.figs b{display:block;font-family:Archivo,sans-serif;font-size:clamp(26px,3.5vw,40px);font-weight:800;color:var(--acc)}
 .figs span{font-size:14px;color:var(--mute)}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
 .mods a{display:block;text-decoration:none;padding:18px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
@@ -79,7 +77,7 @@ ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
 .cases button{text-align:left;font-weight:500;padding:14px;border-color:var(--line);background:var(--card);min-height:96px}
 .cases button small{display:block;color:var(--mute);font-weight:400}
 .enun{font-family:Georgia,serif;font-size:17px;line-height:1.65;background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:10px}
-.timer{font-family:Archivo,sans-serif;font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:1px;color:var(--wine)}
+.timer{font-family:Archivo,sans-serif;font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:1px;color:var(--acc)}
 .espelho{width:100%;border-collapse:collapse;font-size:15px}
 .espelho td,.espelho th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .espelho td:last-child,.espelho th:last-child{text-align:right;white-space:nowrap}
@@ -100,31 +98,52 @@ ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
 .lb{width:100%;border-collapse:collapse}.lb td,.lb th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}.lb td:not(:nth-child(2)),.lb th:not(:nth-child(2)){text-align:right}
 .scroll{overflow-x:auto}
 .warn{border-left:4px solid var(--wine);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0}
+.tl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px 0;padding-bottom:6px}
+.tl button{flex:none;scroll-snap-align:start;border:0;border-radius:0;background:transparent;color:#fff;width:132px;text-align:left;padding:42px 12px 6px 0;position:relative;font-weight:600;font-size:15px;line-height:1.25}
+.tl button:before{content:"";position:absolute;top:16px;left:0;right:0;height:3px;background:rgba(255,255,255,.35)}
+.tl button:after{content:attr(data-n);position:absolute;top:0;left:0;width:34px;height:34px;border-radius:50%;background:var(--wine);border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:14px}
+.tl button[aria-pressed=true]{color:#ffe45c}.tl button[aria-pressed=true]:after{background:#ffe45c;border-color:#ffe45c;color:#16110f}
+.hero .sheet p{color:var(--ink)}.hero .sheet p.hand{color:var(--pen)}
+.stage{min-height:0}.stg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.stage .hand{font-size:23px}
+.stage button:not(.pri){background:var(--paper)}
+.prog{min-width:200px}.prog b{display:block;font-family:Archivo,sans-serif;font-size:22px}.prog span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.path button{text-align:left;font-weight:400;border-color:var(--line);background:var(--card);padding:14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:start}
+.path .n{grid-row:span 2;width:34px;height:34px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font-weight:700;color:var(--acc)}
+.path button.done .n{background:var(--acc);color:var(--bg)}
+.path small{color:var(--mute);font-size:14px;line-height:1.4}
+.lesson p{font-size:17px}.lesson .lead{font-size:19px}
+.ex{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0 18px}
+.qz{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.qz p{margin:0 0 4px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 24px;margin:0}
+.gloss div{border-top:1px solid var(--line);padding-top:8px}.gloss dt{font-weight:700}.gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.stg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.hero .grid,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs div:nth-child(3){border-right:0}}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:110px minmax(0,1fr) 28px}.sheet{padding-left:48px}.sheet:before{left:38px}.sheet .ln{width:32px}header b{display:none}}
 @media(prefers-reduced-motion:no-preference){.opts button{transition:background .15s}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Prática Penal OAB</b>
+<header><div class="wrap"><b>Prática Penal</b>
 <nav id="nav">
-<a href="#inicio">Início</a><a href="#pecas">Peças</a><a href="#simulado">Simulado</a><a href="#corrigir">Correção manuscrita</a><a href="#teses">Teses</a><a href="#historico">Histórico FGV</a><a href="#turma">Turma</a><a href="#plano">Plano do semestre</a>
+<a href="#inicio">Início</a><a href="#trilha">Trilha</a><a href="#treino">Qual é a peça?</a><a href="#pecas">Peças</a><a href="#simulado">Simulado</a><a href="#corrigir">Correção manuscrita</a><a href="#teses">Teses</a><a href="#historico">Histórico FGV</a><a href="#turma">Turma</a><a href="#plano">Plano de ensino</a>
 </nav></div></header>
 
 <main>
-<!-- INÍCIO -->
 <section class="view" id="v-inicio">
-<div class="hero band"><div class="wrap grid">
-<div>
-<h1>Qual é a peça?</h1>
-<p>Na 2ª fase de Penal, errar a peça zera os 5 pontos dela. Por isso a aula começa assim: um caso, poucos segundos, uma escolha. Cada acerto vale 10 pontos no ranking da turma.</p>
-<p>Depois, a peça é escrita à mão, como na FGV, fotografada e corrigida item a item pelo espelho.</p>
-<div class="row"><a href="#simulado"><button class="pri" style="background:#fff;color:var(--wine);border-color:#fff">Abrir simulado</button></a><a href="#corrigir"><button style="color:#fff;border-color:#fff">Corrigir peça manuscrita</button></a></div>
-</div>
-<div class="sheet drill" id="drill" aria-live="polite"></div>
+<div class="hero band"><div class="wrap">
+<h1>Do fato à execução: o caminho do processo penal</h1>
+<p>Toda peça nasce de um momento do processo. Toque em cada etapa para ver o que acontece nela, quem atua e qual peça a defesa usa ali. Este mapa é a base da disciplina.</p>
+<div class="tl" id="tl" role="group" aria-label="Etapas do processo penal"></div>
+<div class="sheet stage" id="stage" aria-live="polite"></div>
 </div></div>
 <div class="band"><div class="wrap">
-<h2>A prova em cinco números</h2>
+<div class="row" style="justify-content:space-between;align-items:end"><div><h2>Trilha da disciplina</h2><p>São 13 lições, do zero até a peça pronta. Cada uma tem explicação, exemplo, os artigos para marcar no código e um teste rápido. Siga a ordem.</p></div><div class="prog" aria-label="Progresso na trilha"><b id="progTxt">0 de 13</b><span><i id="progBar"></i></span></div></div>
+<div class="path" id="path"></div>
+</div></div>
+<div class="band" style="background:var(--card)"><div class="wrap">
+<h2>Meta final: a 2ª fase da OAB</h2>
+<p>A disciplina forma para a advocacia criminal e, de quebra, prepara para a prova da OAB. Na 2ª fase, a FGV cobra uma peça e quatro questões, tudo escrito à mão.</p>
 <div class="figs">
 <div><b>5,00</b><span>peça profissional</span></div>
 <div><b>4 × 1,25</b><span>questões discursivas</span></div>
@@ -134,15 +153,29 @@ ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
 </div>
 <p class="note">Confira sempre o edital do exame vigente: limites de linhas, regras de consulta à legislação e de identificação mudam pouco, mas mudam.</p>
 <div class="mods">
-<a href="#pecas"><h3>Biblioteca de peças</h3><p>Cabimento, fundamento, prazo, endereçamento e esqueleto pronto para copiar à mão.</p></a>
-<a href="#simulado"><h3>Simulado FGV</h3><p>Casos no estilo da banca, cronômetro de 5 horas e espelho de correção com pontuação.</p></a>
-<a href="#corrigir"><h3>Correção manuscrita</h3><p>Fotografe as folhas: a IA transcreve, aplica o espelho e aponta riscos de identificação.</p></a>
-<a href="#teses"><h3>Banco de teses</h3><p>Cartões com as teses defensivas que mais pontuam, com artigo e súmula.</p></a>
-<a href="#historico"><h3>Histórico FGV</h3><p>O que a banca cobrou nos últimos exames e quais peças mais se repetem.</p></a>
-<a href="#plano"><h3>Plano do semestre</h3><p>16 semanas de aula com rotina de sala invertida, escrita e devolutiva.</p></a>
+<a href="#trilha"><h3>1. Aprender</h3><p>A trilha de lições, com glossário para quem nunca viu um processo penal.</p></a>
+<a href="#treino"><h3>2. Identificar a peça</h3><p>Treino rápido: um caso, quatro opções. Depois da lição 5 fica fácil.</p></a>
+<a href="#pecas"><h3>3. Conhecer as peças</h3><p>Cabimento, fundamento, prazo, endereçamento e esqueleto de cada peça.</p></a>
+<a href="#simulado"><h3>4. Escrever à mão</h3><p>Casos completos com cronômetro e espelho de correção.</p></a>
+<a href="#corrigir"><h3>5. Receber a correção</h3><p>Fotografe as folhas: a IA transcreve e aplica o espelho item a item.</p></a>
+<a href="#plano"><h3>Plano de ensino</h3><p>Ementa, objetivos, avaliação e cronograma de 18 semanas.</p></a>
 </div>
 </div></div>
 </section>
+
+<section class="view band" id="v-trilha"><div class="wrap">
+<div class="two"><div><h2 style="font-size:26px">Lições</h2><div class="list" id="licList"></div></div><div class="panel lesson" id="licBox"></div></div>
+<h2 style="margin-top:40px">Glossário</h2>
+<p>As palavras que aparecem em toda aula. Se uma lição usar um termo que você não conhece, procure aqui.</p>
+<input type="text" id="gBusca" placeholder="Buscar termo" style="max-width:420px;margin-bottom:14px">
+<dl class="gloss" id="gloss"></dl>
+</div></section>
+
+<section class="view band" id="v-treino"><div class="wrap">
+<div class="two" style="align-items:start"><div><h2>Qual é a peça?</h2><p>Na prática e na prova, errar a peça põe tudo a perder: na OAB, a peça inadequada vale zero. Leia o caso, localize o momento do processo e escolha. Cada acerto vale 10 pontos no ranking da turma.</p><p class="note">Ainda não fez a lição 5 (o procedimento comum)? Comece por ela: é o que torna este treino fácil.</p></div>
+<div class="sheet drill" id="drill" aria-live="polite"></div></div>
+</div></section>
+
 
 <!-- PEÇAS -->
 <section class="view band" id="v-pecas"><div class="wrap">
@@ -203,20 +236,43 @@ ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
 <!-- TURMA -->
 <section class="view band" id="v-turma"><div class="wrap">
 <h2>Ranking da turma</h2>
-<p>Pontos: 10 por peça identificada corretamente; nota da correção × 20 em cada simulado corrigido. Seu nome e sua pontuação aparecem para a turma.</p>
+<p>Pontos: 30 por lição concluída; 10 por peça identificada corretamente; nota da correção × 20 em cada simulado corrigido. Seu nome e sua pontuação aparecem para a turma.</p>
 <div class="two">
 <div class="panel" id="meBox"></div>
-<div class="scroll"><div id="lbStatus" class="note"></div><table class="lb" id="lb"><thead><tr><th>#</th><th>Aluno</th><th>Pontos</th><th>Simulados</th><th>Média</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><div id="lbStatus" class="note"></div><table class="lb" id="lb"><thead><tr><th>#</th><th>Aluno</th><th>Pontos</th><th>Lições</th><th>Simulados</th><th>Média</th></tr></thead><tbody></tbody></table></div>
 </div>
 </div></section>
 
-<!-- PLANO -->
 <section class="view band" id="v-plano"><div class="wrap">
-<h2>Semestre em 16 semanas, com a mão escrevendo toda semana</h2>
-<p>Cada aula segue o mesmo ciclo: 15 minutos de "Qual é a peça?" no celular, valendo ranking; 40 minutos de tese com caso real; 60 minutos de escrita manuscrita; devolutiva com o espelho e a correção por IA até a aula seguinte.</p>
-<div class="warn"><b>Para a turma usar:</b> compartilhe esta página com os alunos como Colaborador. Assim cada um entra com a própria conta, pontua no ranking e você vê a evolução de todos na aba Turma.</div>
+<h2>Plano de ensino: Prática Penal</h2>
+<p>Uma proposta para adaptar ao projeto pedagógico do curso. A ordem segue a trilha: primeiro entender o processo, depois escolher a peça, por fim escrevê-la à mão.</p>
+<div class="two" style="margin-top:18px">
+<div>
+<h3>Ementa</h3>
+<p>Prática jurídica no processo penal: persecução penal, inquérito policial, ação penal, competência, procedimentos, provas e nulidades, teoria do crime aplicada à defesa, sentença e dosimetria da pena, prisões e medidas cautelares, Tribunal do Júri, recursos, execução penal e ações autônomas de impugnação. Elaboração de peças processuais penais.</p>
+<h3>Objetivo geral</h3>
+<p>Tornar o aluno capaz de reconhecer o momento processual, escolher a medida cabível e redigir, à mão, a peça penal tecnicamente correta, no padrão exigido na advocacia e no Exame de Ordem.</p>
+<h3>Objetivos específicos</h3>
+<ul class="t"><li>Descrever as fases da persecução penal e os sujeitos de cada uma.</li><li>Determinar competência e endereçamento a partir de um caso.</li><li>Construir teses defensivas ligando fatos, lei e jurisprudência.</li><li>Calcular prazos processuais penais.</li><li>Redigir as principais peças: resposta à acusação, memoriais, apelação, RESE, agravo em execução, peças de liberdade, revisão criminal e queixa-crime.</li></ul>
+<h3>Metodologia</h3>
+<p>Cada aula tem três tempos. Primeiro, o conceito: a lição da trilha, lida antes da aula e retomada em sala. Depois, o caso: identificação da peça e das teses, em grupo e no treino da plataforma. Por fim, a escrita manuscrita, com correção por IA e devolutiva do professor.</p>
+</div>
+<div class="panel">
+<h3>Avaliação (sugestão)</h3>
+<div class="bar"><span>Portfólio de peças manuscritas</span><i style="width:100%"></i><b>40%</b></div>
+<div class="bar"><span>Duas provas no formato FGV</span><i style="width:100%"></i><b>40%</b></div>
+<div class="bar"><span>Trilha e treinos na plataforma</span><i style="width:50%"></i><b>20%</b></div>
+<p class="note">O portfólio reúne as peças escritas em aula ao longo do semestre. As provas têm peça e questões, com consulta à legislação sem anotações, como na OAB.</p>
+<div class="warn"><b>Para a turma usar:</b> compartilhe esta página com os alunos como Colaborador. Cada um entra com a própria conta, registra o progresso e pontua no ranking. Você acompanha tudo na aba Turma.</div>
+<h3>Bibliografia sugerida</h3>
+<ul class="t"><li>Aury Lopes Jr. Direito Processual Penal.</li><li>Renato Brasileiro de Lima. Manual de Processo Penal.</li><li>Guilherme de Souza Nucci. Manual de Processo Penal e Prática Forense Penal.</li><li>Cezar Roberto Bitencourt. Tratado de Direito Penal: parte geral.</li><li>Código Penal, Código de Processo Penal e Lei de Execução Penal atualizados, sem anotações.</li></ul>
+<p class="note">Use as edições mais recentes disponíveis na biblioteca.</p>
+</div>
+</div>
+<h2 style="margin-top:36px">Cronograma em 18 semanas</h2>
 <div class="weeks" id="weeks"></div>
 </div></section>
+
 </main>
 
 <script>
@@ -496,32 +552,145 @@ const HIST=[
 ['XXXIII','apelacao'],['XXXIV','rese'],['XXXV','apelacao'],['XXXVI','resposta'],['XXXVII','memoriais'],['XXXVIII','agravo'],['XXXIX','apelacao'],['40º','apelacao'],['41º','apelacao'],['42º','resposta'],['43º','contrarrazoes'],['44º','apelacao'],['45º','memoriais']
 ];
 
+const TL=[
+['O fato','Alguém pratica, em tese, um crime. Começa a persecução penal: o Estado passa a investigar e, se houver provas mínimas, a acusar.','Polícia, vítima, testemunhas','Art. 5º do CPP',['relaxamento','liberdade'],'l2','Se houver prisão em flagrante logo aqui, a defesa já atua: relaxamento se a prisão for ilegal, liberdade provisória se for legal mas desnecessária.'],
+['Inquérito','A polícia investiga: ouve pessoas, faz perícias, pode indiciar o suspeito. É procedimento administrativo, sem contraditório pleno, e serve para formar a opinião do acusador.','Delegado, MP, juiz das garantias','Arts. 4º a 23 do CPP',['hc'],'l2','A defesa acompanha e pode impetrar habeas corpus contra investigação abusiva.'],
+['Denúncia ou queixa','O Ministério Público oferece a denúncia (ação pública) ou a vítima, por advogado, oferece a queixa-crime (ação privada). A peça narra o fato e pede a condenação.','MP ou querelante','Arts. 24, 30 e 41 do CPP',['queixa','defesaprevia'],'l3','Na ação privada, o advogado da vítima escreve a queixa-crime. Na Lei de Drogas, antes de o juiz receber a denúncia, há a defesa prévia.'],
+['Recebimento e citação','O juiz recebe a denúncia, se não for o caso de rejeitá-la (art. 395), e manda citar o réu, que passa a responder ao processo.','Juiz, oficial de justiça','Arts. 395 e 396 do CPP',[],'l5','A partir da citação corre o prazo de 10 dias para a defesa escrita.'],
+['Resposta à acusação','Primeira defesa escrita do réu. Pode levar à absolvição sumária, quando a inocência ou a extinção da punibilidade já estão evidentes.','Defensor','Arts. 396-A e 397 do CPP',['resposta'],'l5','Peça típica deste momento: resposta à acusação.'],
+['Instrução','Audiência de instrução e julgamento: vítima, testemunhas de acusação e de defesa, peritos e, por último, o interrogatório do réu.','Juiz, partes, testemunhas','Art. 400 do CPP',[],'l6','Aqui nascem as nulidades e as provas que você vai discutir depois.'],
+['Alegações finais','Encerrada a instrução, as partes fazem alegações orais ou, em casos complexos, escrevem memoriais. É a última fala antes da sentença.','MP e defesa','Art. 403 do CPP',['memoriais'],'l8','Peça típica: memoriais. No júri, a 1ª fase termina em pronúncia, impronúncia, absolvição sumária ou desclassificação.'],
+['Sentença','O juiz absolve (art. 386) ou condena (art. 387). Na condenação, calcula a pena em três fases e fixa regime e eventuais substituições.','Juiz','Arts. 381 a 387 do CPP; art. 68 do CP',[],'l8','Se for condenação, a defesa recorre.'],
+['Recursos','A parte inconformada pede ao tribunal que reveja a decisão. Cada decisão tem seu recurso e seu prazo.','Partes, tribunal','Arts. 574 a 667 do CPP',['apelacao','contrarrazoes','rese','infringentes'],'l11','Sentença: apelação. Pronúncia e decisões do art. 581: RESE. Acórdão não unânime contra o réu: embargos infringentes.'],
+['Trânsito em julgado','Não cabe mais recurso. A condenação se torna definitiva e pode ser executada.','—','Art. 5º, LVII, da CF',['revisao'],'l12','Erro grave depois do trânsito: revisão criminal, a qualquer tempo.'],
+['Execução','O condenado cumpre a pena sob o juízo da execução: progressão de regime, remição, livramento condicional, faltas disciplinares.','Juiz da execução, MP, defesa','Lei 7.210/84 (LEP)',['agravo'],'l12','Contra decisão do juízo da execução: agravo em execução.']
+];
+
+const LICOES=[
+{id:'l1',t:'O processo penal e o papel da defesa',f:'O processo penal é o caminho obrigatório para o Estado punir alguém, e a defesa existe para garantir que esse caminho seja respeitado.',
+p:['Ninguém pode ser punido sem processo. A Constituição garante o devido processo legal, o contraditório, a ampla defesa e a presunção de inocência: o réu é considerado inocente até o trânsito em julgado da condenação.','Os personagens se repetem em todo caso. O Ministério Público acusa nos crimes de ação pública. O juiz decide, de forma imparcial. O réu é defendido por advogado ou defensor público, e nenhum acusado é processado sem defensor. A vítima pode atuar como assistente de acusação ou, na ação privada, como querelante.','A prática penal é escolher a medida certa no momento certo e escrevê-la bem. Por isso a disciplina começa pelo mapa do processo, e não pelas peças.'],
+ex:'João é acusado de furto. Ainda que todos "saibam" que foi ele, só pode ser condenado depois de citado, de se defender, de ouvir as provas contra si e de ter a sentença fundamentada.',
+arts:['Art. 5º, LIII, LIV, LV e LVII, da CF','Art. 261 do CPP','Art. 268 do CPP'],pecas:[],
+q:[['Até quando o réu é considerado inocente?',['Até o recebimento da denúncia','Até a sentença de 1º grau','Até o trânsito em julgado da condenação'],2,'Art. 5º, LVII, da CF.'],['Quem acusa nos crimes de ação penal pública?',['O delegado','O Ministério Público','O juiz'],1,'O MP é o titular da ação penal pública (art. 129, I, da CF).'],['O réu pode ser processado sem defensor?',['Sim, se for revel','Não, nenhum acusado será processado sem defensor','Sim, no rito sumaríssimo'],1,'Art. 261 do CPP.']]},
+{id:'l2',t:'Da notícia do crime ao inquérito',f:'O inquérito é a investigação da polícia: reúne elementos para que o acusador decida se há base para processar.',
+p:['Quando a polícia sabe de um crime, instaura o inquérito policial. Nele, ouve vítima, testemunhas e suspeito, requisita perícias e pode indiciar alguém. É um procedimento administrativo e escrito, sem contraditório pleno.','O prazo para concluir é de 10 dias se o investigado estiver preso e de 30 se estiver solto (art. 10 do CPP). Ao final, o delegado faz um relatório e o MP decide: oferece denúncia, pede diligências, propõe acordo de não persecução penal (art. 28-A) ou arquiva.','Ponto central para a defesa: o que se apura no inquérito, sozinho, não basta para condenar. O juiz não pode fundamentar a decisão exclusivamente nesses elementos (art. 155 do CPP), salvo provas cautelares, não repetíveis e antecipadas.'],
+ex:'Uma testemunha disse na delegacia que viu o crime, mas não foi encontrada para depor em juízo. Esse depoimento, sozinho, não sustenta a condenação.',
+arts:['Arts. 4º a 23 do CPP','Art. 10 do CPP','Art. 28-A do CPP','Art. 155 do CPP'],pecas:['hc'],
+q:[['Qual o prazo do inquérito com investigado preso, na regra do CPP?',['10 dias','30 dias','90 dias'],0,'Art. 10 do CPP: 10 dias preso, 30 dias solto.'],['O juiz pode condenar com base só no inquérito?',['Sim, se o réu confessou na delegacia','Não, salvo provas cautelares, não repetíveis e antecipadas','Sim, se o delegado indiciou'],1,'Art. 155 do CPP.'],['Quem decide se oferece denúncia na ação pública?',['O delegado','A vítima','O Ministério Público'],2,'O MP é o titular da ação penal pública.']]},
+{id:'l3',t:'Ação penal: pública e privada',f:'Quem pode levar o caso ao juiz depende do tipo de ação penal que a lei prevê para aquele crime.',
+p:['Na ação penal pública incondicionada, o MP denuncia sem depender de ninguém. Na pública condicionada, precisa da representação da vítima, feita em até 6 meses do conhecimento da autoria, ou de requisição do Ministro da Justiça.','Na ação penal privada, a própria vítima, por advogado com procuração com poderes especiais, oferece a queixa-crime. Também tem prazo de 6 meses (decadência). É o caso, em regra, dos crimes contra a honra (art. 145 do CP).','Se o MP fica inerte no prazo legal, a vítima pode oferecer queixa na ação privada subsidiária da pública (art. 29 do CPP). Toda denúncia ou queixa precisa descrever o fato com todas as circunstâncias, qualificar o acusado, classificar o crime e, se for o caso, trazer o rol de testemunhas (art. 41).'],
+ex:'Maria foi chamada de "ladra" em uma rede social. Injúria é crime de ação privada: o advogado de Maria escreve a queixa-crime dentro de 6 meses.',
+arts:['Art. 100 do CP','Art. 24 do CPP','Art. 29 do CPP','Arts. 30, 38, 41 e 44 do CPP','Art. 145 do CP'],pecas:['queixa'],
+q:[['Na ação penal privada, quem oferece a inicial?',['O MP, por denúncia','A vítima, por queixa-crime','O delegado'],1,'Art. 30 do CPP.'],['Qual o prazo, em regra, para a queixa ou a representação?',['30 dias','6 meses do conhecimento da autoria','2 anos'],1,'Art. 38 do CPP.'],['O que a procuração para a queixa precisa ter?',['Firma reconhecida','Poderes especiais e menção ao fato criminoso','Assinatura de duas testemunhas'],1,'Art. 44 do CPP.']]},
+{id:'l4',t:'Competência e endereçamento',f:'Antes de escrever, descubra a qual juiz ou tribunal a peça vai: o endereçamento errado mostra que você não entendeu o caso.',
+p:['Pergunte em ordem. Qual justiça? Federal se o crime atinge bens, serviços ou interesses da União (art. 109 da CF); nos demais casos, estadual. Qual órgão? Tribunal do Júri para crimes dolosos contra a vida; Juizado Especial Criminal para infrações de menor potencial ofensivo, com pena máxima até 2 anos; nos demais, Vara Criminal.','Qual lugar? Em regra, a comarca onde o crime se consumou (art. 70 do CPP). Qual grau? Peças do curso do processo vão ao juiz de 1º grau; as razões de recurso, a revisão criminal e o habeas corpus contra juiz vão ao Tribunal.','O endereçamento abre a peça: "Excelentíssimo Senhor Doutor Juiz de Direito da ... Vara Criminal da Comarca de ...". Use exatamente o juízo e a comarca do enunciado. Se o dado não foi dado, use reticências: nunca invente.'],
+ex:'Homicídio doloso em Vila Velha/ES: Vara do Tribunal do Júri da Comarca de Vila Velha. Furto em Vitória/ES: Vara Criminal da Comarca de Vitória. Razões de apelação: Tribunal de Justiça do Espírito Santo.',
+arts:['Art. 109 da CF','Art. 5º, XXXVIII, da CF','Art. 70 do CPP','Art. 61 da Lei 9.099/95'],pecas:[],
+q:[['Homicídio doloso consumado é julgado por qual órgão?',['Juizado Especial Criminal','Tribunal do Júri','Vara Criminal comum'],1,'Art. 5º, XXXVIII, "d", da CF.'],['Infração de menor potencial ofensivo tem pena máxima de até:',['1 ano','2 anos','4 anos'],1,'Art. 61 da Lei 9.099/95.'],['O enunciado não informa a comarca. O que fazer?',['Inventar uma comarca plausível','Usar reticências: "Comarca de ..."','Deixar o endereçamento em branco'],1,'Dado não fornecido fica com reticências; inventar pode até ser tratado como identificação na OAB.']]},
+{id:'l5',t:'O procedimento comum, passo a passo',f:'Quase todo caso segue a mesma sequência: denúncia, recebimento, citação, resposta, audiência, alegações finais e sentença.',
+p:['O rito depende da pena máxima do crime (art. 394 do CPP): ordinário se for igual ou superior a 4 anos; sumário se for inferior a 4; sumaríssimo, no Juizado, para as infrações de menor potencial ofensivo.','No ordinário: o juiz recebe a denúncia e manda citar o réu (art. 396). Em 10 dias, a defesa apresenta a resposta à acusação (art. 396-A), com teses, documentos e até 8 testemunhas. O juiz pode absolver sumariamente (art. 397) se houver excludente manifesta, se o fato evidentemente não for crime ou se a punibilidade estiver extinta.','Não sendo o caso, vem a audiência de instrução e julgamento (art. 400): vítima, testemunhas de acusação, de defesa, peritos, acareações, reconhecimentos e, por último, o interrogatório. Depois, diligências (art. 402) e alegações finais orais ou por memoriais, em 5 dias (art. 403, § 3º). Então, a sentença.'],
+ex:'Pedro foi citado em 10/03 (segunda-feira). A resposta à acusação vence em 20/03: conta-se a partir da citação, excluindo o dia do começo (Súmula 710 do STF; art. 798, § 1º, do CPP).',
+arts:['Art. 394 do CPP','Arts. 396, 396-A e 397 do CPP','Art. 400 do CPP','Art. 403 do CPP','Art. 798 do CPP'],pecas:['resposta','memoriais'],
+q:[['Qual a primeira defesa escrita depois da citação, no rito ordinário?',['Memoriais','Resposta à acusação','Apelação'],1,'Arts. 396 e 396-A do CPP.'],['Quem é ouvido por último na audiência de instrução?',['A vítima','As testemunhas de defesa','O réu, no interrogatório'],2,'Art. 400 do CPP.'],['Os memoriais são apresentados:',['Antes da audiência','Depois da instrução, em 5 dias','Depois da sentença'],1,'Art. 403, § 3º, do CPP.']]},
+{id:'l6',t:'Provas e nulidades',f:'A defesa ganha muitos casos não discutindo se o réu fez, mas mostrando que a prova não vale ou não basta.',
+p:['Cabe à acusação provar o que alega. Na dúvida, absolve-se (art. 386, VII). Provas obtidas com violação de normas constitucionais ou legais são ilícitas e devem ser desentranhadas, com as que delas derivarem (art. 157 do CPP).','Algumas provas têm forma própria. O reconhecimento de pessoas segue o art. 226: descrição prévia, colocação do suspeito ao lado de outras pessoas parecidas e auto do reconhecimento. Sem isso, não serve para condenar. A cadeia de custódia (arts. 158-A e seguintes) protege os vestígios.','Nulidade é o vício de um ato processual. Sem prejuízo demonstrado, não há nulidade (art. 563). As absolutas podem ser alegadas a qualquer tempo; as relativas precisam ser alegadas no momento certo (art. 571), sob pena de preclusão.'],
+ex:'A vítima reconheceu o réu por uma única foto mostrada na delegacia. Em juízo, disse "acho que era ele". Tese: reconhecimento inválido (art. 226) e insuficiência de provas (art. 386, VII).',
+arts:['Art. 155 do CPP','Art. 157 do CPP','Art. 226 do CPP','Arts. 158-A a 158-F do CPP','Arts. 563, 564 e 571 do CPP'],pecas:['memoriais','apelacao'],
+q:[['Prova obtida com violação de norma constitucional é:',['Válida, se for verdadeira','Ilícita e deve ser desentranhada','Válida apenas para a defesa'],1,'Art. 157 do CPP e art. 5º, LVI, da CF.'],['Na dúvida sobre a autoria, o juiz deve:',['Condenar com pena mínima','Absolver','Converter em diligência sem fim'],1,'Art. 386, VII, do CPP: in dubio pro reo.'],['Sem prejuízo demonstrado, em regra:',['Não se declara a nulidade','A nulidade é sempre declarada','O processo é extinto'],0,'Art. 563 do CPP.']]},
+{id:'l7',t:'Teoria do crime a serviço da defesa',f:'Crime é fato típico, ilícito e culpável; a tese defensiva ataca um desses degraus.',
+p:['Fato típico: conduta, resultado, nexo causal e tipicidade. A tipicidade tem um lado formal (o fato cabe no tipo) e um material (há lesão relevante ao bem jurídico). Insignificância, erro de tipo e ausência de dolo atacam aqui.','Ilicitude: o fato típico pode estar justificado por legítima defesa, estado de necessidade, estrito cumprimento do dever legal ou exercício regular de direito (art. 23 do CP).','Culpabilidade: imputabilidade (idade e saúde mental), potencial consciência da ilicitude e exigibilidade de conduta diversa. Cada degrau tem seu inciso de absolvição no art. 386 do CPP e, na resposta à acusação, no art. 397.'],
+ex:'Furto de dois desodorantes de R$ 38,00 por réu primário: falta tipicidade material (insignificância). Absolvição sumária pelo art. 397, III, ou absolvição pelo art. 386, III.',
+arts:['Arts. 13 a 25 do CP','Art. 23 do CP','Arts. 26 a 28 do CP','Art. 386 do CPP','Art. 397 do CPP'],pecas:['resposta','memoriais'],
+q:[['Legítima defesa exclui:',['A tipicidade','A ilicitude','A punibilidade'],1,'Art. 23, II, do CP.'],['A insignificância afasta:',['A tipicidade material','A culpabilidade','A competência'],0,'Lesão irrelevante ao bem jurídico: fato materialmente atípico.'],['Fato que não constitui crime leva à absolvição pelo art. 386:',['Inciso III','Inciso VII','Inciso V'],0,'Art. 386, III, do CPP.']]},
+{id:'l8',t:'Sentença e pena',f:'Se não der para absolver, a defesa luta pela menor pena, pelo regime mais brando e pela substituição.',
+p:['A pena é calculada em três fases (art. 68 do CP). Primeira: a pena-base, pelas circunstâncias do art. 59. Segunda: agravantes e atenuantes, como a menoridade relativa e a confissão (art. 65), sem sair dos limites da pena (Súmula 231 do STJ). Terceira: causas de aumento e de diminuição, como a tentativa.','Depois, o regime inicial (art. 33): acima de 8 anos, fechado; de 4 a 8, semiaberto; até 4, aberto, para não reincidentes. Gravidade abstrata do crime não justifica regime mais severo (Súmulas 718 e 719 do STF; 440 do STJ).','Por fim, a substituição por penas restritivas de direitos (art. 44), para pena até 4 anos sem violência ou grave ameaça, e a suspensão condicional da pena (art. 77). Esse conjunto é o pedido subsidiário que acompanha quase todo memorial e apelação.'],
+ex:'Réu de 20 anos, primário, condenado por roubo simples: pena-base no mínimo de 4 anos, atenuante da menoridade (art. 65, I) reconhecida, regime aberto (art. 33, § 2º, "c").',
+arts:['Arts. 59 e 68 do CP','Arts. 61 a 66 do CP','Art. 33 do CP','Art. 44 do CP','Art. 77 do CP','Arts. 386 e 387 do CPP'],pecas:['memoriais','apelacao'],
+q:[['Quantas fases tem a dosimetria da pena?',['Duas','Três','Quatro'],1,'Art. 68 do CP.'],['Atenuante pode levar a pena abaixo do mínimo legal?',['Sim, sempre','Não, segundo a Súmula 231 do STJ','Só no júri'],1,'Súmula 231 do STJ.'],['Pena de 3 anos, réu primário, crime sem violência: regime inicial:',['Fechado','Semiaberto','Aberto'],2,'Art. 33, § 2º, "c", do CP.']]},
+{id:'l9',t:'Prisões e liberdade',f:'Prisão antes da condenação é exceção: se for ilegal, relaxa-se; se for legal mas desnecessária, concede-se liberdade.',
+p:['Flagrante é quem está cometendo o crime, acabou de cometê-lo, é perseguido logo após ou é encontrado logo depois com objetos que façam presumir a autoria (art. 302). Fora disso, não há flagrante. O preso deve ser apresentado ao juiz em até 24 horas, na audiência de custódia (art. 310).','A prisão preventiva exige prova do crime, indícios de autoria e perigo concreto da liberdade (art. 312) e, em regra, crime doloso com pena máxima superior a 4 anos (art. 313, I). Antes dela, o juiz deve considerar as cautelares diversas do art. 319.','Escolha a peça pela pergunta certa. A prisão é ilegal? Relaxamento (art. 5º, LXV, da CF). É legal, mas desnecessária? Liberdade provisória (art. 5º, LXVI, da CF; art. 321 do CPP). Era preventiva e os motivos sumiram? Revogação (art. 316). Coação ilegal contra a qual não cabe outra medida? Habeas corpus.'],
+ex:'Tiago foi preso em casa quatro dias depois do furto, sem perseguição e sem nada com ele. Não havia flagrante: pedido de relaxamento.',
+arts:['Art. 302 do CPP','Art. 310 do CPP','Arts. 312, 313 e 316 do CPP','Art. 319 do CPP','Art. 5º, LXV, LXVI e LXVIII, da CF'],pecas:['relaxamento','liberdade','hc'],
+q:[['Prisão em flagrante ilegal deve ser:',['Relaxada','Convertida em preventiva','Mantida até a sentença'],0,'Art. 5º, LXV, da CF; art. 310, I, do CPP.'],['Em quanto tempo o preso em flagrante vai à audiência de custódia?',['24 horas','48 horas','5 dias'],0,'Art. 310 do CPP.'],['Furto simples (pena máxima de 4 anos) admite preventiva pelo art. 313, I?',['Sim','Não, exige pena máxima superior a 4 anos','Só se o réu for primário'],1,'Art. 313, I, do CPP.']]},
+{id:'l10',t:'Tribunal do Júri',f:'O júri tem duas fases: na primeira, o juiz decide se o caso vai a plenário; na segunda, os jurados julgam.',
+p:['O júri julga os crimes dolosos contra a vida: homicídio, induzimento ao suicídio, infanticídio e aborto, e os crimes conexos. A primeira fase vai da denúncia até a decisão do juiz, depois da instrução.','O juiz tem quatro saídas. Pronúncia: há prova da materialidade e indícios suficientes de autoria (art. 413). Impronúncia: não há (art. 414). Absolvição sumária: excludente ou inocência provadas (art. 415). Desclassificação: não é crime doloso contra a vida (art. 419).','Recursos: contra a pronúncia, recurso em sentido estrito (art. 581, IV); contra a impronúncia e a absolvição sumária, apelação (art. 416). Na segunda fase, o plenário, os jurados respondem quesitos; da decisão cabe apelação pelo art. 593, III.'],
+ex:'Carlos foi pronunciado só com base em testemunhas do inquérito e no "ouvi dizer" de um policial. Cabe RESE, pedindo a impronúncia.',
+arts:['Art. 5º, XXXVIII, da CF','Arts. 406 a 421 do CPP','Art. 416 do CPP','Art. 581, IV, do CPP','Art. 593, III, do CPP'],pecas:['rese','apelacao','memoriais'],
+q:[['Contra a decisão de pronúncia cabe:',['Apelação','Recurso em sentido estrito','Agravo'],1,'Art. 581, IV, do CPP.'],['Contra a impronúncia cabe:',['Apelação','RESE','Embargos infringentes'],0,'Art. 416 do CPP.'],['Quem julga o mérito na 2ª fase do júri?',['O juiz presidente','Os jurados','O Tribunal de Justiça'],1,'Os jurados decidem, respondendo aos quesitos.']]},
+{id:'l11',t:'Recursos',f:'Cada decisão tem o seu recurso, o seu prazo e o seu destino; erre um dos três e o recurso não é conhecido.',
+p:['Apelação: contra sentenças definitivas (art. 593). Prazo de 5 dias para interpor e 8 dias para as razões (art. 600). No Juizado, 10 dias, já com as razões (art. 82 da Lei 9.099/95). Recurso em sentido estrito: decisões do rol do art. 581, como pronúncia e rejeição da denúncia, em 5 dias, com razões em 2 (art. 588) e pedido de retratação ao juiz (art. 589).','Muitos recursos têm duas peças: a interposição, dirigida ao juiz que decidiu, e as razões, dirigidas ao tribunal. A data da peça é a do prazo de interposição.','Outros recursos: embargos de declaração contra obscuridade, ambiguidade, contradição ou omissão (2 dias, art. 619); embargos infringentes contra acórdão não unânime desfavorável ao réu (10 dias, art. 609, parágrafo único); recursos especial e extraordinário aos tribunais superiores (15 dias). Quem não recorre e é intimado do recurso da outra parte apresenta contrarrazões.'],
+ex:'Sentença condenatória e defesa intimada numa segunda-feira, 4/8: a apelação vence no sábado, 9/8, e prorroga para segunda, 11/8.',
+arts:['Arts. 574 a 580 do CPP','Arts. 581 a 592 do CPP','Arts. 593 a 603 do CPP','Arts. 609 e 619 do CPP','Art. 82 da Lei 9.099/95'],pecas:['apelacao','contrarrazoes','rese','infringentes'],
+q:[['Prazo para interpor apelação no rito comum:',['5 dias','8 dias','15 dias'],0,'Art. 593 do CPP.'],['As razões de apelação são dirigidas a quem?',['Ao juiz que sentenciou','Ao Tribunal','Ao Ministério Público'],1,'A interposição vai ao juiz; as razões, ao Tribunal.'],['Acórdão por 2 a 1 contra o réu, voto vencido favorável:',['Embargos infringentes','RESE','Revisão criminal'],0,'Art. 609, parágrafo único, do CPP.']]},
+{id:'l12',t:'Execução penal e ações autônomas',f:'Depois do trânsito em julgado, a defesa continua: na execução da pena e nas ações que atacam a condenação.',
+p:['A execução segue a Lei de Execução Penal. O condenado progride de regime ao cumprir a fração do art. 112 (de 16% a 70%, conforme a primariedade, a violência e a hediondez) com bom comportamento. Remição: um dia de pena a cada 3 de trabalho ou a cada 12 horas de estudo (art. 126). Livramento condicional: art. 83 do CP.','A falta grave tem efeitos limitados. Interrompe o prazo da progressão (Súmula 534 do STJ), mas não o do livramento condicional (Súmula 441). A perda de dias remidos vai até 1/3 (art. 127). Contra qualquer decisão do juiz da execução cabe agravo em execução, em 5 dias (art. 197 da LEP; Súmula 700 do STF).','Ações autônomas de impugnação. Revisão criminal: contra condenação transitada em julgado, a qualquer tempo, nas hipóteses do art. 621. Habeas corpus: contra qualquer coação ilegal à liberdade de locomoção, em qualquer fase.'],
+ex:'O juiz da execução, por causa de uma fuga, interrompeu o prazo do livramento condicional e tirou metade dos dias remidos. Agravo em execução: Súmula 441 do STJ e limite de 1/3 do art. 127.',
+arts:['Art. 112 da LEP','Arts. 126 e 127 da LEP','Art. 197 da LEP','Art. 83 do CP','Arts. 621 a 631 do CPP','Arts. 647 e 648 do CPP'],pecas:['agravo','revisao','hc'],
+q:[['Recurso contra decisão do juiz da execução:',['Apelação','Agravo em execução','Embargos de declaração'],1,'Art. 197 da LEP.'],['A falta grave interrompe o prazo do livramento condicional?',['Sim','Não, Súmula 441 do STJ','Só se houver fuga'],1,'Súmula 441 do STJ.'],['Revisão criminal pressupõe:',['Recurso pendente','Trânsito em julgado da condenação','Prisão preventiva'],1,'Arts. 621 e 622 do CPP.']]},
+{id:'l13',t:'Como escrever a peça',f:'A peça boa é a que o leitor entende na primeira leitura: estrutura fixa, uma tese por tópico, cada tese ligada a um fato e a um artigo.',
+p:['Estrutura fixa: endereçamento; número do processo; qualificação com o nome da peça e o seu fundamento legal; fatos; direito, em tópicos; pedidos; fechamento com local, data e "Advogado..., OAB...". Repetir a estrutura libera a cabeça para as teses.','Cada tese tem três passos: o fato do caso, a regra (artigo, súmula ou precedente) e a consequência pedida. Artigo citado sem ligação com o fato não convence o juiz e não pontua na OAB. Comece pelas preliminares (nulidades), depois o mérito principal e, por fim, os pedidos subsidiários.','À mão: letra legível, margem respeitada, sem rasuras extensas, sem nome nem assinatura. Dados que o caso não deu ficam com reticências. Data: o último dia do prazo, contado com cuidado (exclui-se o dia do começo; prazo que termina em fim de semana ou feriado prorroga para o próximo dia útil).'],
+ex:'Tese mal escrita: "Aplica-se o art. 226 do CPP." Tese bem escrita: "A vítima reconheceu o réu por uma única fotografia, sem as cautelas do art. 226 do CPP; o reconhecimento é inválido e não pode fundamentar condenação."',
+arts:['Art. 798 do CPP','Súmula 710 do STF'],pecas:['resposta','memoriais','apelacao'],
+q:[['O que vem logo depois do endereçamento e do número do processo?',['Os pedidos','A qualificação, com o nome da peça e o fundamento legal','O rol de testemunhas'],1,'É a abertura da peça.'],['Uma tese bem construída tem:',['Só o artigo','Fato, regra e consequência','Doutrina extensa'],1,'Ligue o fato do caso à regra e ao pedido.'],['Prazo que termina num sábado:',['Vence na sexta anterior','Prorroga para o próximo dia útil','Vence no sábado mesmo'],1,'Art. 798, § 3º, do CPP; sem expediente forense no sábado, o prazo vai ao próximo dia útil.']]}
+];
+
+const GLOSS=[
+['Absolvição sumária','Absolvição antes da instrução, logo após a resposta à acusação (art. 397). No júri, ao fim da 1ª fase (art. 415).'],
+['Ação penal','O direito de pedir ao juiz a aplicação da lei penal. Pública (MP, por denúncia) ou privada (vítima, por queixa).'],
+['Acórdão','Decisão de um órgão colegiado de tribunal.'],
+['Assistente de acusação','A vítima ou seu representante que atua ao lado do MP na ação pública.'],
+['Citação','Ato que comunica ao réu a acusação e o chama a se defender.'],
+['Contrarrazões','Resposta ao recurso da outra parte.'],
+['Decadência','Perda do direito de queixa ou de representação por não exercê-lo no prazo (6 meses).'],
+['Denúncia','Petição inicial do MP na ação penal pública.'],
+['Dosimetria','Cálculo da pena em três fases (art. 68 do CP).'],
+['Flagrante','Situação do art. 302 do CPP que permite a prisão sem ordem judicial.'],
+['Impronúncia','Decisão da 1ª fase do júri que não envia o réu a julgamento por falta de provas suficientes.'],
+['Inquérito policial','Investigação conduzida pela polícia para apurar o crime e a autoria.'],
+['Interposição','Peça que manifesta a vontade de recorrer, dirigida ao juízo que decidiu.'],
+['Intimação','Comunicação de um ato do processo às partes. Os prazos contam dela (Súmula 710 do STF).'],
+['Juiz das garantias','Juiz que controla a legalidade da investigação.'],
+['Memoriais','Alegações finais escritas, depois da instrução.'],
+['Nulidade','Vício de um ato processual que pode invalidá-lo.'],
+['Preclusão','Perda da oportunidade de praticar um ato por não praticá-lo no momento certo.'],
+['Pronúncia','Decisão que envia o réu a julgamento pelo júri.'],
+['Querelante e querelado','Autor e réu na ação penal privada.'],
+['Razões','Peça que expõe os fundamentos do recurso, dirigida ao tribunal.'],
+['Remição','Desconto de pena pelo trabalho ou pelo estudo.'],
+['Rito','A sequência de atos prevista para cada tipo de processo: ordinário, sumário, sumaríssimo, júri.'],
+['Súmula','Enunciado que resume o entendimento consolidado de um tribunal.'],
+['Trânsito em julgado','Momento em que não cabe mais recurso contra a decisão.']
+];
+
 const WEEKS=[
-['Diagnóstico e as regras do jogo','Edital, espelho, peça inadequada vale zero, proibição de identificação, reticências para dados ausentes. Simulado diagnóstico curto, manuscrito.'],
-['Identificar a peça','Linha do tempo do processo penal: do inquérito à execução. Maratona de "Qual é a peça?" valendo ranking.'],
-['Estrutura universal','Endereçamento e competência, qualificação com fundamento, fatos sem inventar, direito em tópicos, pedidos, fechamento. Contagem de prazos (Súmula 710).'],
-['Resposta à acusação e defesa prévia','Arts. 396, 396-A e 397; art. 55 da Lei de Drogas; art. 514. Caso Desodorantes.'],
-['Teses de mérito','Tipicidade, ilicitude e culpabilidade, ligadas a fatos. Cartões do banco de teses.'],
-['Memoriais','Rito ordinário e 1ª fase do júri; preliminares, mérito e pacote subsidiário. Caso Reconhecimento por foto.'],
-['Dosimetria, regime e substituição','Três fases da pena, Súmulas 231, 444, 440, 718 e 719; arts. 33, 44 e 77.'],
-['Simulado 1 — 5 horas','Peça manuscrita completa, entrega por foto, correção por IA e devolutiva do professor.'],
-['Apelação e contrarrazões','Interposição e razões, prazos, JECRIM. Caso Quinze gramas.'],
-['Júri e RESE','Pronúncia, impronúncia, desclassificação, absolvição sumária. Caso "Ouvi dizer".'],
-['Prisões','Relaxamento, liberdade provisória, revogação da preventiva, habeas corpus. Caso Flagrante quatro dias depois.'],
-['Execução penal','LEP, falta grave, remição, progressão, livramento; agravo em execução. Caso Fuga na saída temporária.'],
-['Peças raras','Revisão criminal, embargos infringentes, queixa-crime. Casos Tinha 17 anos e Ofensa na rede social.'],
-['Questões discursivas','Como ganhar 1,25: resposta direta, fundamento legal e ligação ao fato, em até 30 linhas.'],
-['Simulado 2 — 5 horas','Prova completa no formato FGV, com ranking da turma.'],
-['Revisão final','Os erros mais frequentes da turma, maratona de identificação e plano de estudo para a semana da prova.']
+['Apresentação e o processo penal','Lição 1. Mapa do processo na página inicial. Combinados: tudo escrito à mão, ranking da turma.'],
+['Inquérito','Lição 2. Casos de investigação; valor do inquérito como prova.'],
+['Ação penal','Lição 3. Denúncia e queixa: leitura de uma denúncia real. Primeira escrita: abertura de uma queixa-crime.'],
+['Competência e técnica da peça','Lições 4 e 13. Endereçamento, contagem de prazos e estrutura fixa. Treino de endereçamento.'],
+['Procedimento comum','Lição 5. Linha do tempo do rito ordinário. Começa o treino "Qual é a peça?".'],
+['Resposta à acusação','Biblioteca de peças. Escrita manuscrita do caso Desodorantes no supermercado, com correção por IA.'],
+['Provas e nulidades','Lição 6. Reconhecimento pessoal, prova ilícita, cadeia de custódia.'],
+['Teoria do crime para a defesa','Lição 7 e banco de teses. Onde atacar: tipicidade, ilicitude, culpabilidade.'],
+['Sentença, pena e memoriais','Lição 8. Escrita do caso Reconhecimento por foto.'],
+['Avaliação 1','Prova no formato FGV: uma peça e questões, à mão, com legislação sem anotações.'],
+['Prisões','Lição 9. Escrita do caso Flagrante quatro dias depois.'],
+['Tribunal do Júri','Lição 10. Escrita do caso Briga de bar e "ouvi dizer" (RESE).'],
+['Recursos: apelação','Lição 11. Escrita do caso Quinze gramas de maconha.'],
+['Recursos: contrarrazões e embargos','Lição 11. Prazos de cada recurso, contrarrazões e embargos.'],
+['Execução penal','Lição 12. Escrita do caso Fuga na saída temporária (agravo em execução).'],
+['Revisão criminal e queixa-crime','Casos Tinha 17 anos e Ofensa na rede social.'],
+['Avaliação 2','Prova completa no formato FGV, com 5 horas.'],
+['Devolutiva e rumo à OAB','Os erros mais frequentes da turma, histórico FGV e plano de estudo para a 2ª fase.']
 ];
 
 /* ---------- estado ---------- */
 const LS='ppo:v1';
-let me={pts:0,acertos:0,tent:0,sims:[]};
+let me={pts:0,acertos:0,tent:0,sims:[],lic:[]};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&typeof s.pts==='number')me=Object.assign(me,s)}catch(e){}
+if(!Array.isArray(me.lic))me.lic=[];
 let db=null,uid=null,userCap=null,isOwner=false,writing=Promise.resolve();
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
-function persist(){saveLocal();renderMe();if(db&&uid){const body={pts:me.pts,acertos:me.acertos,tent:me.tent,sims:me.sims.slice(-30)};writing=writing.then(()=>db.doc('turma/'+uid).set(body)).catch(()=>{})}}
+function persist(){saveLocal();renderMe();if(db&&uid){const body={pts:me.pts,acertos:me.acertos,tent:me.tent,sims:me.sims.slice(-30),lic:me.lic.slice()};writing=writing.then(()=>db.doc('turma/'+uid).set(body)).catch(()=>{})}}
 function award(p){me.pts+=p;persist()}
 
 /* ---------- drill ---------- */
@@ -692,30 +861,88 @@ function renderHist(){
 let roster=[];
 function renderMe(){
  const n=me.sims.length,avg=n?me.sims.reduce((a,s)=>a+s.n,0)/n:0;
- $('#meBox').innerHTML=`<h3>Você</h3><div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${me.pts}</b><span>pontos</span></div><div><b>${me.tent?Math.round(me.acertos/me.tent*100):0}%</b><span>acerto de peça</span></div><div><b>${fmt(avg)}</b><span>média nos simulados</span></div></div>
+ $('#meBox').innerHTML=`<h3>Você</h3><div class="figs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${me.pts}</b><span>pontos</span></div><div><b>${me.lic.length}/${LICOES.length}</b><span>lições concluídas</span></div><div><b>${me.tent?Math.round(me.acertos/me.tent*100):0}%</b><span>acerto de peça</span></div><div><b>${fmt(avg)}</b><span>média nos simulados</span></div></div>
  <h3 style="margin-top:16px">Simulados corrigidos</h3>${n?`<ul class="t">${me.sims.slice(-8).reverse().map(s=>{const c=CASOS.find(x=>x.id===s.c);return `<li>${esc(s.d)} — ${esc(c?c.titulo:'Outro enunciado')}: <b>${fmt(s.n)}</b></li>`}).join('')}</ul>`:'<p class="note">Nenhum ainda. Faça um simulado e envie as fotos.</p>'}`;
- const dp=$('#dPts');if(dp)dp.textContent=me.pts;const da=$('#dAc');if(da)da.textContent=me.acertos+'/'+me.tent;
+ if($('#path').children.length)renderPath();const dp=$('#dPts');if(dp)dp.textContent=me.pts;const da=$('#dAc');if(da)da.textContent=me.acertos+'/'+me.tent;
 }
 async function renderLb(){
  const tb=$('#lb tbody');
  if(!roster.length){tb.innerHTML='';return}
  let ps={};try{if(userCap)ps=await userCap.profiles(roster.map(r=>r.id))}catch(e){}
- tb.innerHTML=roster.map((r,i)=>{const n=(r.sims||[]).length,avg=n?r.sims.reduce((a,s)=>a+(Number(s.n)||0),0)/n:0;const nm=(ps[r.id]&&ps[r.id].name)||'Aluno';return `<tr${r.id===uid?' style="font-weight:700"':''}><td>${i+1}</td><td>${esc(nm)}</td><td>${Number(r.pts)||0}</td><td>${n}</td><td>${fmt(avg)}</td></tr>`}).join('');
+ tb.innerHTML=roster.map((r,i)=>{const n=(r.sims||[]).length,avg=n?r.sims.reduce((a,s)=>a+(Number(s.n)||0),0)/n:0;const nm=(ps[r.id]&&ps[r.id].name)||'Aluno';return `<tr${r.id===uid?' style="font-weight:700"':''}><td>${i+1}</td><td>${esc(nm)}</td><td>${Number(r.pts)||0}</td><td>${Array.isArray(r.lic)?r.lic.length:0}</td><td>${n}</td><td>${fmt(avg)}</td></tr>`}).join('');
 }
 
+/* ---------- linha do tempo ---------- */
+let tlSel=0;
+function renderTL(){
+ $('#tl').innerHTML=TL.map((s,i)=>`<button data-i="${i}" data-n="${i+1}" aria-pressed="${i===tlSel}">${esc(s[0])}</button>`).join('');
+ $('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{tlSel=+b.dataset.i;renderTL()});
+ const s=TL[tlSel],l=LICOES.find(x=>x.id===s[5]);
+ $('#stage').innerHTML=`<div class="stg"><div><div class="note">Etapa ${tlSel+1} de ${TL.length}</div><h3 style="font-size:26px">${esc(s[0])}</h3><p>${esc(s[1])}</p>
+ <dl class="kv"><dt>Quem atua</dt><dd>${esc(s[2])}</dd><dt>Onde está na lei</dt><dd>${esc(s[3])}</dd></dl></div>
+ <div><p class="hand" style="margin:0">${esc(s[6])}</p>
+ <div class="row" style="margin-top:10px">${s[4].map(p=>`<button data-pc="${p}">${esc(PN[p])}</button>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="pri" data-go="${l.id}">Estudar: ${esc(l.t)}</button>${tlSel<TL.length-1?'<button id="tlNext">Próxima etapa</button>':''}</div></div></div>`;
+ $('#stage').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPeca(b.dataset.pc));
+ $('#stage').querySelector('[data-go]').onclick=e=>openLic(e.currentTarget.dataset.go);
+ const nx=$('#tlNext');if(nx)nx.onclick=()=>{tlSel++;renderTL();const t=$('#tl').children[tlSel];if(t)t.scrollIntoView({block:'nearest',inline:'nearest'})};
+}
+function openPeca(id){pecaSel=id;renderPecas();location.hash='pecas'}
+
+/* ---------- trilha ---------- */
+let licSel=null,quiz={};
+try{licSel=localStorage.getItem(LS+':lic')}catch(e){}
+if(!LICOES.some(l=>l.id===licSel))licSel='l1';
+function openLic(id){licSel=id;try{localStorage.setItem(LS+':lic',id)}catch(e){}renderLic();if(location.hash!=='#trilha')location.hash='trilha';else scrollTo(0,0)}
+function renderPath(){
+ const done=me.lic.length;
+ $('#progTxt').textContent=done+' de '+LICOES.length;$('#progBar').style.width=(done/LICOES.length*100)+'%';
+ $('#path').innerHTML=LICOES.map((l,i)=>`<button data-l="${l.id}" class="${me.lic.includes(l.id)?'done':''}"><span class="n">${me.lic.includes(l.id)?'✓':i+1}</span><b>${esc(l.t)}</b><small>${esc(l.f)}</small></button>`).join('');
+ $('#path').querySelectorAll('button').forEach(b=>b.onclick=()=>openLic(b.dataset.l));
+}
+function renderLic(){
+ $('#licList').innerHTML=LICOES.map((l,i)=>`<button data-l="${l.id}" aria-pressed="${l.id===licSel}">${me.lic.includes(l.id)?'✓ ':(i+1)+'. '}${esc(l.t)}</button>`).join('');
+ $('#licList').querySelectorAll('button').forEach(b=>b.onclick=()=>{openLic(b.dataset.l);if(innerWidth<900)$('#licBox').scrollIntoView({block:'start'})});
+ const i=LICOES.findIndex(x=>x.id===licSel),l=LICOES[i];
+ const st=quiz[l.id]||(quiz[l.id]={});
+ const ok=l.q.filter((q,k)=>st[k]===q[2]).length,answered=Object.keys(st).length;
+ const done=me.lic.includes(l.id);
+ $('#licBox').innerHTML=`<div class="note">Lição ${i+1} de ${LICOES.length}${done?' · concluída':''}</div><h2 style="font-size:clamp(26px,3vw,34px)">${esc(l.t)}</h2>
+ <p class="lead"><span class="mark">${esc(l.f)}</span></p>
+ ${l.p.map(x=>`<p>${esc(x)}</p>`).join('')}
+ <div class="ex"><b>Exemplo</b><p class="hand" style="margin:4px 0 0">${esc(l.ex)}</p></div>
+ <h3>Marque no seu código</h3><div class="row">${l.arts.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div>
+ ${l.pecas.length?`<h3 style="margin-top:16px">Peças ligadas a esta lição</h3><div class="row">${l.pecas.map(p=>`<button data-pc="${p}">${esc(PN[p])}</button>`).join('')}</div>`:''}
+ <h3 style="margin-top:22px">Teste rápido</h3>
+ ${l.q.map((q,k)=>`<div class="qz"><p><b>${k+1}.</b> ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button data-k="${k}" data-j="${j}" class="${st[k]===undefined?'':j===q[2]?'right':st[k]===j?'wrong':''}">${esc(o)}</button>`).join('')}</div>${st[k]!==undefined?`<p class="note">${esc(q[3])}</p>`:''}</div>`).join('')}
+ <div class="row" style="margin-top:16px;justify-content:space-between"><span class="note">${answered<l.q.length?'Responda às três perguntas.':ok>=2?'Bom resultado: '+ok+' de 3.':'Você acertou '+ok+' de 3. Releia a lição e tente de novo.'}</span>
+ <span class="row">${answered===l.q.length&&ok<2?'<button id="qRe">Tentar de novo</button>':''}${done?'':`<button class="pri" id="qDone" ${answered===l.q.length&&ok>=2?'':'disabled'}>Concluir lição (+30)</button>`}${i<LICOES.length-1?'<button id="lNext">Próxima lição</button>':''}</span></div>`;
+ $('#licBox').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPeca(b.dataset.pc));
+ $('#licBox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(st[k]!==undefined)return;st[k]=+b.dataset.j;renderLic()});
+ const re=$('#qRe');if(re)re.onclick=()=>{quiz[l.id]={};renderLic()};
+ const dn=$('#qDone');if(dn)dn.onclick=()=>{if(!me.lic.includes(l.id)){me.lic.push(l.id);award(30)}renderLic();renderPath()};
+ const nx=$('#lNext');if(nx)nx.onclick=()=>openLic(LICOES[i+1].id);
+}
+function renderGloss(){
+ const q=$('#gBusca').value.toLowerCase().trim();
+ $('#gloss').innerHTML=GLOSS.filter(g=>!q||g.join(' ').toLowerCase().includes(q)).map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join('')||'<p>Nenhum termo encontrado.</p>';
+}
+$('#gBusca').oninput=renderGloss;
+
 /* ---------- rotas ---------- */
-const views=['inicio','pecas','simulado','corrigir','teses','historico','turma','plano'];
+const views=['inicio','trilha','treino','pecas','simulado','corrigir','teses','historico','turma','plano'];
 function route(){
  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
  views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(v==='corrigir')renderCorr();
+ if(v==='trilha')renderLic();
  if(v!=='inicio')scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 
 $('#weeks').innerHTML=WEEKS.map((w,i)=>`<div class="wk"><b>${i+1}</b><div><h3>${esc(w[0])}</h3><p style="margin:0">${esc(w[1])}</p></div></div>`).join('');
-nextDrill();renderPecas();renderCases();renderTeses();renderHist();renderMe();route();
+renderTL();renderPath();renderLic();renderGloss();nextDrill();renderPecas();renderCases();renderTeses();renderHist();renderMe();route();
 $('#lbStatus').textContent='Conectando ao ranking…';
 
 /* ---------- capacidades ---------- */
@@ -726,9 +953,9 @@ $('#lbStatus').textContent='Conectando ao ranking…';
  try{userCap=await claude.use('user');db=await claude.use('db')}catch(e){}
  if(!db||!userCap){$('#lbStatus').textContent='Ranking indisponível nesta visualização. Seus pontos ficam salvos neste navegador.';return}
  try{uid=await userCap.id();isOwner=!!(await userCap.isOwner())}catch(e){}
- if(uid){try{const s=await db.doc('turma/'+uid).get();if(s.exists){const d=s.data();if((Number(d.pts)||0)>me.pts){me={pts:Number(d.pts)||0,acertos:Number(d.acertos)||0,tent:Number(d.tent)||0,sims:Array.isArray(d.sims)?d.sims.slice():[]};saveLocal();renderMe()}else if(me.pts>(Number(d.pts)||0))persist()}else if(me.pts>0)persist()}catch(e){}}
+ if(uid){try{const s=await db.doc('turma/'+uid).get();if(s.exists){const d=s.data();if((Number(d.pts)||0)>me.pts){me={pts:Number(d.pts)||0,acertos:Number(d.acertos)||0,tent:Number(d.tent)||0,sims:Array.isArray(d.sims)?d.sims.slice():[],lic:Array.isArray(d.lic)?d.lic.filter(x=>LICOES.some(l=>l.id===x)):[]};renderPath();saveLocal();renderMe()}else if(me.pts>(Number(d.pts)||0))persist()}else if(me.pts>0)persist()}catch(e){}}
  const t=setTimeout(()=>{$('#lbStatus').textContent='Não consegui carregar o ranking ainda.'},10000);
- db.collection('turma').orderBy('pts','desc').limit(200).onSnapshot(sn=>{clearTimeout(t);roster=sn.docs.map(d=>Object.assign({id:d.id},d.data()));$('#lbStatus').textContent=roster.length?'':'Ninguém pontuou ainda. Comece pelo "Qual é a peça?".';renderLb()},()=>{clearTimeout(t);$('#lbStatus').textContent='Ranking indisponível no momento.'});
+ db.collection('turma').orderBy('pts','desc').limit(200).onSnapshot(sn=>{clearTimeout(t);roster=sn.docs.map(d=>Object.assign({id:d.id},d.data()));$('#lbStatus').textContent=roster.length?'':'Ninguém pontuou ainda. Comece pela lição 1 da trilha.';renderLb()},()=>{clearTimeout(t);$('#lbStatus').textContent='Ranking indisponível no momento.'});
  db.collection('historico').onSnapshot(sn=>{histExtra=sn.docs.map(d=>{const x=d.data();return {ex:String(x.ex||''),p:String(x.p||''),src:String(x.src||'')}});renderHist()},()=>{});
  renderHist();
 })();
