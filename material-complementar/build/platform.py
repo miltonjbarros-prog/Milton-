@@ -186,5 +186,6 @@ s = s.replace('trilha de 13 lições com testes, glossário,', 'trilha de 13 li�
 import subprocess, sys
 subprocess.run([sys.executable, os.path.join(HERE, 'gen_roteiros.py')], check=True)
 exec(open(os.path.join(HERE, 'platform_entregas.py'), encoding='utf-8').read())
+exec(open(os.path.join(HERE, 'platform_tema.py'), encoding='utf-8').read())
 open(IDX, 'w', encoding='utf-8').write(s)
 print('ok', len(MAT), 'arquivos', [m['f'] for m in MAT])
