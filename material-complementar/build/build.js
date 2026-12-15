@@ -14,7 +14,7 @@ const DOCS = [
     const n = String(i + 1).padStart(2, '0');
     return { id: 'caderno-' + n, label: 'Caderno ' + n, short: 'Caderno ' + n };
   }),
-  { id: 'casos', file: '11-Caderno-de-Casos-e-Espelhos', label: 'Caderno 11', short: 'Casos e Espelhos' },
+  { id: 'casos', file: '11-Banco-de-Casos-e-Espelhos-USO-DO-PROFESSOR', label: 'Uso do professor', short: 'Banco de Casos', prof: true },
   { id: 'folha', file: '12-Folha-de-Resposta-Manuscrita', label: 'Folha de resposta', short: 'Folha de Resposta', noToc: true },
 ];
 
@@ -31,7 +31,7 @@ function openingPage(d, m, heads, pages) {
   if (d.noToc) return '';
   const items = heads.map((h, i) => `<li><span class="tt">${esc(h.charAt(0) + h.slice(1).toLowerCase())}</span><span class="pg">${pages && pages[i] ? pages[i] : ''}</span></li>`).join('');
   return `<section class="open">
-  <p class="kick">${esc(d.label)} · Material complementar obrigatório</p>
+  <p class="kick">${d.prof ? 'Documento reservado ao professor · não distribuir' : esc(d.label) + ' · Material complementar obrigatório'}</p>
   <h1>${esc(m.titulo || d.short)}</h1>
   ${m.subtitulo ? `<p class="sub">${esc(m.subtitulo)}</p>` : ''}
   <div class="meta">
@@ -40,8 +40,8 @@ function openingPage(d, m, heads, pages) {
     ${m.aulas ? `<div style="grid-column:1/3"><b>Encontros relacionados</b>${esc(m.aulas)}</div>` : ''}
   </div>
   <div class="toc${heads.length > 11 ? ' two' : ''}"><p class="th">SUMÁRIO</p><ol>${items}</ol></div>
-  <div class="box tip"><p class="bt">Como estudar este material</p>
-    <p>Leia o caderno antes do encontro indicado no cronograma e traga suas dúvidas anotadas. Resolva os exercícios sem consultar o gabarito e, depois, corrija-se com ele. Toda peça prática deve ser redigida à mão, na folha de resposta pautada (150 linhas), como no Exame de Ordem. Este material é leitura obrigatória e integra o conteúdo avaliado nas etapas N1 e N2.</p></div>
+  ${d.prof ? '' : `<div class="box tip"><p class="bt">Como estudar este material</p>
+    <p>Leia o caderno antes do encontro indicado no cronograma e traga suas dúvidas anotadas. Resolva os exercícios sem consultar o gabarito e, depois, corrija-se com ele. Toda peça prática deve ser redigida à mão, na folha de resposta pautada (150 linhas), como no Exame de Ordem. Este material é leitura obrigatória e integra o conteúdo avaliado nas etapas N1 e N2.</p></div>`}
 </section>`;
 }
 
@@ -73,7 +73,7 @@ ${fs.readFileSync(path.join(__dirname, 'fonts.css'), 'utf8').replace(/\.\.\/asse
  <p class="k">CURSO DE DIREITO · 9º PERÍODO · SEMESTRE 2027/1</p>
  <p class="d">Prática Jurídica Simulada IV <span>– Penal</span></p>
  <div class="r"></div>
- <p class="m">MATERIAL COMPLEMENTAR OBRIGATÓRIO</p>
+ <p class="m">${d.prof ? 'DOCUMENTO RESERVADO AO PROFESSOR' : 'MATERIAL COMPLEMENTAR OBRIGATÓRIO'}</p>
  <p class="n">${esc(d.label)}</p>
  <p class="t">${esc(m.titulo || d.short)}</p>
  ${m.subtitulo ? `<p class="s">${esc(m.subtitulo)}</p>` : ''}
@@ -122,7 +122,7 @@ const pdfOpts = (short, extra = {}) => ({
     await pg.pdf({ path: cPdf, width: '210mm', height: '297mm', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } });
     const name = (d.file || (d.label.replace(' ', '-') + '-' + slug(m.titulo || d.short))) + '.pdf';
     const title = `${DISC} — ${d.label}: ${m.titulo || d.short}`;
-    console.log(execFileSync('python3', [path.join(__dirname, 'finish.py'), tmpPdf, cPdf, path.join(OUT, name), title, 'Material complementar obrigatório · UniFAMESC 2027/1', `${DISC} · ${d.short}`]).toString().trim(), pages ? JSON.stringify(pages) : '');
+    console.log(execFileSync('python3', [path.join(__dirname, 'finish.py'), tmpPdf, cPdf, path.join(OUT, name), title, d.prof ? 'Documento reservado ao professor · UniFAMESC 2027/1' : 'Material complementar obrigatório · UniFAMESC 2027/1', `${DISC} · ${d.short}`]).toString().trim(), pages ? JSON.stringify(pages) : '');
   }
   await browser.close();
 })();
