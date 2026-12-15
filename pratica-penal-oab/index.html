@@ -4,275 +4,359 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prática Penal</title>
-<meta name="claude:search" content="Plataforma da disciplina de Prática Penal para alunos que começam do zero: mapa interativo do processo penal do fato à execução, trilha de 13 lições com exemplos e testes, glossário, treino de identificação da peça, biblioteca de peças, simulados com espelho e correção por IA de peças manuscritas fotografadas. Inclui banco de teses, histórico das peças cobradas na 2ª fase da OAB, ranking da turma e plano de ensino de 18 semanas. Visual de folha pautada com caneta azul e marca-texto.">
+<meta name="claude:search" content="Plataforma da disciplina de Prática Penal para alunos que começam do zero, com visual de plataforma de ensino: menu lateral, painel do aluno, mapa interativo do processo penal, trilha de 13 lições com testes, glossário, treino de identificação da peça, biblioteca de peças com modelos, simulados com cronômetro e espelho, e correção por IA de peças manuscritas fotografadas. Inclui banco de teses, histórico das peças da 2ª fase da OAB, ranking da turma e plano de ensino.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#130a0d);--ink:light-dark(#16110f,#f4ecee);--mute:light-dark(#5d5458,#b9aab0);
---wine:#7a1027;--wine2:light-dark(#5c0b1d,#3a0812);--paper:light-dark(#fffdf7,#1c1316);--rule:light-dark(#c9d6f2,#36304a);
---pen:light-dark(#1d3fae,#9db2ff);--hl:light-dark(#ffe45c,rgba(255,220,70,.32));--line:light-dark(#e6dfe1,#3a2c31);
---card:light-dark(#faf6f7,#1d1317);--acc:light-dark(#7a1027,#ff8fa6);--ok:light-dark(#0d7a3e,#5fd38e);--bad:light-dark(#b3261e,#ff8a80)}
+--bg:light-dark(#f6f5f4,#0e0c0d);--card:light-dark(#ffffff,#181415);--ink:light-dark(#1c1917,#f4f1f1);--mute:light-dark(#68615e,#a59d9b);
+--line:light-dark(#e6e2df,#2c2627);--line2:light-dark(#d6d1cd,#3d3536);
+--brand:#7f1d2d;--b2:light-dark(#7f1d2d,#f0a3b0);--soft:light-dark(#f8eef0,#2a161b);--side:light-dark(#3b0b15,#140a0d);
+--hl:light-dark(#fff3c4,#3d3210);--ok:light-dark(#0f7a43,#5bd48f);--okbg:light-dark(#ecf8f1,#11261a);--bad:light-dark(#b42318,#ff8b80);--badbg:light-dark(#fdf0ee,#2c1412);
+--serif:"Source Serif 4",Georgia,serif;--sh:0 1px 2px rgba(28,25,23,.05),0 1px 3px rgba(28,25,23,.04)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0 0 .4em}
-h1{font-size:clamp(32px,5vw,52px);font-weight:800}
-h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
-h3{font-size:19px;font-weight:600;line-height:1.25}
-p{margin:.3em 0 .8em;max-width:70ch}
+html{height:100%}body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-columns:264px minmax(0,1fr)}
+h1,h2,h3,h4{margin:0;line-height:1.15;font-weight:600}
+h1{font-family:var(--serif);font-size:clamp(30px,3.4vw,40px);letter-spacing:-.01em}
+h2{font-family:var(--serif);font-size:clamp(22px,2.4vw,27px)}
+h3{font-size:16px}
+p{margin:0 0 .8em;max-width:70ch}
 a{color:inherit}
-button,select,input,textarea{font:inherit;font-size:16px}
-button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
-button.pri{background:var(--wine);border-color:var(--wine);color:#fff}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
-select,input[type=text],textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:#6a1725}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--b2);outline-offset:2px}
+input[type=text],select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card)}
 textarea{min-height:140px;resize:vertical}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5}
-header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px)}
-header b{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;white-space:nowrap}
-nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
-nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;color:#fff;opacity:.85}
-nav a[aria-current]{background:rgba(255,255,255,.18);opacity:1}
+/* sidebar */
+.side{align-self:start;position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--side);color:#f1e6e8;padding:22px 14px 18px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.logo{width:38px;height:38px;border-radius:9px;background:#fff;color:var(--brand);display:grid;place-items:center}
+.logo svg{width:22px;height:22px}
+.brand b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;color:#fff}
+.brand small{display:block;font-size:12.5px;color:#cdb5ba}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav .g{font-size:12.5px;color:#b99da3;padding:14px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;font-size:14.5px;font-weight:500;color:#eadcdf}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a[aria-current]{background:rgba(255,255,255,.13);color:#fff}
+.nav a[aria-current] svg{color:#ffd9a0}
+.mini{margin-top:auto;background:rgba(255,255,255,.07);border-radius:12px;padding:14px}
+.mini .r{display:flex;justify-content:space-between;font-size:13px;color:#d8c4c8}
+.mini b{color:#fff;font-size:15px}
+.track{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin:8px 0 10px}
+.track i{display:block;height:100%;background:#ffd9a0;width:0}
+/* main */
+main{min-height:100dvh}
 .view{display:none}.view.on{display:block}
-.hero{background:var(--wine);color:#fff;padding-top:12px}
-.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero p{color:#f6dfe5}
-.sheet{overflow:hidden;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 18px 0 -8px var(--wine2),0 30px 60px rgba(0,0,0,.35);position:relative;padding:22px 22px 22px 58px;
-background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule) 33px,var(--rule) 34px);background-position:0 54px;min-height:420px}
-.sheet:before{content:"";position:absolute;left:44px;top:0;bottom:0;border-left:2px solid #e8a0ad}
-.sheet .ln{position:absolute;left:0;width:38px;text-align:right;font-size:12px;color:var(--mute)}
-.hand{font-family:Caveat,cursive;color:var(--pen);font-size:24px;line-height:34px}
-.mark{background:var(--hl);padding:0 4px;border-radius:3px;color:inherit}
-.drill .q{font-size:18px;line-height:34px;min-height:136px}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.opts button{text-align:left;font-weight:500;background:var(--paper);border-color:var(--line)}
-.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
-.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
-.fb{min-height:34px;font-size:15px;line-height:1.45;margin-top:10px}
-.score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:6px}
-.score strong{color:var(--ink);font-size:17px}
-.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
-.figs div{padding:16px 12px;border-right:1px solid var(--line)}.figs div:last-child{border:0}
-.figs b{display:block;font-family:Archivo,sans-serif;font-size:clamp(26px,3.5vw,40px);font-weight:800;color:var(--acc)}
-.figs span{font-size:14px;color:var(--mute)}
-.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
-.mods a{display:block;text-decoration:none;padding:18px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.mods a:hover{border-color:var(--wine)}
-.mods p{font-size:15px;color:var(--mute);margin:0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
-.list button{display:block;width:100%;text-align:left;margin-bottom:6px;border-color:var(--line);font-weight:500}
-.list button[aria-pressed=true]{border-color:var(--wine);background:var(--card);font-weight:700}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
-.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:12px 0}
-.kv dt{color:var(--mute);font-size:14px}.kv dd{margin:0}
-pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;font:15px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
-ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
+.page{max-width:1180px;margin:0 auto;padding:36px clamp(16px,4vw,48px) 72px}
+.ph{margin-bottom:26px}.ph p{color:var(--mute);margin:8px 0 0;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+.pad{padding:clamp(18px,2.4vw,28px)}
+.mute{color:var(--mute)}.small{font-size:13.5px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.cases button{text-align:left;font-weight:500;padding:14px;border-color:var(--line);background:var(--card);min-height:96px}
-.cases button small{display:block;color:var(--mute);font-weight:400}
-.enun{font-family:Georgia,serif;font-size:17px;line-height:1.65;background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:10px}
-.timer{font-family:Archivo,sans-serif;font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:1px;color:var(--acc)}
-.espelho{width:100%;border-collapse:collapse;font-size:15px}
-.espelho td,.espelho th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
-.espelho td:last-child,.espelho th:last-child{text-align:right;white-space:nowrap}
-.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 34px;gap:10px;align-items:center;margin:7px 0;font-size:15px}
-.bar i{display:block;height:22px;background:var(--wine);border-radius:4px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.flash{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;font-weight:400;min-height:150px;display:block;width:100%}
-.flash .h{font-family:Archivo,sans-serif;font-weight:600;font-size:17px}
-.flash .b{display:none;margin-top:8px;font-size:15px}.flash[aria-expanded=true] .b{display:block}
-.flash small{color:var(--mute)}
-.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.note{font-size:14px;color:var(--mute)}
-.weeks{display:grid;gap:8px}
-.wk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.wk b{font-family:Archivo,sans-serif;font-size:26px;color:var(--wine)}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.thumbs img{height:90px;border-radius:6px;border:1px solid var(--line)}
-.res .tot{font-family:Archivo,sans-serif;font-size:56px;font-weight:800}
-.lb{width:100%;border-collapse:collapse}.lb td,.lb th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}.lb td:not(:nth-child(2)),.lb th:not(:nth-child(2)){text-align:right}
+.sp{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.tag.b{background:var(--soft);border-color:transparent;color:var(--b2)}
+.tag.ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.sec{margin-top:28px}.sec>h2{margin-bottom:14px}
+/* home */
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+.cont{background:var(--brand);color:#fff;border-radius:12px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:10px;min-height:240px;position:relative;overflow:hidden}
+.cont:after{content:"§";position:absolute;right:-10px;bottom:-70px;font:700 260px/1 var(--serif);color:rgba(255,255,255,.07)}
+.cont .k{font-size:13.5px;color:#f0cdd3}
+.cont h2{color:#fff;font-size:clamp(24px,2.8vw,32px);max-width:24ch}
+.cont p{color:#f6e3e6;margin:0;max-width:52ch}
+.cont .btn{background:#fff;color:var(--brand);border-color:#fff;align-self:flex-start;margin-top:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.stats div{padding:18px 20px;border-bottom:1px solid var(--line)}
+.stats div:nth-child(odd){border-right:1px solid var(--line)}
+.stats div:nth-last-child(-n+2){border-bottom:0}
+.stats b{display:block;font-family:var(--serif);font-size:30px;font-weight:600;color:var(--b2)}
+.stats span{font-size:13.5px;color:var(--mute)}
+.steps{display:flex;overflow-x:auto;padding:22px 22px 4px;scroll-snap-type:x proximity;scroll-padding-inline:22px}
+.steps button{display:flex;flex-direction:column;justify-content:flex-start;flex:none;width:118px;border:0;background:none;padding:0 8px 14px 0;text-align:left;cursor:pointer;position:relative;scroll-snap-align:start;font-size:13.5px;font-weight:500;color:var(--mute);line-height:1.3}
+.steps button:before{content:"";position:absolute;top:15px;left:32px;right:0;height:2px;background:var(--line)}
+.steps button:last-child:before{display:none}
+.steps .dot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line2);background:var(--card);font-weight:700;font-size:13px;margin-bottom:8px;position:relative;z-index:1;color:var(--mute)}
+.steps button.past .dot{border-color:var(--b2);color:var(--b2)}
+.steps button.past:before{background:var(--b2)}
+.steps button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.steps button[aria-pressed=true] .dot{background:var(--brand);border-color:var(--brand);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;padding:18px 22px 24px;border-top:1px solid var(--line)}
+.stage h3{font-family:var(--serif);font-size:24px;margin:4px 0 8px}
+.dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:14.5px}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+.def{background:var(--soft);border-radius:10px;padding:16px 18px}
+.def h4{font-size:13.5px;color:var(--b2);margin-bottom:6px}
+.syl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.syl button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;cursor:pointer}
+.syl button:hover b{color:var(--b2)}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;background:var(--bg);border:1px solid var(--line2);color:var(--mute)}
+.num.done{background:var(--brand);border-color:var(--brand);color:#fff}
+.syl b{display:block;font-weight:600;font-size:15px}.syl small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
+.oab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.oab div{padding:20px;border-right:1px solid var(--line)}.oab div:last-child{border:0}
+.oab b{display:block;font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);font-weight:600}
+.oab span{font-size:13.5px;color:var(--mute)}
+/* lesson */
+.lgrid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+.lnav{position:sticky;top:20px;padding:8px}
+.lnav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;font-size:14px;cursor:pointer;color:var(--mute)}
+.lnav button:hover{background:var(--bg)}
+.lnav button[aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600}
+.lnav .num{width:26px;height:26px;font-size:12px}
+.art{padding:clamp(22px,4vw,48px)}
+.art .crumb{font-size:13.5px;color:var(--mute);margin-bottom:10px}
+.art h1{margin-bottom:18px}
+.art p{font-size:17px;line-height:1.72}
+.key{border-left:3px solid var(--brand);background:var(--soft);padding:14px 18px;border-radius:0 10px 10px 0;margin:0 0 22px;font-family:var(--serif);font-size:19px;line-height:1.5}
+.exm{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:22px 0;background:var(--bg)}
+.exm h4,.art h4{font-size:13.5px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.exm p{margin:0;font-size:16px}
+.art .blk{margin-top:24px}
+.quiz{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+.qi{margin-bottom:22px}.qi>p{font-weight:600;font-size:16px;margin-bottom:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;font-size:15px;min-height:48px}
+.opt:hover{border-color:var(--mute)}
+.opt .lt{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line2);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--mute)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .lt{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .lt{background:var(--bad);border-color:var(--bad);color:#fff}
+.qi>p.expl{font-size:14px;font-weight:400;color:var(--mute);margin:2px 0 0}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+/* treino */
+.drill{max-width:780px}
+.dq{font-family:var(--serif);font-size:clamp(20px,2.3vw,24px);line-height:1.45;margin:6px 0 22px}
+.fb{border-radius:10px;padding:14px 16px;margin-top:6px;font-size:15px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb b{display:block;margin-bottom:2px}
+/* peças */
+.pgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.plist{padding:8px;position:sticky;top:20px}
+.plist button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;font-size:14.5px;cursor:pointer}
+.plist button:hover{background:var(--bg)}
+.plist button[aria-pressed=true]{background:var(--soft);color:var(--b2);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;margin:18px 0}
+.facts div{padding:14px 16px;border-right:1px solid var(--line)}.facts div:last-child{border:0}
+.facts span{display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
+.facts b{font-size:14.5px;font-weight:600;line-height:1.4;display:block}
+ul.l{padding-left:18px;margin:6px 0 0}ul.l li{margin:5px 0}
+.doc{background:#fff;color:#1a1a1a;border:1px solid #ddd8d4;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:clamp(20px,4vw,48px) clamp(18px,5vw,64px);font:15.5px/1.75 var(--serif);white-space:pre-wrap;overflow-x:auto;margin:0}
+/* simulado */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.case{text-align:left;cursor:pointer;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:130px;font-size:15px}
+.case:hover{border-color:var(--line2)}
+.case[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.case b{font-family:var(--serif);font-size:19px;font-weight:600}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:26px}
+.exam{padding:0}
+.exam header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.exam .tx{padding:24px clamp(20px,3vw,36px);font:17px/1.75 var(--serif);white-space:pre-wrap}
+.clock{position:sticky;top:20px}
+.timer{font-family:var(--serif);font-size:48px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;cursor:pointer}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:none}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th{font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+table.t td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
-.warn{border-left:4px solid var(--wine);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0}
-.tl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px 0;padding-bottom:6px}
-.tl button{flex:none;scroll-snap-align:start;border:0;border-radius:0;background:transparent;color:#fff;width:132px;text-align:left;padding:42px 12px 6px 0;position:relative;font-weight:600;font-size:15px;line-height:1.25}
-.tl button:before{content:"";position:absolute;top:16px;left:0;right:0;height:3px;background:rgba(255,255,255,.35)}
-.tl button:after{content:attr(data-n);position:absolute;top:0;left:0;width:34px;height:34px;border-radius:50%;background:var(--wine);border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:14px}
-.tl button[aria-pressed=true]{color:#ffe45c}.tl button[aria-pressed=true]:after{background:#ffe45c;border-color:#ffe45c;color:#16110f}
-.hero .sheet p{color:var(--ink)}.hero .sheet p.hand{color:var(--pen)}
-.stage{min-height:0}.stg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.stage .hand{font-size:23px}
-.stage button:not(.pri){background:var(--paper)}
-.prog{min-width:200px}.prog b{display:block;font-family:Archivo,sans-serif;font-size:22px}.prog span{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
-.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
-.path button{text-align:left;font-weight:400;border-color:var(--line);background:var(--card);padding:14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:start}
-.path .n{grid-row:span 2;width:34px;height:34px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font-weight:700;color:var(--acc)}
-.path button.done .n{background:var(--acc);color:var(--bg)}
-.path small{color:var(--mute);font-size:14px;line-height:1.4}
-.lesson p{font-size:17px}.lesson .lead{font-size:19px}
-.ex{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0 18px}
-.qz{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.qz p{margin:0 0 4px}
-.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 24px;margin:0}
-.gloss div{border-top:1px solid var(--line);padding-top:8px}.gloss dt{font-weight:700}.gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
-@media(max-width:900px){.stg{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.hero .grid,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs div:nth-child(3){border-right:0}}
-@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:110px minmax(0,1fr) 28px}.sheet{padding-left:48px}.sheet:before{left:38px}.sheet .ln{width:32px}header b{display:none}}
-@media(prefers-reduced-motion:no-preference){.opts button{transition:background .15s}}
+details.esp{margin-top:18px}
+details.esp summary{cursor:pointer;font-weight:600;padding:14px 18px;list-style:none;display:flex;justify-content:space-between}
+details.esp summary::-webkit-details-marker{display:none}
+/* correção */
+.step{display:flex;gap:12px;margin-bottom:20px}
+.step .num{flex:none}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--line2);border-radius:10px;padding:22px;text-align:center;cursor:pointer;background:var(--bg);font-size:14.5px}
+.drop:hover{border-color:var(--b2)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{height:84px;border-radius:6px;border:1px solid var(--line)}
+.score{display:flex;align-items:baseline;gap:8px}.score b{font-family:var(--serif);font-size:56px;font-weight:600;line-height:1}
+.warn{border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 16px;background:var(--badbg);margin:14px 0;font-size:14.5px}
+.info{border-left:3px solid var(--brand);background:var(--soft);border-radius:0 10px 10px 0;padding:14px 18px;font-size:14.5px;margin:16px 0}
+pre.tr{white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:14px;overflow-x:auto}
+/* teses, glossário */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:12px 0 18px}
+.filters button{flex:none;border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer;min-height:38px}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tese{text-align:left;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.tese h3{font-family:var(--serif);font-size:18px;font-weight:600}
+.tese .b{display:none;color:var(--ink);font-size:14.5px;line-height:1.55;border-top:1px solid var(--line);padding-top:10px}
+.tese[aria-expanded=true] .b{display:block}
+.tese .more{font-size:13px;color:var(--b2);font-weight:600;margin-top:auto}
+.gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.gl div{padding:14px 0;border-bottom:1px solid var(--line)}.gl dt{font-weight:600}.gl dd{margin:3px 0 0;color:var(--mute);font-size:14.5px}
+/* barras */
+.bar{display:grid;grid-template-columns:180px minmax(0,1fr) 30px;gap:12px;align-items:center;margin:10px 0;font-size:14.5px}
+.bar i{display:block;height:10px;background:var(--brand);border-radius:5px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.wk{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.wk:last-child{border:0}
+.wk span{font-size:13.5px;color:var(--mute);padding-top:2px}
+.wk b{display:block;font-weight:600}
+.wk p{margin:2px 0 0;color:var(--mute);font-size:14.5px}
+@media(max-width:1000px){
+ body{display:block}
+ .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;overflow:visible}
+ .brand{padding:0}.brand small,.mini,.nav .g{display:none}.brand b{font-size:17px}
+ .logo{width:34px;height:34px}
+ .nav{flex-direction:row;overflow-x:auto;flex:1;scrollbar-width:none}
+ .nav a{flex:none;padding:8px 10px}
+ .top,.stage,.lgrid,.pgrid,.sgrid,.grid2{grid-template-columns:minmax(0,1fr)}
+ .lnav,.plist,.clock{position:static}
+ .lnav,.plist{display:flex;overflow-x:auto;gap:4px}
+ .lnav button,.plist button{flex:none;width:auto;white-space:nowrap}
+ .oab{grid-template-columns:repeat(3,minmax(0,1fr))}.oab div:nth-child(3){border-right:0}.oab div:nth-child(-n+3){border-bottom:1px solid var(--line)}
+}
+@media(max-width:640px){
+ .brand b{display:none}
+ .syl,.gl{grid-template-columns:minmax(0,1fr)}
+ .oab{grid-template-columns:repeat(2,minmax(0,1fr))}.oab div{border-right:0!important;border-bottom:1px solid var(--line)}
+ .facts{grid-template-columns:minmax(0,1fr)}.facts div{border-right:0;border-bottom:1px solid var(--line)}
+ .dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:8px}
+ .bar{grid-template-columns:110px minmax(0,1fr) 26px}
+ .stats b{font-size:26px}
+}
+@media(prefers-reduced-motion:no-preference){.opt,.btn,.case{transition:border-color .15s,background .15s}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Prática Penal</b>
-<nav id="nav">
-<a href="#inicio">Início</a><a href="#trilha">Trilha</a><a href="#treino">Qual é a peça?</a><a href="#pecas">Peças</a><a href="#simulado">Simulado</a><a href="#corrigir">Correção manuscrita</a><a href="#teses">Teses</a><a href="#historico">Histórico FGV</a><a href="#turma">Turma</a><a href="#plano">Plano de ensino</a>
-</nav></div></header>
+<aside class="side">
+<div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></div><div><b>Prática Penal</b><small>Processo e peças penais</small></div></div>
+<nav class="nav" id="nav"></nav>
+<div class="mini"><div class="r"><span>Seu progresso</span><b id="sLic">0/13</b></div><div class="track"><i id="sBar"></i></div><div class="r"><span>Pontos</span><b id="sPts">0</b></div></div>
+</aside>
 
 <main>
-<section class="view" id="v-inicio">
-<div class="hero band"><div class="wrap">
-<h1>Do fato à execução: o caminho do processo penal</h1>
-<p>Toda peça nasce de um momento do processo. Toque em cada etapa para ver o que acontece nela, quem atua e qual peça a defesa usa ali. Este mapa é a base da disciplina.</p>
-<div class="tl" id="tl" role="group" aria-label="Etapas do processo penal"></div>
-<div class="sheet stage" id="stage" aria-live="polite"></div>
-</div></div>
-<div class="band"><div class="wrap">
-<div class="row" style="justify-content:space-between;align-items:end"><div><h2>Trilha da disciplina</h2><p>São 13 lições, do zero até a peça pronta. Cada uma tem explicação, exemplo, os artigos para marcar no código e um teste rápido. Siga a ordem.</p></div><div class="prog" aria-label="Progresso na trilha"><b id="progTxt">0 de 13</b><span><i id="progBar"></i></span></div></div>
-<div class="path" id="path"></div>
-</div></div>
-<div class="band" style="background:var(--card)"><div class="wrap">
-<h2>Meta final: a 2ª fase da OAB</h2>
-<p>A disciplina forma para a advocacia criminal e, de quebra, prepara para a prova da OAB. Na 2ª fase, a FGV cobra uma peça e quatro questões, tudo escrito à mão.</p>
-<div class="figs">
-<div><b>5,00</b><span>peça profissional</span></div>
-<div><b>4 × 1,25</b><span>questões discursivas</span></div>
-<div><b>6,00</b><span>nota mínima para aprovação</span></div>
-<div><b>5 h</b><span>de prova, tudo manuscrito</span></div>
-<div><b>0,00</b><span>na peça, se ela for inadequada</span></div>
+<!-- INÍCIO -->
+<section class="view" id="v-inicio"><div class="page">
+<div class="ph"><h1>Painel da disciplina</h1><p>Aprenda o processo penal do zero, escolha a peça certa e escreva-a à mão.</p></div>
+<div class="top">
+<div class="cont" id="cont"></div>
+<div class="card stats" id="stats"></div>
 </div>
-<p class="note">Confira sempre o edital do exame vigente: limites de linhas, regras de consulta à legislação e de identificação mudam pouco, mas mudam.</p>
-<div class="mods">
-<a href="#trilha"><h3>1. Aprender</h3><p>A trilha de lições, com glossário para quem nunca viu um processo penal.</p></a>
-<a href="#treino"><h3>2. Identificar a peça</h3><p>Treino rápido: um caso, quatro opções. Depois da lição 5 fica fácil.</p></a>
-<a href="#pecas"><h3>3. Conhecer as peças</h3><p>Cabimento, fundamento, prazo, endereçamento e esqueleto de cada peça.</p></a>
-<a href="#simulado"><h3>4. Escrever à mão</h3><p>Casos completos com cronômetro e espelho de correção.</p></a>
-<a href="#corrigir"><h3>5. Receber a correção</h3><p>Fotografe as folhas: a IA transcreve e aplica o espelho item a item.</p></a>
-<a href="#plano"><h3>Plano de ensino</h3><p>Ementa, objetivos, avaliação e cronograma de 18 semanas.</p></a>
-</div>
-</div></div>
-</section>
-
-<section class="view band" id="v-trilha"><div class="wrap">
-<div class="two"><div><h2 style="font-size:26px">Lições</h2><div class="list" id="licList"></div></div><div class="panel lesson" id="licBox"></div></div>
-<h2 style="margin-top:40px">Glossário</h2>
-<p>As palavras que aparecem em toda aula. Se uma lição usar um termo que você não conhece, procure aqui.</p>
-<input type="text" id="gBusca" placeholder="Buscar termo" style="max-width:420px;margin-bottom:14px">
-<dl class="gloss" id="gloss"></dl>
+<div class="sec card"><div class="pad" style="padding-bottom:0"><div class="row sp"><h2>Mapa do processo penal</h2><span class="tag">Toque em cada etapa</span></div><p class="mute" style="margin:6px 0 0">Toda peça nasce de um momento do processo. Veja o que acontece em cada um e qual peça a defesa usa ali.</p></div>
+<div class="steps" id="steps" role="group" aria-label="Etapas do processo penal"></div>
+<div class="stage" id="stage" aria-live="polite"></div></div>
+<div class="sec"><div class="row sp" style="margin-bottom:6px"><h2>Trilha da disciplina</h2><a class="btn sm" href="#trilha">Abrir trilha</a></div>
+<div class="card pad" style="padding-top:6px;padding-bottom:6px"><div class="syl" id="syl"></div></div></div>
+<div class="sec"><h2>Meta final: a 2ª fase da OAB</h2>
+<div class="card oab"><div><b>5,00</b><span>peça profissional</span></div><div><b>4 × 1,25</b><span>questões discursivas</span></div><div><b>6,00</b><span>nota mínima</span></div><div><b>5 h</b><span>de prova, tudo à mão</span></div><div><b>0,00</b><span>na peça inadequada</span></div></div>
+<p class="mute small" style="margin-top:10px">Confira sempre o edital do exame vigente: limites de linhas, consulta à legislação e regras de identificação.</p></div>
 </div></section>
 
-<section class="view band" id="v-treino"><div class="wrap">
-<div class="two" style="align-items:start"><div><h2>Qual é a peça?</h2><p>Na prática e na prova, errar a peça põe tudo a perder: na OAB, a peça inadequada vale zero. Leia o caso, localize o momento do processo e escolha. Cada acerto vale 10 pontos no ranking da turma.</p><p class="note">Ainda não fez a lição 5 (o procedimento comum)? Comece por ela: é o que torna este treino fácil.</p></div>
-<div class="sheet drill" id="drill" aria-live="polite"></div></div>
+<!-- TRILHA -->
+<section class="view" id="v-trilha"><div class="page">
+<div class="lgrid"><div class="card lnav" id="lnav"></div><article class="card art" id="art"></article></div>
 </div></section>
 
+<!-- GLOSSÁRIO -->
+<section class="view" id="v-glossario"><div class="page">
+<div class="ph"><h1>Glossário</h1><p>As palavras que aparecem em toda aula. Na dúvida sobre um termo da lição, procure aqui.</p></div>
+<div class="card pad"><input type="text" id="gBusca" placeholder="Buscar termo" style="max-width:420px"><dl class="gl" id="gloss"></dl></div>
+</div></section>
+
+<!-- TREINO -->
+<section class="view" id="v-treino"><div class="page">
+<div class="ph"><h1>Qual é a peça?</h1><p>Leia o caso, localize o momento do processo e escolha a peça. Na OAB, a peça inadequada vale zero. Cada acerto vale 10 pontos.</p></div>
+<div class="card pad drill" id="drill" aria-live="polite"></div>
+<p class="mute small" style="margin-top:12px">Ainda não fez a lição 5, sobre o procedimento comum? Ela torna este treino bem mais fácil.</p>
+</div></section>
 
 <!-- PEÇAS -->
-<section class="view band" id="v-pecas"><div class="wrap">
-<h2>Biblioteca de peças</h2>
-<p>Escolha a peça. O esqueleto segue o formato que a FGV pontua: endereçamento, qualificação com fundamento, fatos, direito em tópicos, pedidos e fechamento sem identificação.</p>
-<div class="two"><div class="list" id="pecaList"></div><div class="panel" id="pecaBox"></div></div>
+<section class="view" id="v-pecas"><div class="page">
+<div class="ph"><h1>Biblioteca de peças</h1><p>Cabimento, fundamento, prazo, endereçamento, teses e o modelo de cada peça, no formato que a banca pontua.</p></div>
+<div class="pgrid"><div class="card plist" id="plist"></div><div class="card pad" id="pbox"></div></div>
 </div></section>
 
 <!-- SIMULADO -->
-<section class="view band" id="v-simulado"><div class="wrap">
-<h2>Simulado no formato FGV</h2>
-<p>Escolha um caso, ligue o cronômetro e escreva a peça à mão, em folha pautada, com caneta azul ou preta. Só abra o espelho depois de terminar.</p>
-<p class="note">Casos de treino escritos para esta plataforma, no estilo da banca; não são enunciados oficiais.</p>
-<div class="cases" id="caseList"></div>
-<div id="simBox" style="margin-top:22px"></div>
+<section class="view" id="v-simulado"><div class="page">
+<div class="ph"><h1>Simulados</h1><p>Escolha um caso, ligue o cronômetro e escreva a peça à mão, em folha pautada. Abra o espelho só depois de terminar.</p></div>
+<div class="cases" id="cases"></div>
+<p class="mute small" style="margin-top:10px">Casos de treino escritos para esta plataforma, no estilo da banca; não são enunciados oficiais.</p>
+<div id="sim"></div>
 </div></section>
 
 <!-- CORRIGIR -->
-<section class="view band" id="v-corrigir"><div class="wrap">
-<h2>Correção da peça manuscrita</h2>
-<p>Envie as fotos das folhas, em ordem. A IA transcreve o texto, confere se a peça é a adequada, aplica o espelho item a item e procura marcas que a FGV trataria como identificação.</p>
-<div class="two">
-<div class="panel">
-<label for="cCaso"><h3>Caso</h3></label>
-<select id="cCaso"></select>
-<div id="cCustom" style="display:none;margin-top:10px"><label for="cEnun" class="note">Cole o enunciado (oficial ou seu) e, se tiver, o padrão de resposta.</label><textarea id="cEnun"></textarea></div>
-<h3 style="margin-top:16px">Fotos das folhas</h3>
-<input type="file" id="cFotos" accept="image/*" multiple>
+<section class="view" id="v-corrigir"><div class="page">
+<div class="ph"><h1>Correção da peça manuscrita</h1><p>A IA transcreve as folhas, confere se a peça é a adequada, aplica o espelho item a item e aponta marcas de identificação.</p></div>
+<div class="grid2" style="align-items:start">
+<div class="card pad">
+<div class="step"><span class="num">1</span><div style="flex:1"><h3 style="margin-bottom:8px"><label for="cCaso">Escolha o caso</label></h3><select id="cCaso"></select>
+<div id="cCustom" style="display:none;margin-top:10px"><label for="cEnun" class="mute small">Cole o enunciado e, se tiver, o padrão de resposta.</label><textarea id="cEnun"></textarea></div></div></div>
+<div class="step"><span class="num">2</span><div style="flex:1"><h3 style="margin-bottom:8px">Envie as fotos das folhas</h3>
+<label class="drop" for="cFotos"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><b>Selecionar fotos</b><span class="mute small">Uma por página, na ordem, até 8</span><input type="file" id="cFotos" accept="image/*" multiple></label>
 <div class="thumbs" id="cThumbs"></div>
-<details style="margin:8px 0"><summary>Ou digite a peça (treino rápido)</summary><textarea id="cTexto" placeholder="Texto da peça"></textarea></details>
-<button class="pri" id="cGo" style="width:100%;margin-top:8px">Corrigir com IA</button>
-<p class="note" id="cStatus"></p>
+<details style="margin-top:12px"><summary class="small" style="cursor:pointer">Ou digite a peça, para um treino rápido</summary><textarea id="cTexto" placeholder="Texto da peça" style="margin-top:8px"></textarea></details></div></div>
+<div class="step"><span class="num">3</span><div style="flex:1"><button class="btn pri" id="cGo" style="width:100%;justify-content:center">Corrigir com IA</button><p class="mute small" id="cStatus" style="margin:8px 0 0"></p></div></div>
 </div>
-<div class="panel res" id="cRes"><h3>Como fotografar</h3><ul class="t"><li>Folha inteira, de cima, com luz uniforme e sem sombra da mão.</li><li>Uma foto por página, na ordem em que foram escritas.</li><li>Escreva como na prova: nada de nome, assinatura ou marca pessoal; dados que o enunciado não dá ficam com reticências.</li><li>A nota da IA é uma devolutiva de treino. A palavra final é do professor.</li></ul></div>
+<div class="card pad" id="cRes"><h3>Como fotografar</h3><ul class="l mute"><li>Folha inteira, vista de cima, com luz uniforme.</li><li>Uma foto por página, na ordem em que foi escrita.</li><li>Nada de nome, assinatura ou marca pessoal; dados que o enunciado não dá ficam com reticências.</li><li>A nota da IA é devolutiva de treino. A avaliação é do professor.</li></ul></div>
 </div>
 </div></section>
 
 <!-- TESES -->
-<section class="view band" id="v-teses"><div class="wrap">
-<h2>Banco de teses</h2>
-<p>Toque no cartão para ver o fundamento. Na prova, a tese só pontua quando vem ligada ao fato do enunciado; artigo solto não vale ponto.</p>
-<input type="text" id="tBusca" placeholder="Buscar tese, artigo ou súmula" style="max-width:420px;margin-bottom:14px">
-<div class="cards" id="tCards"></div>
+<section class="view" id="v-teses"><div class="page">
+<div class="ph"><h1>Banco de teses</h1><p>A tese só convence (e só pontua) quando vem ligada ao fato do caso. Toque no cartão para ver o fundamento.</p></div>
+<input type="text" id="tBusca" placeholder="Buscar tese, artigo ou súmula" style="max-width:420px">
+<div class="filters" id="tFil"></div>
+<div class="tgrid" id="tCards"></div>
 </div></section>
 
 <!-- HISTÓRICO -->
-<section class="view band" id="v-historico"><div class="wrap">
-<h2>Apelação lidera; memoriais e resposta vêm logo atrás</h2>
-<p>Peça profissional de Penal nos exames recentes, segundo levantamentos de cursos preparatórios. Confira cada linha no caderno de prova e no padrão de resposta publicados pela FGV antes de usar em aula.</p>
-<div class="two">
-<div><h3>Frequência nos exames listados</h3><div id="hBars"></div>
-<p class="note">Nos 30 primeiros exames unificados, os levantamentos apontam apelação e memoriais com cerca de 9 ocorrências cada; resposta à acusação, RESE e agravo em execução com 3 a 6; contrarrazões, relaxamento, revisão criminal e queixa-crime com 1 ou 2.</p></div>
-<div class="scroll"><table class="lb" id="hTab"><thead><tr><th>Exame</th><th>Peça</th><th>Fonte</th></tr></thead><tbody></tbody></table>
-<div id="hAdd"></div></div>
+<section class="view" id="v-historico"><div class="page">
+<div class="ph"><h1>Apelação lidera nos exames recentes</h1><p>Peça profissional de Penal na 2ª fase, segundo levantamentos de cursos preparatórios. Confira cada linha no caderno e no padrão de resposta da FGV antes de usar.</p></div>
+<div class="grid2" style="align-items:start">
+<div class="card pad"><h3 style="margin-bottom:10px">Frequência nos exames listados</h3><div id="hBars"></div>
+<p class="mute small" style="margin-top:14px">Nos 30 primeiros exames unificados, os levantamentos apontam apelação e memoriais com cerca de 9 ocorrências cada; resposta à acusação, RESE e agravo em execução com 3 a 6; contrarrazões, relaxamento, revisão criminal e queixa-crime com 1 ou 2.</p></div>
+<div><div class="card scroll"><table class="t" id="hTab"><thead><tr><th>Exame</th><th>Peça</th><th>Fonte</th></tr></thead><tbody></tbody></table></div><div id="hAdd"></div></div>
 </div>
 </div></section>
 
 <!-- TURMA -->
-<section class="view band" id="v-turma"><div class="wrap">
-<h2>Ranking da turma</h2>
-<p>Pontos: 30 por lição concluída; 10 por peça identificada corretamente; nota da correção × 20 em cada simulado corrigido. Seu nome e sua pontuação aparecem para a turma.</p>
-<div class="two">
-<div class="panel" id="meBox"></div>
-<div class="scroll"><div id="lbStatus" class="note"></div><table class="lb" id="lb"><thead><tr><th>#</th><th>Aluno</th><th>Pontos</th><th>Lições</th><th>Simulados</th><th>Média</th></tr></thead><tbody></tbody></table></div>
+<section class="view" id="v-turma"><div class="page">
+<div class="ph"><h1>Turma</h1><p>Pontos: 30 por lição concluída, 10 por peça identificada e a nota da correção × 20 em cada simulado. Seu nome e sua pontuação aparecem para a turma.</p></div>
+<div class="card stats" id="meStats" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+<div class="sec grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+<div class="card scroll"><table class="t" id="lb"><thead><tr><th>#</th><th>Aluno</th><th class="n">Pontos</th><th class="n">Lições</th><th class="n">Simulados</th><th class="n">Média</th></tr></thead><tbody></tbody></table><p class="mute small" id="lbStatus" style="padding:14px;margin:0"></p></div>
+<div class="card pad" id="meSims"></div>
 </div>
 </div></section>
 
-<section class="view band" id="v-plano"><div class="wrap">
-<h2>Plano de ensino: Prática Penal</h2>
-<p>Uma proposta para adaptar ao projeto pedagógico do curso. A ordem segue a trilha: primeiro entender o processo, depois escolher a peça, por fim escrevê-la à mão.</p>
-<div class="two" style="margin-top:18px">
-<div>
-<h3>Ementa</h3>
+<!-- PLANO -->
+<section class="view" id="v-plano"><div class="page">
+<div class="ph"><h1>Plano de ensino</h1><p>Uma proposta para adaptar ao projeto pedagógico do curso: primeiro entender o processo, depois escolher a peça, por fim escrevê-la à mão.</p></div>
+<div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start">
+<div class="card pad">
+<h4 class="mute small" style="margin-bottom:6px">Ementa</h4>
 <p>Prática jurídica no processo penal: persecução penal, inquérito policial, ação penal, competência, procedimentos, provas e nulidades, teoria do crime aplicada à defesa, sentença e dosimetria da pena, prisões e medidas cautelares, Tribunal do Júri, recursos, execução penal e ações autônomas de impugnação. Elaboração de peças processuais penais.</p>
-<h3>Objetivo geral</h3>
+<h4 class="mute small" style="margin:18px 0 6px">Objetivo geral</h4>
 <p>Tornar o aluno capaz de reconhecer o momento processual, escolher a medida cabível e redigir, à mão, a peça penal tecnicamente correta, no padrão exigido na advocacia e no Exame de Ordem.</p>
-<h3>Objetivos específicos</h3>
-<ul class="t"><li>Descrever as fases da persecução penal e os sujeitos de cada uma.</li><li>Determinar competência e endereçamento a partir de um caso.</li><li>Construir teses defensivas ligando fatos, lei e jurisprudência.</li><li>Calcular prazos processuais penais.</li><li>Redigir as principais peças: resposta à acusação, memoriais, apelação, RESE, agravo em execução, peças de liberdade, revisão criminal e queixa-crime.</li></ul>
-<h3>Metodologia</h3>
-<p>Cada aula tem três tempos. Primeiro, o conceito: a lição da trilha, lida antes da aula e retomada em sala. Depois, o caso: identificação da peça e das teses, em grupo e no treino da plataforma. Por fim, a escrita manuscrita, com correção por IA e devolutiva do professor.</p>
+<h4 class="mute small" style="margin:18px 0 6px">Objetivos específicos</h4>
+<ul class="l"><li>Descrever as fases da persecução penal e os sujeitos de cada uma.</li><li>Determinar competência e endereçamento a partir de um caso.</li><li>Construir teses defensivas ligando fatos, lei e jurisprudência.</li><li>Calcular prazos processuais penais.</li><li>Redigir as principais peças: resposta à acusação, memoriais, apelação, RESE, agravo em execução, peças de liberdade, revisão criminal e queixa-crime.</li></ul>
+<h4 class="mute small" style="margin:18px 0 6px">Metodologia</h4>
+<p>Cada aula tem três tempos. Conceito: a lição da trilha, lida antes e retomada em sala. Caso: identificação da peça e das teses, em grupo e no treino da plataforma. Escrita: peça manuscrita, com correção por IA e devolutiva do professor.</p>
 </div>
-<div class="panel">
-<h3>Avaliação (sugestão)</h3>
+<div>
+<div class="card pad"><h3 style="margin-bottom:12px">Avaliação sugerida</h3>
 <div class="bar"><span>Portfólio de peças manuscritas</span><i style="width:100%"></i><b>40%</b></div>
 <div class="bar"><span>Duas provas no formato FGV</span><i style="width:100%"></i><b>40%</b></div>
-<div class="bar"><span>Trilha e treinos na plataforma</span><i style="width:50%"></i><b>20%</b></div>
-<p class="note">O portfólio reúne as peças escritas em aula ao longo do semestre. As provas têm peça e questões, com consulta à legislação sem anotações, como na OAB.</p>
-<div class="warn"><b>Para a turma usar:</b> compartilhe esta página com os alunos como Colaborador. Cada um entra com a própria conta, registra o progresso e pontua no ranking. Você acompanha tudo na aba Turma.</div>
-<h3>Bibliografia sugerida</h3>
-<ul class="t"><li>Aury Lopes Jr. Direito Processual Penal.</li><li>Renato Brasileiro de Lima. Manual de Processo Penal.</li><li>Guilherme de Souza Nucci. Manual de Processo Penal e Prática Forense Penal.</li><li>Cezar Roberto Bitencourt. Tratado de Direito Penal: parte geral.</li><li>Código Penal, Código de Processo Penal e Lei de Execução Penal atualizados, sem anotações.</li></ul>
-<p class="note">Use as edições mais recentes disponíveis na biblioteca.</p>
+<div class="bar"><span>Trilha e treinos</span><i style="width:50%"></i><b>20%</b></div>
+<p class="mute small" style="margin-top:10px">As provas têm peça e questões, com consulta à legislação sem anotações, como na OAB.</p></div>
+<div class="info"><b>Para a turma usar:</b> compartilhe esta página com os alunos como Colaborador. Cada um entra com a própria conta, registra o progresso e pontua no ranking.</div>
+<div class="card pad"><h3 style="margin-bottom:8px">Bibliografia sugerida</h3><ul class="l small"><li>Aury Lopes Jr. Direito Processual Penal.</li><li>Renato Brasileiro de Lima. Manual de Processo Penal.</li><li>Guilherme de Souza Nucci. Manual de Processo Penal e Prática Forense Penal.</li><li>Cezar Roberto Bitencourt. Tratado de Direito Penal: parte geral.</li><li>CP, CPP e LEP atualizados, sem anotações.</li></ul></div>
 </div>
 </div>
-<h2 style="margin-top:36px">Cronograma em 18 semanas</h2>
-<div class="weeks" id="weeks"></div>
+<div class="sec"><h2>Cronograma em 18 semanas</h2><div class="card pad" style="padding-top:6px;padding-bottom:6px" id="weeks"></div></div>
 </div></section>
-
 </main>
 
 <script>
@@ -280,6 +364,25 @@ ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toFixed(2).replace('.',',');
+const I={
+home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+abc:'<path d="M4 19V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12"/><path d="M4 19h16M8 9h8M8 13h5"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+mark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+};
+const ic=(n,st)=>`<svg class="i" viewBox="0 0 24 24"${st?` style="${st}"`:''}>${I[n]}</svg>`;
+const NAV=[['Aprender'],['inicio','Painel','home'],['trilha','Trilha de lições','book'],['glossario','Glossário','abc'],['Praticar'],['treino','Qual é a peça?','target'],['pecas','Biblioteca de peças','file'],['simulado','Simulados','clock'],['corrigir','Correção manuscrita','camera'],['Consultar'],['teses','Banco de teses','mark'],['historico','Histórico FGV','chart'],['Gestão'],['turma','Turma','users'],['plano','Plano de ensino','cal']];
+$('#nav').innerHTML=NAV.map(n=>n.length===1?`<div class="g">${n[0]}</div>`:`<a href="#${n[0]}">${ic(n[2])}<span>${n[1]}</span></a>`).join('');
 
 const PECAS=[
 {id:'resposta',nome:'Resposta à acusação',quando:'Denúncia ou queixa recebida e réu citado (ritos ordinário e sumário).',fund:'Arts. 396 e 396-A do CPP',prazo:'10 dias da citação (Súmula 710 do STF: conta-se da citação, não da juntada do mandado)',end:'Juízo da Vara Criminal onde tramita a ação',pedidos:'Absolvição sumária (art. 397, I a IV); subsidiariamente, provas, rol de testemunhas (até 8 no ordinário, art. 401; até 5 no sumário, art. 532), benefícios despenalizadores.',
@@ -683,34 +786,96 @@ const WEEKS=[
 ['Devolutiva e rumo à OAB','Os erros mais frequentes da turma, histórico FGV e plano de estudo para a 2ª fase.']
 ];
 
+
+
 /* ---------- estado ---------- */
 const LS='ppo:v1';
 let me={pts:0,acertos:0,tent:0,sims:[],lic:[]};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&typeof s.pts==='number')me=Object.assign(me,s)}catch(e){}
-if(!Array.isArray(me.lic))me.lic=[];
+if(!Array.isArray(me.lic))me.lic=[];if(!Array.isArray(me.sims))me.sims=[];
 let db=null,uid=null,userCap=null,isOwner=false,writing=Promise.resolve();
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
 function persist(){saveLocal();renderMe();if(db&&uid){const body={pts:me.pts,acertos:me.acertos,tent:me.tent,sims:me.sims.slice(-30),lic:me.lic.slice()};writing=writing.then(()=>db.doc('turma/'+uid).set(body)).catch(()=>{})}}
 function award(p){me.pts+=p;persist()}
-
-/* ---------- drill ---------- */
-let dOrder=[],dIdx=0,dDone=false;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const avgSims=s=>s.length?s.reduce((a,x)=>a+(Number(x.n)||0),0)/s.length:0;
+
+/* ---------- painel ---------- */
+let tlSel=0;
+function nextLic(){return LICOES.find(l=>!me.lic.includes(l.id))}
+function renderHome(){
+ const nl=nextLic(),i=nl?LICOES.indexOf(nl):-1;
+ $('#cont').innerHTML=nl?`<span class="k">${me.lic.length?'Continue de onde parou':'Comece por aqui'} · Lição ${i+1} de ${LICOES.length}</span><h2>${esc(nl.t)}</h2><p>${esc(nl.f)}</p><button class="btn" data-go="${nl.id}">${me.lic.length?'Continuar lição':'Começar a trilha'} ${ic('arrow')}</button>`
+ :`<span class="k">Trilha concluída</span><h2>Agora é escrever: hora do simulado</h2><p>Você concluiu as 13 lições. Escolha um caso e escreva a peça à mão, como na prova.</p><a class="btn" href="#simulado">Abrir simulados ${ic('arrow')}</a>`;
+ const b=$('#cont [data-go]');if(b)b.onclick=()=>openLic(b.dataset.go);
+ $('#stats').innerHTML=`<div><b>${me.lic.length}/${LICOES.length}</b><span>lições concluídas</span></div><div><b>${me.pts}</b><span>pontos</span></div><div><b>${me.tent?Math.round(me.acertos/me.tent*100)+'%':'—'}</b><span>acerto de peça</span></div><div><b>${me.sims.length?fmt(avgSims(me.sims)):'—'}</b><span>média nos simulados</span></div>`;
+ $('#syl').innerHTML=LICOES.map((l,k)=>{const d=me.lic.includes(l.id);return `<button data-l="${l.id}"><span class="num${d?' done':''}">${d?ic('check','width:15px;height:15px'):k+1}</span><span><b>${esc(l.t)}</b><small>${esc(l.f)}</small></span>${d?'<span class="tag ok">Concluída</span>':nl&&nl.id===l.id?'<span class="tag b">Próxima</span>':''}</button>`}).join('');
+ $('#syl').querySelectorAll('button').forEach(x=>x.onclick=()=>openLic(x.dataset.l));
+}
+function renderTL(){
+ $('#steps').innerHTML=TL.map((s,i)=>`<button data-i="${i}" class="${i<tlSel?'past':''}" aria-pressed="${i===tlSel}"><span class="dot">${i+1}</span>${esc(s[0])}</button>`).join('');
+ $('#steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{tlSel=+b.dataset.i;renderTL()});
+ const s=TL[tlSel],l=LICOES.find(x=>x.id===s[5]);
+ $('#stage').innerHTML=`<div><span class="mute small">Etapa ${tlSel+1} de ${TL.length}</span><h3>${esc(s[0])}</h3><p style="margin:0">${esc(s[1])}</p>
+ <dl class="dl"><dt>Quem atua</dt><dd>${esc(s[2])}</dd><dt>Onde está na lei</dt><dd>${esc(s[3])}</dd></dl></div>
+ <div class="def"><h4>Atuação da defesa</h4><p style="margin:0 0 12px">${esc(s[6])}</p>
+ ${s[4].length?`<div class="row" style="margin-bottom:12px">${s[4].map(p=>`<button class="btn sm" data-pc="${p}">${ic('file')}${esc(PN[p])}</button>`).join('')}</div>`:''}
+ <div class="row"><button class="btn sm pri" data-go="${l.id}">Estudar a lição ${ic('arrow')}</button>${tlSel<TL.length-1?'<button class="btn sm" id="tlNext">Próxima etapa</button>':''}</div></div>`;
+ $('#stage').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPeca(b.dataset.pc));
+ $('#stage [data-go]').onclick=e=>openLic(e.currentTarget.dataset.go);
+ const nx=$('#tlNext');if(nx)nx.onclick=()=>{tlSel++;renderTL();const t=$('#steps').children[tlSel];if(t)t.scrollIntoView({block:'nearest',inline:'nearest'})};
+}
+
+/* ---------- trilha ---------- */
+let licSel=null,quiz={};
+try{licSel=localStorage.getItem(LS+':lic')}catch(e){}
+if(!LICOES.some(l=>l.id===licSel))licSel=(nextLic()||LICOES[0]).id;
+function openLic(id){licSel=id;try{localStorage.setItem(LS+':lic',id)}catch(e){}renderLic();if(location.hash!=='#trilha')location.hash='trilha';else scrollTo(0,0)}
+function renderLic(){
+ $('#lnav').innerHTML=LICOES.map((l,i)=>{const d=me.lic.includes(l.id);return `<button data-l="${l.id}" aria-pressed="${l.id===licSel}"><span class="num${d?' done':''}">${d?ic('check','width:13px;height:13px'):i+1}</span><span>${esc(l.t)}</span></button>`}).join('');
+ $('#lnav').querySelectorAll('button').forEach(b=>b.onclick=()=>openLic(b.dataset.l));
+ const i=LICOES.findIndex(x=>x.id===licSel),l=LICOES[i];
+ const st=quiz[l.id]||(quiz[l.id]={});
+ const ok=l.q.filter((q,k)=>st[k]===q[2]).length,answered=Object.keys(st).length,done=me.lic.includes(l.id);
+ const L='ABCD';
+ $('#art').innerHTML=`<div class="crumb">Trilha · Lição ${i+1} de ${LICOES.length}${done?' · <span class="tag ok">Concluída</span>':''}</div>
+ <h1>${esc(l.t)}</h1>
+ <div class="key">${esc(l.f)}</div>
+ ${l.p.map(x=>`<p>${esc(x)}</p>`).join('')}
+ <div class="exm"><h4>Exemplo prático</h4><p>${esc(l.ex)}</p></div>
+ <div class="blk"><h4>Marque no seu código</h4><div class="row">${l.arts.map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</div></div>
+ ${l.pecas.length?`<div class="blk"><h4>Peças ligadas a esta lição</h4><div class="row">${l.pecas.map(p=>`<button class="btn sm" data-pc="${p}">${ic('file')}${esc(PN[p])}</button>`).join('')}</div></div>`:''}
+ <div class="quiz"><h2 style="margin-bottom:6px">Verifique o que aprendeu</h2><p class="mute" style="margin-bottom:20px">Acerte pelo menos 2 das 3 perguntas para concluir a lição.</p>
+ ${l.q.map((q,k)=>`<div class="qi"><p>${k+1}. ${esc(q[0])}</p>${q[1].map((o,j)=>`<button class="opt ${st[k]===undefined?'':j===q[2]?'right':st[k]===j?'wrong':''}" data-k="${k}" data-j="${j}"><span class="lt">${L[j]}</span>${esc(o)}</button>`).join('')}${st[k]!==undefined?`<p class="expl">${esc(q[3])}</p>`:''}</div>`).join('')}
+ <div class="foot"><span class="mute">${answered<l.q.length?'Responda às três perguntas.':ok>=2?'Bom resultado: '+ok+' de 3.':'Você acertou '+ok+' de 3. Releia a lição e tente de novo.'}</span>
+ <span class="row">${answered===l.q.length&&ok<2?'<button class="btn" id="qRe">Tentar de novo</button>':''}${done?'':`<button class="btn pri" id="qDone" ${answered===l.q.length&&ok>=2?'':'disabled'}>${ic('check')}Concluir lição</button>`}${i<LICOES.length-1?`<button class="btn" id="lNext">Próxima lição ${ic('arrow')}</button>`:''}</span></div></div>`;
+ $('#art').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPeca(b.dataset.pc));
+ $('#art').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(st[k]!==undefined)return;st[k]=+b.dataset.j;renderLic()});
+ const re=$('#qRe');if(re)re.onclick=()=>{quiz[l.id]={};renderLic()};
+ const dn=$('#qDone');if(dn)dn.onclick=()=>{if(!me.lic.includes(l.id)){me.lic.push(l.id);award(30)}renderLic()};
+ const nx=$('#lNext');if(nx)nx.onclick=()=>openLic(LICOES[i+1].id);
+}
+function renderGloss(){
+ const q=$('#gBusca').value.toLowerCase().trim();
+ $('#gloss').innerHTML=GLOSS.filter(g=>!q||g.join(' ').toLowerCase().includes(q)).map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join('')||'<p class="mute" style="margin-top:14px">Nenhum termo encontrado.</p>';
+}
+$('#gBusca').oninput=renderGloss;
+
+/* ---------- treino ---------- */
+let dOrder=[],dIdx=0,dDone=false,streak=0;
 function nextDrill(){if(!dOrder.length||dIdx>=dOrder.length){dOrder=shuffle(DRILLS);dIdx=0}dDone=false;drawDrill(dOrder[dIdx++])}
 function drawDrill(d){
- const wrong=shuffle(PECAS.map(p=>p.id).filter(i=>i!==d[1])).slice(0,3);
- const opts=shuffle([d[1],...wrong]);
- const lines=Array.from({length:20},(_,i)=>`<span class="ln" style="top:${54+i*34-24}px">${i+1}</span>`).join('');
- $('#drill').innerHTML=lines+`<div class="score"><span>Pontos <strong id="dPts">${me.pts}</strong></span><span>Acertos <strong id="dAc">${me.acertos}/${me.tent}</strong></span></div>
- <div class="q hand">${esc(d[0])}</div>
- <div class="opts">${opts.map(o=>`<button data-o="${o}">${esc(PN[o])}</button>`).join('')}</div>
- <div class="fb" id="dFb"></div>
- <div class="row" style="justify-content:flex-end"><button class="pri" id="dNext">Próximo caso</button></div>`;
+ const opts=shuffle([d[1],...shuffle(PECAS.map(p=>p.id).filter(i=>i!==d[1])).slice(0,3)]);
+ $('#drill').innerHTML=`<div class="row sp"><span class="tag b">Caso ${dIdx} de ${DRILLS.length}</span><span class="mute small">Acertos ${me.acertos}/${me.tent} · sequência ${streak}</span></div>
+ <p class="dq">${esc(d[0])}</p>
+ ${opts.map((o,j)=>`<button class="opt" data-o="${o}"><span class="lt">${'ABCD'[j]}</span>${esc(PN[o])}</button>`).join('')}
+ <div id="dFb"></div>
+ <div class="foot" style="margin-top:18px"><span class="mute small">Qual é o momento do processo?</span><button class="btn pri" id="dNext">Próximo caso ${ic('arrow')}</button></div>`;
  $('#drill').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
   if(dDone)return;dDone=true;me.tent++;
-  const ok=b.dataset.o===d[1];
+  const ok=b.dataset.o===d[1];streak=ok?streak+1:0;
   $('#drill').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===d[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
-  $('#dFb').innerHTML=`<span class="mark">${ok?'Certo, +10 pontos.':'A peça é '+esc(PN[d[1]])+'.'}</span> ${esc(d[2])}`;
+  $('#dFb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correto: +10 pontos':'A peça é '+esc(PN[d[1]])}</b>${esc(d[2])}</div>`;
   if(ok){me.acertos++;award(10)}else persist();
  });
  $('#dNext').onclick=nextDrill;
@@ -718,51 +883,53 @@ function drawDrill(d){
 
 /* ---------- peças ---------- */
 let pecaSel='resposta';
+function openPeca(id){pecaSel=id;renderPecas();location.hash='pecas'}
 function renderPecas(){
- $('#pecaList').innerHTML=PECAS.map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===pecaSel}">${esc(p.nome)}</button>`).join('');
- $('#pecaList').querySelectorAll('button').forEach(b=>b.onclick=()=>{pecaSel=b.dataset.p;renderPecas();if(innerWidth<900)$('#pecaBox').scrollIntoView({block:'start'})});
+ $('#plist').innerHTML=PECAS.map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===pecaSel}">${esc(p.nome)}</button>`).join('');
+ $('#plist').querySelectorAll('button').forEach(b=>b.onclick=()=>{pecaSel=b.dataset.p;renderPecas();if(innerWidth<1000)$('#pbox').scrollIntoView({block:'start'})});
  const p=PECAS.find(x=>x.id===pecaSel);
- $('#pecaBox').innerHTML=`<h3 style="font-size:24px">${esc(p.nome)}</h3>
- <dl class="kv"><dt>Quando cabe</dt><dd>${esc(p.quando)}</dd><dt>Fundamento</dt><dd>${esc(p.fund)}</dd><dt>Prazo</dt><dd>${esc(p.prazo)}</dd><dt>Endereçamento</dt><dd>${esc(p.end)}</dd><dt>Pedidos</dt><dd>${esc(p.pedidos)}</dd></dl>
- <h3>Teses típicas</h3><ul class="t">${p.teses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
- <h3>Pegadinhas da banca</h3><ul class="t">${p.pega.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
- <div class="row" style="justify-content:space-between"><h3 style="margin:0">Esqueleto para treinar à mão</h3><button id="cp">Copiar</button></div>
- <pre id="estr">${esc(p.est)}</pre>`;
- $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(p.est);$('#cp').textContent='Copiado'}catch(e){$('#cp').textContent='Selecione e copie'}};
+ $('#pbox').innerHTML=`<h2 style="font-size:clamp(24px,2.8vw,30px)">${esc(p.nome)}</h2>
+ <p style="margin-top:10px;font-size:16px">${esc(p.quando)}</p>
+ <div class="facts"><div><span>Fundamento</span><b>${esc(p.fund)}</b></div><div><span>Prazo</span><b>${esc(p.prazo)}</b></div><div><span>Endereçamento</span><b>${esc(p.end)}</b></div></div>
+ <h4 class="mute small" style="margin-bottom:4px">Pedidos</h4><p>${esc(p.pedidos)}</p>
+ <div class="grid2" style="margin:8px 0 26px"><div><h3>Teses típicas</h3><ul class="l">${p.teses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div><h3>Atenção</h3><ul class="l">${p.pega.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>
+ <div class="row sp" style="margin-bottom:12px"><h3>Modelo da peça</h3><button class="btn sm" id="cp">${ic('copy')}Copiar modelo</button></div>
+ <pre class="doc">${esc(p.est)}</pre>`;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(p.est);$('#cp').lastChild.textContent='Copiado'}catch(e){$('#cp').lastChild.textContent='Selecione e copie'}};
 }
 
 /* ---------- simulado ---------- */
-let sim={caso:null,left:5*3600,run:false,last:0};
+let sim={caso:null,left:5*3600,run:false,last:0,chk:[]};
 try{const s=JSON.parse(localStorage.getItem(LS+':sim')||'null');if(s&&s.caso)sim=Object.assign(sim,s,{run:false})}catch(e){}
+if(!Array.isArray(sim.chk))sim.chk=[];
 const saveSim=()=>{try{localStorage.setItem(LS+':sim',JSON.stringify(sim))}catch(e){}};
 const hms=s=>{s=Math.max(0,Math.round(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map((n,i)=>i?String(n).padStart(2,'0'):n).join(':')};
 const total=c=>c.esp.reduce((a,e)=>a+e[1],0);
+const CHK=['A peça é mesmo esta? Releia o momento processual.','Endereçamento com juízo e comarca do enunciado.','Fundamento legal da peça na abertura.','Cada tese ligada a um fato, com artigo.','Pedido principal e subsidiários.','Data: último dia do prazo.','Sem nome ou assinatura: "Advogado..., OAB...".'];
 function renderCases(){
- $('#caseList').innerHTML=CASOS.map(c=>`<button data-c="${c.id}" aria-pressed="${sim.caso===c.id}"><b>${esc(c.titulo)}</b><small>Peça a identificar · 5,00 pontos</small></button>`).join('');
- $('#caseList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(sim.caso!==b.dataset.c){sim={caso:b.dataset.c,left:5*3600,run:false,last:0};saveSim()}renderSim();$('#simBox').scrollIntoView({block:'start'})});
+ $('#cases').innerHTML=CASOS.map((c,i)=>`<button class="card case" data-c="${c.id}" aria-pressed="${sim.caso===c.id}"><span class="mute small">Caso ${i+1}</span><b>${esc(c.titulo)}</b><span class="row" style="margin-top:auto"><span class="tag">Peça profissional</span><span class="tag">5,00 pontos</span></span></button>`).join('');
+ $('#cases').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(sim.caso!==b.dataset.c){sim={caso:b.dataset.c,left:5*3600,run:false,last:0,chk:[]};saveSim()}renderCases();$('#sim').scrollIntoView({block:'start'})});
  renderSim();
 }
-let tick=null;
 function renderSim(){
  const c=CASOS.find(x=>x.id===sim.caso);
- if(!c){$('#simBox').innerHTML='';return}
- $('#simBox').innerHTML=`<div class="two"><div class="panel">
- <div class="note">Tempo restante</div><div class="timer" id="tm">${hms(sim.left)}</div>
- <div class="row"><button class="pri" id="tGo">${sim.run?'Pausar':'Iniciar'}</button><button id="tRs">Zerar</button></div>
- <h3 style="margin-top:18px">Antes de entregar</h3>
- <ul class="t"><li>A peça é mesmo esta? Releia o momento processual.</li><li>Endereçamento com juízo e comarca do enunciado.</li><li>Fundamento legal da peça na abertura.</li><li>Cada tese ligada a um fato, com artigo.</li><li>Pedido principal e subsidiários.</li><li>Data: último dia do prazo.</li><li>Nada de nome ou assinatura: "Advogado..., OAB...".</li></ul>
- <div class="row"><a href="#corrigir" id="toC"><button class="pri">Enviar fotos para correção</button></a></div>
- </div><div>
- <div class="enun"><b>${esc(c.titulo)}</b><br><br>${esc(c.enun).replace(/\n/g,'<br>')}</div>
- <details style="margin-top:14px" id="espD"><summary><b>Ver espelho de correção</b> (só depois de escrever)</summary>
- <p style="margin-top:10px">Peça adequada: <span class="mark">${esc(PN[c.peca])}</span></p>
- <div class="scroll"><table class="espelho"><thead><tr><th>Item</th><th>Pontos</th></tr></thead><tbody>${c.esp.map(e=>`<tr><td>${esc(e[0])}</td><td>${fmt(e[1])}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${fmt(total(c))}</b></td></tr></tbody></table></div></details>
- </div></div>`;
+ if(!c){$('#sim').innerHTML='';return}
+ $('#sim').innerHTML=`<div class="sgrid"><div>
+ <div class="card exam"><header><span>Exame de treino · Direito Penal</span><span>Peça profissional · Valor 5,00</span></header><div class="tx"><b>${esc(c.titulo)}</b>\n\n${esc(c.enun)}</div></div>
+ <details class="card esp"><summary><span>Espelho de correção</span><span class="mute small">Abra só depois de escrever</span></summary>
+ <div style="padding:0 18px 18px"><p>Peça adequada: <span class="tag b">${esc(PN[c.peca])}</span></p>
+ <div class="scroll"><table class="t"><thead><tr><th>Item</th><th class="n">Pontos</th></tr></thead><tbody>${c.esp.map(e=>`<tr><td>${esc(e[0])}</td><td class="n">${fmt(e[1])}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${fmt(total(c))}</b></td></tr></tbody></table></div></div></details>
+ </div>
+ <div class="card pad clock"><span class="mute small">Tempo restante</span><div class="timer" id="tm">${hms(sim.left)}</div>
+ <div class="row" style="margin:8px 0 18px"><button class="btn pri" id="tGo">${sim.run?'Pausar':'Iniciar'}</button><button class="btn" id="tRs">Zerar</button></div>
+ <h3 style="margin-bottom:4px">Antes de entregar</h3><div class="chk">${CHK.map((t,i)=>`<label><input type="checkbox" data-ck="${i}" ${sim.chk[i]?'checked':''}>${esc(t)}</label>`).join('')}</div>
+ <a class="btn pri" href="#corrigir" id="toC" style="width:100%;justify-content:center;margin-top:14px">${ic('camera')}Enviar fotos para correção</a></div></div>`;
  $('#tGo').onclick=()=>{sim.run=!sim.run;sim.last=Date.now();saveSim();$('#tGo').textContent=sim.run?'Pausar':'Iniciar'};
  $('#tRs').onclick=()=>{sim.left=5*3600;sim.run=false;saveSim();renderSim()};
+ $('#sim').querySelectorAll('[data-ck]').forEach(x=>x.onchange=()=>{sim.chk[+x.dataset.ck]=x.checked;saveSim()});
  $('#toC').onclick=()=>{corrSel=c.id};
 }
-tick=setInterval(()=>{if(!sim.run)return;const n=Date.now();sim.left-=(n-sim.last)/1000;sim.last=n;if(sim.left<=0){sim.left=0;sim.run=false}const t=$('#tm');if(t)t.textContent=hms(sim.left);if(Math.round(sim.left)%15===0)saveSim()},500);
+setInterval(()=>{if(!sim.run)return;const n=Date.now();sim.left-=(n-sim.last)/1000;sim.last=n;if(sim.left<=0){sim.left=0;sim.run=false}const t=$('#tm');if(t)t.textContent=hms(sim.left);if(Math.round(sim.left)%15===0)saveSim()},500);
 
 /* ---------- correção ---------- */
 let corrSel=null,fotos=[],sample=null;
@@ -780,7 +947,7 @@ $('#cFotos').onchange=async e=>{
  fotos=[];$('#cThumbs').innerHTML='';
  for(const f of [...e.target.files].slice(0,8)){const b=await shrink(f);fotos.push(b);const im=document.createElement('img');im.alt='Página '+fotos.length;im.src=URL.createObjectURL(b);$('#cThumbs').appendChild(im)}
 };
-function li(arr){return (Array.isArray(arr)?arr:[]).map(x=>`<li>${esc(x)}</li>`).join('')}
+const li=arr=>(Array.isArray(arr)?arr:[]).map(x=>`<li>${esc(x)}</li>`).join('');
 $('#cGo').onclick=async()=>{
  const st=$('#cStatus');
  if(!sample){st.textContent='A correção por IA só funciona com a página aberta no Claude, com a sua conta.';return}
@@ -792,19 +959,19 @@ $('#cGo').onclick=async()=>{
  const enun=c?c.enun:$('#cEnun').value.trim();
  if(!enun){st.textContent='Cole o enunciado.';return}
  const esp=c?`Peça adequada: ${PN[c.peca]}.\nEspelho (item — pontos):\n`+c.esp.map(e=>`- ${e[0]} — ${fmt(e[1])}`).join('\n'):'Não há espelho oficial: monte um espelho no padrão FGV, somando 5,00, a partir do enunciado (e do padrão de resposta, se tiver sido colado), e use-o.';
- const prompt=`Você é examinador(a) da banca FGV na 2ª fase do Exame de Ordem, área Direito Penal. Corrija a peça profissional de um aluno com o rigor da banca.
+ const prompt=`Você é examinador(a) da banca FGV na 2ª fase do Exame de Ordem, área Direito Penal, e também professor(a) de Prática Penal. Corrija a peça profissional de um aluno com o rigor da banca e com devolutiva didática.
 
 ENUNCIADO:
 ${enun}
 
 ${esp}
 
-REGRAS DA FGV A APLICAR:
+REGRAS A APLICAR:
 - Peça inadequada ao problema recebe nota zero na peça (salvo fungibilidade recursal aceitável).
 - A mera citação de artigo, sem desenvolvimento ligado ao fato, não pontua.
 - Pontuação por item pode ser total, parcial (metade, quando a ideia está incompleta) ou zero.
 - Qualquer nome, assinatura, rubrica, dado inventado (nome de advogado, número de OAB, cidade ou data não dados) ou marca pessoal pode anular a prova: aponte.
-- Texto fora do campo, letra ilegível e rasuras graves prejudicam a correção.
+- Letra ilegível e rasuras graves prejudicam a correção.
 
 ${fotos.length?'A peça está nas imagens anexas, em ordem. Transcreva fielmente; marque trechos ilegíveis com [ilegível].':'Texto da peça digitado pelo aluno:\n'+texto}
 
@@ -823,23 +990,26 @@ Responda SOMENTE com JSON neste formato:
 function showResult(r,c){
  const nota=Math.max(0,Math.min(5,Number(r.total)||0));
  const itens=Array.isArray(r.itens)?r.itens:[];
- $('#cRes').innerHTML=`<div class="note">Nota da peça</div><div class="tot">${fmt(nota)} <span style="font-size:22px;color:var(--mute)">/ 5,00</span></div>
- <p>Peça feita: <b>${esc(r.pecaIdentificada)}</b> ${r.pecaAdequada===false?'<span class="mark">inadequada: na FGV, nota zero na peça</span>':''}${c?' · esperada: '+esc(PN[c.peca]):''}</p>
- <p class="note">Legibilidade: ${esc(r.legibilidade||'—')} · linhas estimadas: ${esc(r.linhasEstimadas||'—')}</p>
- ${Array.isArray(r.identificacao)&&r.identificacao.length?`<div class="warn"><b>Risco de identificação</b><ul class="t">${li(r.identificacao)}</ul></div>`:''}
- <div class="scroll"><table class="espelho"><thead><tr><th>Item</th><th>Nota</th></tr></thead><tbody>${itens.map(i=>`<tr><td>${esc(i.item)}<br><span class="note">${esc(i.comentario)}</span></td><td>${fmt(i.nota)} / ${fmt(i.max)}</td></tr>`).join('')}</tbody></table></div>
- <h3 style="margin-top:16px">Pontos fortes</h3><ul class="t">${li(r.pontosFortes)}</ul>
- <h3>O que melhorar</h3><ul class="t">${li(r.melhorar)}</ul>
- <details><summary>Transcrição</summary><pre>${esc(r.transcricao)}</pre></details>
- <p class="note">Devolutiva de treino gerada por IA; a avaliação final é do professor.</p>`;
+ $('#cRes').innerHTML=`<span class="mute small">Nota da peça</span><div class="score"><b>${fmt(nota)}</b><span class="mute">/ 5,00</span></div>
+ <div class="row" style="margin:12px 0"><span class="tag">Peça feita: ${esc(r.pecaIdentificada)}</span>${c?`<span class="tag b">Esperada: ${esc(PN[c.peca])}</span>`:''}<span class="tag">Legibilidade: ${esc(r.legibilidade||'—')}</span></div>
+ ${r.pecaAdequada===false?'<div class="warn"><b>Peça inadequada.</b> Na FGV, nota zero na peça.</div>':''}
+ ${Array.isArray(r.identificacao)&&r.identificacao.length?`<div class="warn"><b>Risco de identificação</b><ul class="l">${li(r.identificacao)}</ul></div>`:''}
+ <div class="card scroll" style="box-shadow:none;margin-top:14px"><table class="t"><thead><tr><th>Item do espelho</th><th class="n">Nota</th></tr></thead><tbody>${itens.map(i=>`<tr><td>${esc(i.item)}<div class="mute small" style="margin-top:3px">${esc(i.comentario)}</div></td><td class="n">${fmt(i.nota)} / ${fmt(i.max)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="grid2" style="margin-top:18px"><div><h3>Pontos fortes</h3><ul class="l">${li(r.pontosFortes)}</ul></div><div><h3>O que melhorar</h3><ul class="l">${li(r.melhorar)}</ul></div></div>
+ <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Transcrição</summary><pre class="tr">${esc(r.transcricao)}</pre></details>
+ <p class="mute small" style="margin-top:12px">Devolutiva de treino gerada por IA; a avaliação final é do professor.</p>`;
 }
 
 /* ---------- teses ---------- */
+let tCat='Todas';
 function renderTeses(){
+ const cats=['Todas',...new Set(TESES.map(t=>t[2]))];
+ $('#tFil').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===tCat}">${esc(c)}</button>`).join('');
+ $('#tFil').querySelectorAll('button').forEach(b=>b.onclick=()=>{tCat=b.dataset.c;renderTeses()});
  const q=$('#tBusca').value.toLowerCase().trim();
- const list=TESES.filter(t=>!q||t.join(' ').toLowerCase().includes(q));
- $('#tCards').innerHTML=list.map((t,i)=>`<button class="flash" aria-expanded="false"><span class="chip">${esc(t[2])}</span><div class="h" style="margin-top:8px">${esc(t[0])}</div><div class="b">${esc(t[1])}</div><small>Toque para ver</small></button>`).join('')||'<p>Nenhuma tese encontrada.</p>';
- $('#tCards').querySelectorAll('.flash').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));b.querySelector('small').textContent=o?'Toque para ver':'Toque para fechar'});
+ const list=TESES.filter(t=>(tCat==='Todas'||t[2]===tCat)&&(!q||t.join(' ').toLowerCase().includes(q)));
+ $('#tCards').innerHTML=list.map(t=>`<button class="card tese" aria-expanded="false"><span class="tag b">${esc(t[2])}</span><h3>${esc(t[0])}</h3><div class="b">${esc(t[1])}</div><span class="more">Ver fundamento</span></button>`).join('')||'<p class="mute">Nenhuma tese encontrada.</p>';
+ $('#tCards').querySelectorAll('.tese').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));b.querySelector('.more').textContent=o?'Ver fundamento':'Fechar'});
 }
 $('#tBusca').oninput=renderTeses;
 
@@ -850,99 +1020,44 @@ function renderHist(){
  const cnt={};rows.forEach(r=>cnt[r.p]=(cnt[r.p]||0)+1);
  const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const mx=arr[0]?arr[0][1]:1;
  $('#hBars').innerHTML=arr.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><b>${v}</b></div>`).join('');
- $('#hTab tbody').innerHTML=rows.map(r=>`<tr><td>${esc(r.ex)}</td><td>${esc(r.p)}</td><td class="note">${esc(r.src)}</td></tr>`).join('');
- if(isOwner&&db){
-  if(!$('#hForm')){$('#hAdd').innerHTML=`<form id="hForm" class="panel" style="margin-top:14px"><h3>Adicionar exame conferido</h3><div class="row"><input type="text" id="hEx" placeholder="Exame (ex.: 46º)" style="flex:1 1 120px"><select id="hP" style="flex:2 1 200px">${PECAS.map(p=>`<option>${esc(p.nome)}</option>`).join('')}</select><button class="pri">Adicionar</button></div><p class="note">Visível para a turma. Use para os exames mais antigos e os próximos.</p></form>`;
-  $('#hForm').onsubmit=async e=>{e.preventDefault();const ex=$('#hEx').value.trim();if(!ex)return;try{await db.collection('historico').add({ex:ex.slice(0,20),p:$('#hP').value,src:'Conferido pelo professor'});$('#hEx').value=''}catch(err){}}}
+ $('#hTab tbody').innerHTML=rows.map(r=>`<tr><td><b>${esc(r.ex)}</b></td><td>${esc(r.p)}</td><td class="mute small">${esc(r.src)}</td></tr>`).join('');
+ if(isOwner&&db&&!$('#hForm')){
+  $('#hAdd').innerHTML=`<form id="hForm" class="card pad" style="margin-top:16px"><h3 style="margin-bottom:10px">Adicionar exame conferido</h3><div class="row"><input type="text" id="hEx" placeholder="Exame (ex.: 46º)" style="flex:1 1 120px"><select id="hP" style="flex:2 1 200px">${PECAS.map(p=>`<option>${esc(p.nome)}</option>`).join('')}</select><button class="btn pri">Adicionar</button></div><p class="mute small" style="margin:8px 0 0">Visível para a turma.</p></form>`;
+  $('#hForm').onsubmit=async e=>{e.preventDefault();const ex=$('#hEx').value.trim();if(!ex)return;try{await db.collection('historico').add({ex:ex.slice(0,20),p:$('#hP').value,src:'Conferido pelo professor'});$('#hEx').value=''}catch(err){}};
  }
 }
 
 /* ---------- turma ---------- */
 let roster=[];
 function renderMe(){
- const n=me.sims.length,avg=n?me.sims.reduce((a,s)=>a+s.n,0)/n:0;
- $('#meBox').innerHTML=`<h3>Você</h3><div class="figs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${me.pts}</b><span>pontos</span></div><div><b>${me.lic.length}/${LICOES.length}</b><span>lições concluídas</span></div><div><b>${me.tent?Math.round(me.acertos/me.tent*100):0}%</b><span>acerto de peça</span></div><div><b>${fmt(avg)}</b><span>média nos simulados</span></div></div>
- <h3 style="margin-top:16px">Simulados corrigidos</h3>${n?`<ul class="t">${me.sims.slice(-8).reverse().map(s=>{const c=CASOS.find(x=>x.id===s.c);return `<li>${esc(s.d)} — ${esc(c?c.titulo:'Outro enunciado')}: <b>${fmt(s.n)}</b></li>`}).join('')}</ul>`:'<p class="note">Nenhum ainda. Faça um simulado e envie as fotos.</p>'}`;
- if($('#path').children.length)renderPath();const dp=$('#dPts');if(dp)dp.textContent=me.pts;const da=$('#dAc');if(da)da.textContent=me.acertos+'/'+me.tent;
+ $('#sLic').textContent=me.lic.length+'/'+LICOES.length;$('#sBar').style.width=(me.lic.length/LICOES.length*100)+'%';$('#sPts').textContent=me.pts;
+ $('#meStats').innerHTML=`<div><b>${me.pts}</b><span>pontos</span></div><div><b>${me.lic.length}/${LICOES.length}</b><span>lições</span></div><div><b>${me.tent?Math.round(me.acertos/me.tent*100)+'%':'—'}</b><span>acerto de peça</span></div><div><b>${me.sims.length?fmt(avgSims(me.sims)):'—'}</b><span>média nos simulados</span></div>`;
+ $('#meSims').innerHTML=`<h3 style="margin-bottom:8px">Seus simulados corrigidos</h3>${me.sims.length?`<ul class="l">${me.sims.slice(-8).reverse().map(s=>{const c=CASOS.find(x=>x.id===s.c);return `<li>${esc(s.d)} · ${esc(c?c.titulo:'Outro enunciado')}: <b>${fmt(s.n)}</b></li>`}).join('')}</ul>`:'<p class="mute" style="margin:0">Nenhum ainda. Faça um simulado e envie as fotos.</p>'}`;
+ if(document.querySelector('#v-inicio.on'))renderHome();
 }
 async function renderLb(){
  const tb=$('#lb tbody');
  if(!roster.length){tb.innerHTML='';return}
  let ps={};try{if(userCap)ps=await userCap.profiles(roster.map(r=>r.id))}catch(e){}
- tb.innerHTML=roster.map((r,i)=>{const n=(r.sims||[]).length,avg=n?r.sims.reduce((a,s)=>a+(Number(s.n)||0),0)/n:0;const nm=(ps[r.id]&&ps[r.id].name)||'Aluno';return `<tr${r.id===uid?' style="font-weight:700"':''}><td>${i+1}</td><td>${esc(nm)}</td><td>${Number(r.pts)||0}</td><td>${Array.isArray(r.lic)?r.lic.length:0}</td><td>${n}</td><td>${fmt(avg)}</td></tr>`}).join('');
+ tb.innerHTML=roster.map((r,i)=>{const s=Array.isArray(r.sims)?r.sims:[];const nm=(ps[r.id]&&ps[r.id].name)||'Aluno';return `<tr${r.id===uid?' style="background:var(--soft)"':''}><td>${i+1}</td><td><b>${esc(nm)}</b></td><td class="n">${Number(r.pts)||0}</td><td class="n">${Array.isArray(r.lic)?r.lic.length:0}</td><td class="n">${s.length}</td><td class="n">${s.length?fmt(avgSims(s)):'—'}</td></tr>`}).join('');
 }
-
-/* ---------- linha do tempo ---------- */
-let tlSel=0;
-function renderTL(){
- $('#tl').innerHTML=TL.map((s,i)=>`<button data-i="${i}" data-n="${i+1}" aria-pressed="${i===tlSel}">${esc(s[0])}</button>`).join('');
- $('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{tlSel=+b.dataset.i;renderTL()});
- const s=TL[tlSel],l=LICOES.find(x=>x.id===s[5]);
- $('#stage').innerHTML=`<div class="stg"><div><div class="note">Etapa ${tlSel+1} de ${TL.length}</div><h3 style="font-size:26px">${esc(s[0])}</h3><p>${esc(s[1])}</p>
- <dl class="kv"><dt>Quem atua</dt><dd>${esc(s[2])}</dd><dt>Onde está na lei</dt><dd>${esc(s[3])}</dd></dl></div>
- <div><p class="hand" style="margin:0">${esc(s[6])}</p>
- <div class="row" style="margin-top:10px">${s[4].map(p=>`<button data-pc="${p}">${esc(PN[p])}</button>`).join('')}</div>
- <div class="row" style="margin-top:14px"><button class="pri" data-go="${l.id}">Estudar: ${esc(l.t)}</button>${tlSel<TL.length-1?'<button id="tlNext">Próxima etapa</button>':''}</div></div></div>`;
- $('#stage').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPeca(b.dataset.pc));
- $('#stage').querySelector('[data-go]').onclick=e=>openLic(e.currentTarget.dataset.go);
- const nx=$('#tlNext');if(nx)nx.onclick=()=>{tlSel++;renderTL();const t=$('#tl').children[tlSel];if(t)t.scrollIntoView({block:'nearest',inline:'nearest'})};
-}
-function openPeca(id){pecaSel=id;renderPecas();location.hash='pecas'}
-
-/* ---------- trilha ---------- */
-let licSel=null,quiz={};
-try{licSel=localStorage.getItem(LS+':lic')}catch(e){}
-if(!LICOES.some(l=>l.id===licSel))licSel='l1';
-function openLic(id){licSel=id;try{localStorage.setItem(LS+':lic',id)}catch(e){}renderLic();if(location.hash!=='#trilha')location.hash='trilha';else scrollTo(0,0)}
-function renderPath(){
- const done=me.lic.length;
- $('#progTxt').textContent=done+' de '+LICOES.length;$('#progBar').style.width=(done/LICOES.length*100)+'%';
- $('#path').innerHTML=LICOES.map((l,i)=>`<button data-l="${l.id}" class="${me.lic.includes(l.id)?'done':''}"><span class="n">${me.lic.includes(l.id)?'✓':i+1}</span><b>${esc(l.t)}</b><small>${esc(l.f)}</small></button>`).join('');
- $('#path').querySelectorAll('button').forEach(b=>b.onclick=()=>openLic(b.dataset.l));
-}
-function renderLic(){
- $('#licList').innerHTML=LICOES.map((l,i)=>`<button data-l="${l.id}" aria-pressed="${l.id===licSel}">${me.lic.includes(l.id)?'✓ ':(i+1)+'. '}${esc(l.t)}</button>`).join('');
- $('#licList').querySelectorAll('button').forEach(b=>b.onclick=()=>{openLic(b.dataset.l);if(innerWidth<900)$('#licBox').scrollIntoView({block:'start'})});
- const i=LICOES.findIndex(x=>x.id===licSel),l=LICOES[i];
- const st=quiz[l.id]||(quiz[l.id]={});
- const ok=l.q.filter((q,k)=>st[k]===q[2]).length,answered=Object.keys(st).length;
- const done=me.lic.includes(l.id);
- $('#licBox').innerHTML=`<div class="note">Lição ${i+1} de ${LICOES.length}${done?' · concluída':''}</div><h2 style="font-size:clamp(26px,3vw,34px)">${esc(l.t)}</h2>
- <p class="lead"><span class="mark">${esc(l.f)}</span></p>
- ${l.p.map(x=>`<p>${esc(x)}</p>`).join('')}
- <div class="ex"><b>Exemplo</b><p class="hand" style="margin:4px 0 0">${esc(l.ex)}</p></div>
- <h3>Marque no seu código</h3><div class="row">${l.arts.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div>
- ${l.pecas.length?`<h3 style="margin-top:16px">Peças ligadas a esta lição</h3><div class="row">${l.pecas.map(p=>`<button data-pc="${p}">${esc(PN[p])}</button>`).join('')}</div>`:''}
- <h3 style="margin-top:22px">Teste rápido</h3>
- ${l.q.map((q,k)=>`<div class="qz"><p><b>${k+1}.</b> ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button data-k="${k}" data-j="${j}" class="${st[k]===undefined?'':j===q[2]?'right':st[k]===j?'wrong':''}">${esc(o)}</button>`).join('')}</div>${st[k]!==undefined?`<p class="note">${esc(q[3])}</p>`:''}</div>`).join('')}
- <div class="row" style="margin-top:16px;justify-content:space-between"><span class="note">${answered<l.q.length?'Responda às três perguntas.':ok>=2?'Bom resultado: '+ok+' de 3.':'Você acertou '+ok+' de 3. Releia a lição e tente de novo.'}</span>
- <span class="row">${answered===l.q.length&&ok<2?'<button id="qRe">Tentar de novo</button>':''}${done?'':`<button class="pri" id="qDone" ${answered===l.q.length&&ok>=2?'':'disabled'}>Concluir lição (+30)</button>`}${i<LICOES.length-1?'<button id="lNext">Próxima lição</button>':''}</span></div>`;
- $('#licBox').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openPeca(b.dataset.pc));
- $('#licBox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(st[k]!==undefined)return;st[k]=+b.dataset.j;renderLic()});
- const re=$('#qRe');if(re)re.onclick=()=>{quiz[l.id]={};renderLic()};
- const dn=$('#qDone');if(dn)dn.onclick=()=>{if(!me.lic.includes(l.id)){me.lic.push(l.id);award(30)}renderLic();renderPath()};
- const nx=$('#lNext');if(nx)nx.onclick=()=>openLic(LICOES[i+1].id);
-}
-function renderGloss(){
- const q=$('#gBusca').value.toLowerCase().trim();
- $('#gloss').innerHTML=GLOSS.filter(g=>!q||g.join(' ').toLowerCase().includes(q)).map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join('')||'<p>Nenhum termo encontrado.</p>';
-}
-$('#gBusca').oninput=renderGloss;
 
 /* ---------- rotas ---------- */
-const views=['inicio','trilha','treino','pecas','simulado','corrigir','teses','historico','turma','plano'];
+const views=NAV.filter(n=>n.length>1).map(n=>n[0]);
 function route(){
  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
  views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(v==='corrigir')renderCorr();
+ const ca=$('#nav a[aria-current]');if(ca&&innerWidth<1000)ca.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(v==='inicio')renderHome();
  if(v==='trilha')renderLic();
- if(v!=='inicio')scrollTo(0,0);
+ if(v==='corrigir')renderCorr();
+ scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 
-$('#weeks').innerHTML=WEEKS.map((w,i)=>`<div class="wk"><b>${i+1}</b><div><h3>${esc(w[0])}</h3><p style="margin:0">${esc(w[1])}</p></div></div>`).join('');
-renderTL();renderPath();renderLic();renderGloss();nextDrill();renderPecas();renderCases();renderTeses();renderHist();renderMe();route();
+$('#weeks').innerHTML=WEEKS.map((w,i)=>`<div class="wk"><span>Semana ${i+1}</span><div><b>${esc(w[0])}</b><p>${esc(w[1])}</p></div></div>`).join('');
+renderTL();renderGloss();nextDrill();renderPecas();renderCases();renderTeses();renderHist();renderMe();route();
 $('#lbStatus').textContent='Conectando ao ranking…';
 
 /* ---------- capacidades ---------- */
@@ -953,7 +1068,7 @@ $('#lbStatus').textContent='Conectando ao ranking…';
  try{userCap=await claude.use('user');db=await claude.use('db')}catch(e){}
  if(!db||!userCap){$('#lbStatus').textContent='Ranking indisponível nesta visualização. Seus pontos ficam salvos neste navegador.';return}
  try{uid=await userCap.id();isOwner=!!(await userCap.isOwner())}catch(e){}
- if(uid){try{const s=await db.doc('turma/'+uid).get();if(s.exists){const d=s.data();if((Number(d.pts)||0)>me.pts){me={pts:Number(d.pts)||0,acertos:Number(d.acertos)||0,tent:Number(d.tent)||0,sims:Array.isArray(d.sims)?d.sims.slice():[],lic:Array.isArray(d.lic)?d.lic.filter(x=>LICOES.some(l=>l.id===x)):[]};renderPath();saveLocal();renderMe()}else if(me.pts>(Number(d.pts)||0))persist()}else if(me.pts>0)persist()}catch(e){}}
+ if(uid){try{const s=await db.doc('turma/'+uid).get();if(s.exists){const d=s.data();if((Number(d.pts)||0)>me.pts){me={pts:Number(d.pts)||0,acertos:Number(d.acertos)||0,tent:Number(d.tent)||0,sims:Array.isArray(d.sims)?d.sims.slice():[],lic:Array.isArray(d.lic)?d.lic.filter(x=>LICOES.some(l=>l.id===x)):[]};saveLocal();renderMe()}else if(me.pts>(Number(d.pts)||0))persist()}else if(me.pts>0)persist()}catch(e){}}
  const t=setTimeout(()=>{$('#lbStatus').textContent='Não consegui carregar o ranking ainda.'},10000);
  db.collection('turma').orderBy('pts','desc').limit(200).onSnapshot(sn=>{clearTimeout(t);roster=sn.docs.map(d=>Object.assign({id:d.id},d.data()));$('#lbStatus').textContent=roster.length?'':'Ninguém pontuou ainda. Comece pela lição 1 da trilha.';renderLb()},()=>{clearTimeout(t);$('#lbStatus').textContent='Ranking indisponível no momento.'});
  db.collection('historico').onSnapshot(sn=>{histExtra=sn.docs.map(d=>{const x=d.data();return {ex:String(x.ex||''),p:String(x.p||''),src:String(x.src||'')}});renderHist()},()=>{});
