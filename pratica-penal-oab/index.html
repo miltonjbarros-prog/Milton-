@@ -991,7 +991,15 @@ Responda SOMENTE com JSON neste formato:
 {"pecaIdentificada":"nome da peça que o aluno fez","pecaAdequada":true,"legibilidade":"boa|regular|ruim","linhasEstimadas":0,"itens":[{"item":"texto do item do espelho","max":0.0,"nota":0.0,"comentario":"por que ganhou ou perdeu"}],"total":0.0,"identificacao":["riscos de identificação encontrados"],"pontosFortes":["..."],"melhorar":["..."],"transcricao":"transcrição completa"}`;
  $('#cGo').disabled=true;st.textContent='Corrigindo… pode levar um minuto.';
  try{
-  const r=await sample.json(prompt,{images:fotos.length?fotos:undefined,modelTier:'complex'});
+  let pr=prompt,imgs=fotos.length?fotos:undefined;const maxN=Math.max(1,Number(lim.images&&lim.images.maxCount)||4);
+  if(fotos.length>maxN){ // a IA recebe poucas imagens por chamada: transcreve em lotes e corrige pelo texto
+   const parts=[];
+   for(let i=0;i<fotos.length;i+=maxN){const lote=fotos.slice(i,i+maxN);st.textContent=`Lendo as páginas ${i+1} a ${i+lote.length} de ${fotos.length}…`;
+    const t=await sample(`Estas imagens são as páginas ${i+1} a ${i+lote.length} (de ${fotos.length}) de uma peça processual penal escrita à mão. Transcreva o texto fielmente, na ordem, sem corrigir, resumir ou comentar. Marque [ilegível] onde não der para ler. Inicie cada página com "--- Página N ---". Responda só com a transcrição.`,{images:lote,modelTier:'complex'});parts.push(String(t.text||'').trim())}
+   pr=prompt.replace('A peça está nas imagens anexas, em ordem. Transcreva fielmente; marque trechos ilegíveis com [ilegível].','Transcrição da peça manuscrita do aluno, página a página (não pontue trechos [ilegível]):\n'+parts.join('\n\n').slice(0,60000));imgs=undefined;
+   st.textContent='Corrigindo… pode levar um minuto.';
+  }
+  const r=await sample.json(pr,{images:imgs,modelTier:'complex'});
   showResult(r,c);st.textContent='';
   const nota=Math.max(0,Math.min(5,Number(r.total)||0));
   me.sims.push({c:c?c.id:'outro',n:Math.round(nota*100)/100,d:new Date().toLocaleDateString('pt-BR')});
@@ -1094,6 +1102,11 @@ async function pdfImgs(blob,max=10){
  for(let i=1;i<=Math.min(doc.numPages,max);i++){const p=await doc.getPage(i);const v0=p.getViewport({scale:1});const v=p.getViewport({scale:Math.min(2.2,1500/v0.width)});const cv=document.createElement('canvas');cv.width=Math.round(v.width);cv.height=Math.round(v.height);await p.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;out.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.82)))}
  return {imgs:out,pages:doc.numPages};
 }
+/* arquivo original do aluno como PDF (enviado em PDF ou como páginas JPG) */
+async function origPdf(env){
+ if(Array.isArray(env.im)&&env.im.length){const bs=[];for(const id of env.im.slice(0,12))bs.push(await (await fetch('/_blob/'+encodeURIComponent(id))).blob());return imgsToPdf(bs)}
+ return (await fetch('/_blob/'+encodeURIComponent(env.a))).blob();
+}
 async function imgsToPdf(files){
  await lib(PDFLIB);const {PDFDocument}=PDFLib;const pdf=await PDFDocument.create();
  for(const f of files){const b=await shrink(f);const im=await pdf.embedJpg(new Uint8Array(await b.arrayBuffer()));const W=595.28,H=841.89,k=Math.min(W/im.width,H/im.height);const pg=pdf.addPage([W,H]);pg.drawImage(im,{x:(W-im.width*k)/2,y:(H-im.height*k)/2,width:im.width*k,height:im.height*k})}
@@ -1138,9 +1151,18 @@ async function enviar(sid,files){
   if(blob.size>30*1048576){m.textContent='Arquivo acima de 30 MB. Digitalize com resolução menor.';return}
   let pg=files.length;try{await lib(PDFLIB);pg=(await PDFLib.PDFDocument.load(new Uint8Array(await blob.arrayBuffer()),{ignoreEncryption:true})).getPageCount()}catch(e){}
   m.textContent='Enviando…';
-  const up=await assetsCap.upload(blob,{type:'application/pdf'});
+  let ids=null,up=null;
+  try{up=await assetsCap.upload(blob,{type:'application/pdf'})}
+  catch(e){
+   if(!(e&&e.code==='unsupported_type'))throw e;
+   // conta de fora da organização: o PDF não é aceito; envia as páginas como imagens JPG
+   m.textContent='Convertendo as páginas em imagens…';
+   const pgs=pdfs.length?(await pdfImgs(blob,12)).imgs:await Promise.all(files.slice(0,12).map(shrink));
+   ids=[];for(let i=0;i<pgs.length;i++){m.textContent=`Enviando página ${i+1} de ${pgs.length}…`;ids.push((await assetsCap.upload(pgs[i],{type:'image/jpeg'})).id)}
+   pg=ids.length;
+  }
   const ref=db.doc('envios/'+uid);const cur=await ref.get();const d=cur.exists?Object.assign({},cur.data()):{};
-  d[sid]={a:up.id,at:new Date().toISOString(),pg,nome:String(files[0].name||'').slice(0,120)};
+  d[sid]=Object.assign({a:ids?ids[0]:up.id,at:new Date().toISOString(),pg,nome:String(files[0].name||'').slice(0,120)},ids?{im:ids}:{});
   await ref.set(d);meusEnv=d;renderEntregas();renderPraticos();
  }catch(e){m.textContent=e&&e.code==='unsupported_type'?String(e.message||'Tipo de arquivo não aceito.'):e&&e.code==='quota_or_state'?'Armazenamento da plataforma cheio. Avise o professor.':'Não consegui enviar. Tente de novo.'}
 }
@@ -1184,7 +1206,7 @@ async function baixarCorrigido(sid,aluno,btn){
   if(esp&&Array.isArray(esp.esp)){bar('ESPELHO OFICIAL');esp.esp.forEach(x=>{const sc=fmt(x[1]);const l0=y;txt(x[0],{sz:8.8,w:R-L-50,gap:2});pg.drawText(sc,{x:R-F.widthOfTextAtSize(sc,8.8),y:l0-8.8,size:8.8,font:F,color:ink})});if(esp.nota)txt(esp.nota,{sz:8.8,c:mute})}
   txt('Correção feita com apoio de IA a partir do espelho e revisada pelo professor. Pedidos de revisão: em sala, na aula seguinte à devolução.',{sz:7.6,c:mute});
   // peça do aluno com carimbo
-  const orig=await PDFDocument.load(new Uint8Array(await (await fetch('/_blob/'+env.a)).arrayBuffer()),{ignoreEncryption:true});
+  const orig=await PDFDocument.load(new Uint8Array(await (await origPdf(env)).arrayBuffer()),{ignoreEncryption:true});
   const cps=await out.copyPages(orig,orig.getPageIndices());
   cps.forEach((p,i)=>{out.addPage(p);const {width:pw,height:ph}=p.getSize();const t=w1252(i===0?`CORRIGIDO · NOTA ${notaFmt(n.n)} / 5,00`:`CORRIGIDO · ENTREGA ${String(s.n).padStart(2,'0')}`);const sz=i===0?12:8;const tw=FB.widthOfTextAtSize(t,sz);p.drawRectangle({x:pw-tw-28,y:ph-sz-24,width:tw+16,height:sz+12,borderColor:red,borderWidth:1.2,color:rgb(1,1,1),opacity:.85,borderOpacity:1});p.drawText(t,{x:pw-tw-20,y:ph-sz-17,size:sz,font:FB,color:red})});
   const total=out.getPageCount();out.getPages().forEach((p,i)=>{const t=w1252(`Página ${i+1} de ${total}`);const {width:pw}=p.getSize();p.drawText(t,{x:pw-mm(22)-F.widthOfTextAtSize(t,7),y:mm(14),size:7,font:F,color:mute})});
@@ -1221,7 +1243,19 @@ async function corrigir(aluno,sid,silent){
  if(!b||!env)return false;if(!sample){st.textContent='A correção por IA precisa da página aberta no Claude.';return false}
  let lim={};try{lim=await sample.limits()}catch(e){}
  if(!lim.images){st.textContent='Este acesso não permite enviar imagens à IA.';return false}
- const pdf=await (await fetch('/_blob/'+env.a)).blob();const {imgs}=await pdfImgs(pdf,10);
+ let imgs;if(Array.isArray(env.im)&&env.im.length){imgs=[];for(const id of env.im.slice(0,12))imgs.push(await (await fetch('/_blob/'+encodeURIComponent(id))).blob())}else imgs=(await pdfImgs(await origPdf(env),12)).imgs;
+ // a IA recebe no máximo lim.images.maxCount imagens por chamada: peças longas são transcritas em lotes e corrigidas pela transcrição
+ const maxN=Math.max(1,Number(lim.images.maxCount)||4);let trans='';
+ if(imgs.length>maxN){
+  const parts=[];
+  for(let i=0;i<imgs.length;i+=maxN){
+   const lote=imgs.slice(i,i+maxN);if(!silent)st.textContent=`Transcrevendo páginas ${i+1} a ${i+lote.length} de ${imgs.length}…`;
+   const r=await sample(`Estas imagens são as páginas ${i+1} a ${i+lote.length} (de ${imgs.length}) de uma peça processual penal escrita à mão por um aluno, digitalizada. Transcreva o texto manuscrito fielmente, na ordem, sem corrigir erros, sem resumir e sem comentar. Marque [ilegível] onde não for possível ler. Inicie cada página com a linha "--- Página N ---". Responda só com a transcrição.`,{images:lote,modelTier:'complex'});
+   parts.push(String(r.text||'').trim());
+  }
+  trans=parts.join('\n\n');
+  if(!silent)st.textContent='Corrigindo pela transcrição…';
+ }
  const prompt=`Você é examinador(a) da banca FGV na 2ª fase do Exame de Ordem, área Direito Penal, e professor(a) de Prática Penal. Corrija a peça manuscrita de um aluno com o rigor da banca e devolutiva didática, em português.
 
 ENUNCIADO:
@@ -1235,13 +1269,13 @@ REGRAS:
 - Peça inadequada ao problema recebe nota zero (salvo fungibilidade recursal aceitável).
 - Citação de artigo sem desenvolvimento ligado ao fato não pontua. Cada item vale total, metade (ideia incompleta) ou zero; nunca exceda o valor do item.
 - Nome, assinatura, dado inventado (nome de advogado, OAB, cidade ou data não dados) ou marca pessoal: aponte como risco de identificação.
-- Transcreva fielmente as imagens, em ordem; marque [ilegível] quando necessário. Não pontue o que não conseguir ler.
+${trans?'- A peça do aluno está transcrita abaixo, página a página. Não pontue trechos marcados como [ilegível].':'- Transcreva fielmente as imagens, em ordem; marque [ilegível] quando necessário. Não pontue o que não conseguir ler.'}${trans?'\n\nTRANSCRIÇÃO DA PEÇA DO ALUNO:\n'+trans.slice(0,60000):''}
 
 Responda SOMENTE com JSON: {"peca":"peça que o aluno fez","pecaAdequada":true,"leg":"boa|regular|ruim","itens":[{"item":"texto do item do espelho","max":0.0,"nota":0.0,"comentario":"por que ganhou ou perdeu, em 1 ou 2 frases"}],"total":0.0,"ident":["..."],"fortes":["..."],"melhorar":["..."],"transcricao":"..."}`;
- const r=await sample.json(prompt,{images:imgs,modelTier:'complex'});
+ const r=await sample.json(trans?prompt.replace('"transcricao":"..."','"transcricao":""'):prompt,trans?{modelTier:'complex'}:{images:imgs,modelTier:'complex'});
  const itens=(Array.isArray(r.itens)?r.itens:[]).map(i=>({item:String(i.item||''),max:Number(i.max)||0,nota:Math.max(0,Math.min(Number(i.max)||0,Number(i.nota)||0)),comentario:String(i.comentario||'')}));
  let n=r.pecaAdequada===false?0:itens.reduce((a,i)=>a+i.nota,0);n=Math.round(Math.max(0,Math.min(5,n))*100)/100;
- const c={n,itens,peca:String(r.peca||''),pecaAdequada:r.pecaAdequada!==false,leg:String(r.leg||''),ident:(r.ident||[]).map(String),fortes:(r.fortes||[]).map(String),melhorar:(r.melhorar||[]).map(String),transcricao:String(r.transcricao||'').slice(0,20000),obs:'',at:new Date().toISOString(),ok:true,ia:true};
+ const c={n,itens,peca:String(r.peca||''),pecaAdequada:r.pecaAdequada!==false,leg:String(r.leg||''),ident:(r.ident||[]).map(String),fortes:(r.fortes||[]).map(String),melhorar:(r.melhorar||[]).map(String),transcricao:String(trans||r.transcricao||'').slice(0,20000),obs:'',at:new Date().toISOString(),ok:true,ia:true};
  const ref=db.doc('correcoes/'+aluno);const cur=await ref.get();const d=cur.exists?Object.assign({},cur.data()):{};d[sid]=c;await ref.set(d);corrAll[aluno]=d;
  if(new Date()>s.prazo){const nr=db.doc('notas/'+aluno);const nc=await nr.get();const nd=nc.exists?Object.assign({},nc.data()):{};nd[sid]=c;await nr.set(nd)}
  return true;
@@ -1249,9 +1283,12 @@ Responda SOMENTE com JSON: {"peca":"peça que o aluno fez","pecaAdequada":true,"
 function pendentes(){const now=new Date();const out=[];for(const a of Object.keys(envAll))for(const s of SEM){if(now<=s.prazo)continue;if(envAll[a][s.id]&&!(corrAll[a]&&corrAll[a][s.id]))out.push([a,s.id])}return out}
 async function corrigirTodos(){
  const st=$('#cpStatus'),b=$('#cpGo');const p=pendentes();if(!p.length){st.textContent='Nenhuma entrega pendente.';return}
- b.disabled=true;let ok=0;
- for(let i=0;i<p.length;i++){st.textContent=`Corrigindo ${i+1} de ${p.length}…`;try{if(await corrigir(p[i][0],p[i][1]))ok++}catch(e){if(e&&e.code==='rate_limited'){st.textContent='Limite de uso da IA atingido. Continue mais tarde.';break}}}
- b.disabled=false;st.textContent=`${ok} correção(ões) concluída(s).`;renderCorrecoes();
+ b.disabled=true;let ok=0,falha='';
+ const MSG={not_granted:'Você não autorizou a plataforma a usar o Claude. Recarregue a página e clique em Permitir.',sampling_disabled:'O uso do Claude está desativado nesta conta.',session_expired:'Sua sessão expirou: entre de novo no Claude.',rate_limited:'Limite de uso da IA atingido. Continue mais tarde.',images_unavailable:'Este acesso não permite enviar imagens à IA.',image_rejected:'Uma das páginas digitalizadas não foi aceita pela IA (arquivo grande ou ilegível).',invalid_json:'A IA respondeu fora do formato. Clique de novo para tentar.',refused:'A IA recusou esta correção. Corrija manualmente no detalhe.'};
+ for(let i=0;i<p.length;i++){st.textContent=`Corrigindo ${i+1} de ${p.length}…`;
+  try{if(await corrigir(p[i][0],p[i][1]))ok++;else{falha=st.textContent}}
+  catch(e){const c=e&&e.code;falha=MSG[c]||('Falha na correção'+(c?` (${c})`:'')+'. Tente de novo.');if(c&&c!=='upstream_error'&&c!=='invalid_json'&&c!=='image_rejected'&&c!=='refused')break}}
+ b.disabled=false;st.textContent=`${ok} de ${p.length} correção(ões) concluída(s).`+(falha&&ok<p.length?' '+falha:'');renderCorrecoes();
 }
 function renderCorrecoes(){
  const box=$('#cpBox');if(!box)return;
