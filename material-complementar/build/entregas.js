@@ -17,6 +17,7 @@ async function pdfImgs(blob,max=10){
 }
 /* arquivo original do aluno como PDF (enviado em PDF ou como páginas JPG) */
 async function origPdf(env){
+ if(env.local)return env.local;
  if(Array.isArray(env.im)&&env.im.length){const bs=[];for(const id of env.im.slice(0,12))bs.push(await (await fetch('/_blob/'+encodeURIComponent(id))).blob());return imgsToPdf(bs)}
  return (await fetch('/_blob/'+encodeURIComponent(env.a))).blob();
 }
@@ -84,14 +85,14 @@ async function enviar(sid,files){
 const W1252=/[^\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ\n]/g;
 const w1252=t=>String(t??'').normalize('NFC').replace(/[≥]/g,'>=').replace(/[≤]/g,'<=').replace(/\t/g,' ').replace(W1252,'');
 async function baixarCorrigido(sid,aluno,btn){
- const m=$('#pm'+sid)||$('#cm');if(btn)btn.disabled=true;if(m)m.textContent='Montando o PDF…';
+ const m=aluno===TESTE?$('#tsMsg'):$('#pm'+sid)||$('#cm');if(btn)btn.disabled=true;if(m)m.textContent='Montando o PDF…';
  try{
-  const env=(aluno===uid?meusEnv:envAll[aluno]||{})[sid];const n=(aluno===uid&&!isOwner?minhasNotas:corrAll[aluno]||minhasNotas)[sid];
+  const env=(aluno===TESTE?tsEnv:aluno===uid?meusEnv:envAll[aluno]||{})[sid];const n=(aluno===TESTE?tsCorr:aluno===uid&&!isOwner?minhasNotas:corrAll[aluno]||minhasNotas)[sid];
   if(!env||!n)throw new Error('dados');
   await lib(PDFLIB);const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const out=await PDFDocument.create();const F=await out.embedFont(StandardFonts.Helvetica),FB=await out.embedFont(StandardFonts.HelveticaBold);
   let bg=null;try{bg=await out.embedJpg(new Uint8Array(await (await fetch('material/timbrado.jpg')).arrayBuffer()))}catch(e){}
-  const s=SEM.find(x=>x.id===sid),c=casosDb[sid]||{},esp=espDb[sid];
+  const s=SEM.find(x=>x.id===sid),c=casosDb[sid]||(isOwner&&bancoDb[sid])||{},esp=espDb[sid]||(aluno===TESTE?bancoDb[sid]:null);
   const mm=v=>v*72/25.4,W=595.28,H=841.89,L=mm(25),R=W-mm(22),TOP=H-mm(37),BOT=mm(44);
   let pg,y;const navy=rgb(0,.255,.506),ink=rgb(.11,.14,.2),mute=rgb(.36,.4,.47),red=rgb(.7,.1,.1);
   const nova=()=>{pg=out.addPage([W,H]);if(bg)pg.drawImage(bg,{x:0,y:0,width:W,height:H});y=TOP};
@@ -151,8 +152,8 @@ async function sincronizar(){
  }catch(e){}
  syncing=false;renderCorrecoes();
 }
-async function corrigir(aluno,sid,silent){
- const st=$('#cpStatus');const s=SEM.find(x=>x.id===sid),b=bancoDb[sid],env=(envAll[aluno]||{})[sid];
+async function corrigir(aluno,sid,silent,dry){
+ const st=$('#cpStatus');const s=SEM.find(x=>x.id===sid),b=bancoDb[sid],env=(aluno===TESTE?tsEnv:envAll[aluno]||{})[sid];
  if(!b||!env)return false;if(!sample){st.textContent='A correção por IA precisa da página aberta no Claude.';return false}
  let lim={};try{lim=await sample.limits()}catch(e){}
  if(!lim.images){st.textContent='Este acesso não permite enviar imagens à IA.';return false}
@@ -189,11 +190,40 @@ Responda SOMENTE com JSON: {"peca":"peça que o aluno fez","pecaAdequada":true,"
  const itens=(Array.isArray(r.itens)?r.itens:[]).map(i=>({item:String(i.item||''),max:Number(i.max)||0,nota:Math.max(0,Math.min(Number(i.max)||0,Number(i.nota)||0)),comentario:String(i.comentario||'')}));
  let n=r.pecaAdequada===false?0:itens.reduce((a,i)=>a+i.nota,0);n=Math.round(Math.max(0,Math.min(5,n))*100)/100;
  const c={n,itens,peca:String(r.peca||''),pecaAdequada:r.pecaAdequada!==false,leg:String(r.leg||''),ident:(r.ident||[]).map(String),fortes:(r.fortes||[]).map(String),melhorar:(r.melhorar||[]).map(String),transcricao:String(trans||r.transcricao||'').slice(0,20000),obs:'',at:new Date().toISOString(),ok:true,ia:true};
+ if(dry){tsCorr={[sid]:c};return c}
  const ref=db.doc('correcoes/'+aluno);const cur=await ref.get();const d=cur.exists?Object.assign({},cur.data()):{};d[sid]=c;await ref.set(d);corrAll[aluno]=d;
  if(new Date()>s.prazo){const nr=db.doc('notas/'+aluno);const nc=await nr.get();const nd=nc.exists?Object.assign({},nc.data()):{};nd[sid]=c;await nr.set(nd)}
  return true;
 }
-function pendentes(){const now=new Date();const out=[];for(const a of Object.keys(envAll))for(const s of SEM){if(now<=s.prazo)continue;if(envAll[a][s.id]&&!(corrAll[a]&&corrAll[a][s.id]))out.push([a,s.id])}return out}
+function pendentes(){const now=new Date();const out=[];for(const a of Object.keys(envAll))for(const s of SEM){if(a===TESTE||now<=s.prazo)continue;if(envAll[a][s.id]&&!(corrAll[a]&&corrAll[a][s.id]))out.push([a,s.id])}return out}
+/* teste do professor: corrige um PDF qualquer sem salvar nada */
+const TESTE='__teste__';let tsFiles=[],tsEnv={},tsCorr={};
+function tsInit(){
+ const sel=$('#tsCaso');if(!sel)return;
+ const opts=SEM.filter(s=>bancoDb[s.id]).map(s=>`<option value="${s.id}">Entrega ${String(s.n).padStart(2,'0')} · ${esc(bancoDb[s.id].t||s.tema)}</option>`).join('');
+ const v=sel.value;sel.innerHTML=opts||'<option value="">Banco de casos vazio</option>';if(v)sel.value=v;
+ $('#tsGo').disabled=!(tsFiles.length&&sel.value);
+}
+async function tsCorrigir(){
+ const st=$('#tsMsg'),sid=$('#tsCaso').value,go=$('#tsGo');if(!sid||!tsFiles.length)return;
+ if(!sample){st.textContent='A correção por IA precisa da página aberta no Claude.';return}
+ go.disabled=true;$('#tsPdf').hidden=true;$('#tsRes').innerHTML='';
+ try{
+  st.textContent='Preparando o arquivo…';
+  const pdfs=tsFiles.filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name));
+  const blob=pdfs.length?pdfs[0]:await imgsToPdf(tsFiles.slice(0,12));
+  tsEnv={[sid]:{a:'',local:blob,at:new Date().toISOString(),pg:0,nome:tsFiles[0].name}};
+  const real=$('#cpStatus');// corrigir escreve o progresso em #cpStatus: espelha no teste
+  const obs=new MutationObserver(()=>{st.textContent=real.textContent});obs.observe(real,{childList:true,characterData:true,subtree:true});
+  st.textContent='A IA está lendo e corrigindo a peça… pode levar alguns minutos.';
+  let c;try{c=await corrigir(TESTE,sid,false,true)}finally{obs.disconnect();real.textContent=''}
+  if(!c){go.disabled=false;return}
+  st.textContent='Correção concluída. Nada foi salvo.';
+  $('#tsRes').innerHTML=`<div class="info" style="margin-top:8px"><b>Nota: ${notaFmt(c.n)} / 5,00</b> · Peça feita: ${esc(c.peca||'—')} · Legibilidade: ${esc(c.leg||'—')}<ul style="margin:8px 0 0">${c.itens.map(i=>`<li>${esc(i.item)}: <b>${fmt(i.nota)} / ${fmt(i.max)}</b>${i.comentario?' · '+esc(i.comentario):''}</li>`).join('')}</ul></div>`;
+  $('#tsPdf').hidden=false;
+ }catch(e){const c=e&&e.code;st.textContent=c==='rate_limited'?'Limite de uso da IA atingido. Tente mais tarde.':c==='not_granted'?'Você não autorizou a plataforma a usar o Claude. Recarregue e clique em Permitir.':c==='image_rejected'?'A IA não aceitou uma das páginas (arquivo grande ou ilegível).':'Não consegui corrigir'+(c?` (${c})`:'')+'. Tente de novo.'}
+ go.disabled=false;
+}
 async function corrigirTodos(){
  const st=$('#cpStatus'),b=$('#cpGo');const p=pendentes();if(!p.length){st.textContent='Nenhuma entrega pendente.';return}
  b.disabled=true;let ok=0,falha='';
@@ -246,7 +276,8 @@ async function entregasInit(){
  db.doc('liberados/'+uid).onSnapshot(sn=>{rotDb=sn.exists?sn.data():{};renderPraticos()},()=>{});
  if(isOwner){
   $('#cpGo').onclick=corrigirTodos;$('#cpCsv').onclick=exportarNotas;
-  db.collection('banco').onSnapshot(sn=>{bancoDb={};sn.docs.forEach(d=>bancoDb[d.id]=d.data());sincronizar()},()=>{});
+  if($('#tsFile')){$('#tsFile').onchange=e=>{tsFiles=[...e.target.files];$('#tsMsg').textContent=tsFiles.length?tsFiles.length+' arquivo(s): '+tsFiles.map(f=>f.name).join(', '):'';tsInit()};$('#tsCaso').onchange=tsInit;$('#tsGo').onclick=tsCorrigir;$('#tsPdf').onclick=()=>baixarCorrigido($('#tsCaso').value,TESTE,$('#tsPdf'))}
+  db.collection('banco').onSnapshot(sn=>{bancoDb={};sn.docs.forEach(d=>bancoDb[d.id]=d.data());sincronizar();tsInit()},()=>{});
   db.collection('roteiros').onSnapshot(sn=>{rotBanco={};sn.docs.forEach(d=>rotBanco[d.id]=d.data());sincronizar()},()=>{});
   db.collection('liberados').onSnapshot(sn=>{libAll={};sn.docs.forEach(d=>libAll[d.id]=d.data());renderCorrecoes()},()=>{});
   db.collection('correcoes').onSnapshot(sn=>{corrAll={};sn.docs.forEach(d=>corrAll[d.id]=d.data());renderCorrecoes()},()=>{});

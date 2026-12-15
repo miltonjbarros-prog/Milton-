@@ -47,6 +47,9 @@ VIEWS = '''<section class="view" id="v-entregas"><div class="page">
 <div class="row" style="margin:14px 0;flex-wrap:wrap;gap:10px"><button class="btn pri" id="cpGo">Corrigir pendentes com IA</button><button class="btn" id="cpCsv">Exportar notas (CSV)</button><span class="msg" id="cpStatus"></span></div>
 <div id="cpBox"></div>
 <div id="cpDet" style="margin-top:18px"></div>
+<div class="card pad" id="tsBox" style="margin-top:24px"><h2>Testar a correção com um PDF seu</h2><p class="mute">Envie qualquer peça manuscrita digitalizada e escolha o caso. A IA corrige pelo espelho, como faria com um aluno, e você baixa o PDF corrigido que o aluno receberia. Nada é salvo e nenhum aluno vê o teste.</p>
+<div class="row" style="gap:10px;margin-top:10px"><select id="tsCaso" style="max-width:420px"></select><label class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 21h14"/></svg>Escolher PDF ou fotos<input type="file" id="tsFile" accept="application/pdf,image/*" multiple hidden></label><button class="btn pri" id="tsGo" disabled>Corrigir teste</button><button class="btn" id="tsPdf" hidden>Baixar PDF corrigido</button></div>
+<p class="msg small" id="tsMsg" style="margin-top:10px"></p><div id="tsRes"></div></div>
 </div></section>
 '''
 if 'id="v-entregas"' not in s:
