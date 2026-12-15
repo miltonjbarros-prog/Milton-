@@ -26,7 +26,7 @@ Na primeira linha do arquivo, um comentário com metadados:
 - `<table class="t"><thead><tr><th>…</th></tr></thead><tbody>…</tbody></table>` — quadros comparativos (prazos, cabimento, efeitos). Máx. 4 colunas.
 - `<div class="modelo">…</div>` — modelo de peça. Dentro, use `<p>` por parágrafo; `<p class="c">` centralizado (título da peça); `<p class="r">` alinhado à direita. Dados não fornecidos ficam com reticências ("Comarca de ...", "Advogado..., OAB..."). Nunca nome fictício de advogado.
 - `<div class="caso"><p class="bt">Caso prático</p>…</div>` — enunciado no estilo FGV.
-- `<div class="gab"><p class="bt">Roteiro de resolução</p>…</div>` — resolução/espelho.
+- `<div class="gab"><p class="bt">Roteiro de resolução</p>…</div>` — resolução/espelho. **Nunca fica no PDF do aluno**: `build/extract_roteiros.py` move o bloco para `src/roteiros/` e põe no lugar o aviso; o roteiro vai só para o banco privado da plataforma (`roteiros/cNN`) e é liberado ao aluno depois que ele entrega a peça.
 - `<ol class="q">` com `<li>` para exercícios; alternativas em `<ol class="alt" type="A">`.
 - `<div class="pb"></div>` — quebra de página (use antes de "Exercícios" e de "Gabarito comentado").
 

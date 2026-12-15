@@ -140,7 +140,7 @@ for sid, f, lab in DOCS:
                 'p': len(PdfReader(p).pages), 'kb': round(os.path.getsize(p) / 1024)})
 
 MATV = '''<section class="view" id="v-material"><div class="page">
-<div class="ph"><h1>Material complementar obrigatório</h1><p>Cadernos em PDF no papel timbrado da UniFAMESC: conteúdo explicado do zero, jurisprudência atualizada até dezembro de 2026, modelos de peça, casos com espelho e exercícios com gabarito. Baixe, imprima e leia antes de cada encontro.</p></div>
+<div class="ph"><h1>Material complementar obrigatório</h1><p>Cadernos em PDF no papel timbrado da UniFAMESC: conteúdo explicado do zero, jurisprudência atualizada até dezembro de 2026, modelos de peça, exercícios com gabarito e um caso prático por caderno, cujo roteiro de resolução é liberado em <a href="#praticos">Casos dos cadernos</a> depois que você entrega a peça. Baixe, imprima e leia antes de cada encontro.</p></div>
 <div class="info" id="matInfo">Toda peça é escrita à mão: imprima a <b>Folha de resposta</b> (150 linhas) para as oficinas e simulados.</div>
 <div class="mat" id="mat"></div>
 </div></section>
@@ -183,6 +183,8 @@ else:
 if 'renderMat();' not in s:
     s = s.replace('renderTL();renderGloss();', 'renderTL();renderGloss();renderMat();', 1)
 s = s.replace('trilha de 13 lições com testes, glossário,', 'trilha de 13 lições com testes, material complementar em PDF para download, glossário,')
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(HERE, 'gen_roteiros.py')], check=True)
 exec(open(os.path.join(HERE, 'platform_entregas.py'), encoding='utf-8').read())
 open(IDX, 'w', encoding='utf-8').write(s)
 print('ok', len(MAT), 'arquivos', [m['f'] for m in MAT])

@@ -19,7 +19,8 @@ SEMANAS = [
  ('s16', 'N2', 'Ações autônomas de impugnação', '2027-06-07', 'Caderno 10'),
  ('s17', 'N2', 'Revisão geral', '2027-06-14', 'Cadernos 01 a 10'),
 ]
-SJS = 'const SEMANAS=' + js([{'id': i, 'n': k + 1, 'etapa': e, 'tema': t, 'seg': d, 'leitura': l}
+PRAT = json.load(open(os.path.join(HERE, '.cache', 'praticos.json'), encoding='utf-8'))
+SJS = 'const PRATICOS=' + js(PRAT).replace('<', '\\u003c') + ';\n' + 'const SEMANAS=' + js([{'id': i, 'n': k + 1, 'etapa': e, 'tema': t, 'seg': d, 'leitura': l}
                              for k, (i, e, t, d, l) in enumerate(SEMANAS)]) + ';\n'
 ENT = open(os.path.join(HERE, 'entregas.js'), encoding='utf-8').read()
 BLOCK = '\n/* ---------- entregas: dados ---------- */\n' + SJS + ENT
@@ -35,6 +36,10 @@ VIEWS = '''<section class="view" id="v-entregas"><div class="page">
 <div class="grid2 ntbox"><div class="card pad"><span class="mute small">NT da N1 · entregas 01 a 07</span><div class="score"><b id="ntN1">0,00</b><span class="mute">/ 3,0</span></div></div><div class="card pad"><span class="mute small">NT da N2 · entregas 08 a 17</span><div class="score"><b id="ntN2">0,00</b><span class="mute">/ 3,0</span></div></div></div>
 <div class="info">A NT de cada etapa é a média das notas das entregas da etapa (cada peça vale de 0 a 5, como na FGV) × 0,6. Entrega não enviada vale zero. Enquanto a etapa está em curso, a NT mostra só as entregas já devolvidas. Os casos não ficam disponíveis antes da data.</div>
 <div class="ents" id="entList"></div>
+</div></section>
+<section class="view" id="v-praticos"><div class="page">
+<div class="ph"><h1>Casos dos cadernos</h1><p>Um caso prático por caderno, para treinar a peça. Primeiro você resolve e entrega; só depois a plataforma libera o roteiro de resolução e a distribuição dos pontos. Estes casos não valem nota.</p></div>
+<div class="ents" id="prList"></div>
 </div></section>
 <section class="view" id="v-correcoes"><div class="page">
 <div class="ph"><h1>Correções das entregas</h1><p>Área do professor. A plataforma não tem um servidor próprio: é esta página, aberta por você, que publica os casos e lança as correções. Abra-a toda segunda-feira (de preferência entre sexta e segunda): ela deixa pronto o caso da semana, que os alunos só veem na segunda, e libera a correção das peças da semana anterior. Clique em <b>Corrigir pendentes com IA</b>, revise as notas e salve. Nota, espelho e PDF corrigido aparecem para o aluno na terça-feira, às 18h.</p></div>
@@ -52,8 +57,10 @@ else:
     s = s[:a] + VIEWS + s[b:]
 
 if "['entregas','Entregas semanais'" not in s:
-    s = s.replace("['Praticar'],", "['Praticar'],['entregas','Entregas semanais','upload'],", 1)
+    s = s.replace("['Praticar'],", "['Praticar'],['entregas','Entregas semanais','upload'],['praticos','Casos dos cadernos','file'],", 1)
     s = s.replace("['Gestão'],['turma','Turma','users'],", "['Gestão'],['turma','Turma','users'],['correcoes','Correções','check'],", 1)
+if "['praticos','Casos dos cadernos'" not in s:
+    s = s.replace("['entregas','Entregas semanais','upload'],", "['entregas','Entregas semanais','upload'],['praticos','Casos dos cadernos','file'],", 1)
 if "\nupload:'" not in s:
     s = s.replace("\ncal:'", "\nupload:'<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"M17 8l-5-5-5 5M12 3v12\"/>',\ncal:'", 1)
 
@@ -64,6 +71,7 @@ CSS = ('/* entregas */.ntbox{margin-bottom:4px}.ntbox .score{margin-top:4px}.ent
        '.up{border:1.5px dashed var(--line2);border-radius:10px;padding:14px 16px;background:var(--bg);margin-top:8px}.up .row{gap:10px;flex-wrap:wrap;align-items:center}'
        '.res{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}.score{display:flex;align-items:baseline;gap:6px}.score b{font-size:30px;font-variant-numeric:tabular-nums}'
        '.msg{font-size:13px;color:var(--mute)}.lk{background:none;border:0;color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-variant-numeric:tabular-nums}'
+       '.rot summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:4px 0}.rotx{padding:6px 0}.rotx p.rli{padding-left:1.2em;text-indent:-1.2em}'
        'table.cp th,table.cp td{padding:8px 6px}pre.tr{white-space:pre-wrap;font:14px/1.6 var(--serif);max-height:360px;overflow:auto}'
        '\n/* texto justificado */.page p,.page li,.info,.tx,.exam .tx,.card p{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}'
        '.ph p,.tag,.msg,.mat .card p,.btn{text-align:left;hyphens:manual;-webkit-hyphens:manual}\n')

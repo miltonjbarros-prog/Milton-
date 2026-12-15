@@ -4,7 +4,7 @@ const DIA=864e5;
 const dLoc=(s,h=0,mi=0)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,h,mi)};
 const dBR=t=>t.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
 const SEM=SEMANAS.map(s=>{const ab=dLoc(s.seg);return Object.assign({},s,{ab,prazo:new Date(ab.getTime()+6*DIA+(23*60+59)*6e4),lib:new Date(ab.getTime()+8*DIA+18*36e5)})});
-let casosDb={},espDb={},meusEnv={},minhasNotas={},bancoDb={},envAll={},corrAll={},nomes={},assetsCap=null,dlCap2=undefined,syncing=false;
+let rotDb={},rotBanco={},libAll={},casosDb={},espDb={},meusEnv={},minhasNotas={},bancoDb={},envAll={},corrAll={},nomes={},assetsCap=null,dlCap2=undefined,syncing=false;
 const libs={};
 function lib(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error('lib'))};document.head.appendChild(s)}))}
 const PDFLIB='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
@@ -40,7 +40,8 @@ function renderEntregas(){
    if(!e)body+='<p class="small"><b>Não enviado:</b> nota 0,00 nesta entrega.</p>';
    else if(!n)body+='<p class="small">Recebido. A correção ainda não foi lançada pelo professor.</p>';
    else body+=`<div class="res"><div class="score"><b>${notaFmt(n.n)}</b><span class="mute">/ 5,00</span></div><div class="row"><button class="btn sm pri" data-pdf="${s.id}">${ic('down')}Baixar PDF corrigido</button><span class="msg" id="pm${s.id}"></span></div></div>${n.obs?`<div class="info"><b>Observação do professor:</b> ${esc(n.obs)}</div>`:''}<details><summary>Correção item a item</summary><div class="scroll"><table class="t"><thead><tr><th>Item do espelho</th><th class="n">Nota</th></tr></thead><tbody>${(Array.isArray(n.itens)?n.itens:[]).map(i=>`<tr><td>${esc(i.item)}<div class="mute small">${esc(i.comentario)}</div></td><td class="n">${fmt(i.nota)} / ${fmt(i.max)}</td></tr>`).join('')}</tbody></table></div></details>`;
-   if(esp)body+=`<details><summary>Espelho oficial · peça: ${esc(PN[esp.pid]||'')}</summary><div class="scroll"><table class="t"><tbody>${(esp.esp||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div>${esp.nota?`<p class="small">${esc(esp.nota)}</p>`:''}</details>`;
+   if(esp&&!e)body+='<p class="mute small">O espelho fica disponível só para quem entregou a peça.</p>';
+   if(esp&&e)body+=`<details><summary>Espelho oficial · peça: ${esc(PN[esp.pid]||'')}</summary><div class="scroll"><table class="t"><tbody>${(esp.esp||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td></tr>`).join('')}</tbody></table></div>${esp.nota?`<p class="small">${esc(esp.nota)}</p>`:''}</details>`;
   }
   return `<div class="card ent">${head}${body}</div>`;
  }).join('');
@@ -49,7 +50,7 @@ function renderEntregas(){
 }
 async function enviar(sid,files){
  const m=$('#um'+sid);const s=SEM.find(x=>x.id===sid);
- if(!files.length)return;if(new Date()>s.prazo){m.textContent='Prazo encerrado.';return}
+ if(!files.length)return;if(s&&new Date()>s.prazo){m.textContent='Prazo encerrado.';return}
  if(!assetsCap){m.textContent='Seu acesso não permite enviar arquivos. Peça ao professor acesso de Colaborador à plataforma.';return}
  try{
   m.textContent='Preparando o arquivo…';
@@ -61,7 +62,7 @@ async function enviar(sid,files){
   const up=await assetsCap.upload(blob,{type:'application/pdf'});
   const ref=db.doc('envios/'+uid);const cur=await ref.get();const d=cur.exists?Object.assign({},cur.data()):{};
   d[sid]={a:up.id,at:new Date().toISOString(),pg,nome:String(files[0].name||'').slice(0,120)};
-  await ref.set(d);meusEnv=d;renderEntregas();
+  await ref.set(d);meusEnv=d;renderEntregas();renderPraticos();
  }catch(e){m.textContent=e&&e.code==='unsupported_type'?String(e.message||'Tipo de arquivo não aceito.'):e&&e.code==='quota_or_state'?'Armazenamento da plataforma cheio. Avise o professor.':'Não consegui enviar. Tente de novo.'}
 }
 
@@ -131,6 +132,8 @@ async function sincronizar(){
     for(const a of Object.keys(corrAll)){const c=corrAll[a][s.id];if(!c||!c.ok)continue;const r=db.doc('notas/'+a);const cur=await r.get();const d=cur.exists?Object.assign({},cur.data()):{};if(JSON.stringify(d[s.id])!==JSON.stringify(c)){d[s.id]=c;await r.set(d)}}
    }
   }
+  // casos dos cadernos: o roteiro vai para a área do aluno depois que ele entrega a peça
+  for(const a of Object.keys(envAll)){const env=envAll[a]||{};const falta=PRATICOS.filter(c=>env[c.id]&&rotBanco[c.id]&&!(libAll[a]&&libAll[a][c.id]));if(!falta.length)continue;const r=db.doc('liberados/'+a);const cur=await r.get();const d=cur.exists?Object.assign({},cur.data()):{};falta.forEach(c=>d[c.id]={b:rotBanco[c.id].b,at:new Date().toISOString()});await r.set(d);libAll[a]=d}
  }catch(e){}
  syncing=false;renderCorrecoes();
 }
@@ -176,7 +179,7 @@ function renderCorrecoes(){
  if(!isOwner){box.innerHTML='<div class="info">Área do professor.</div>';return}
  const alunos=Object.keys(envAll).sort((a,b)=>(nomes[a]||'').localeCompare(nomes[b]||''));const now=new Date();
  const nb=Object.keys(bancoDb).length;
- $('#cpResumo').innerHTML=`<span class="tag">Banco: ${nb}/${SEM.length} casos</span><span class="tag">Casos publicados: ${Object.keys(casosDb).length}</span><span class="tag">Espelhos liberados: ${Object.keys(espDb).length}</span><span class="tag">Pendentes de correção: ${pendentes().length}</span>`;
+ $('#cpResumo').innerHTML=`<span class="tag">Banco: ${nb}/${SEM.length} casos</span><span class="tag">Casos publicados: ${Object.keys(casosDb).length}</span><span class="tag">Espelhos liberados: ${Object.keys(espDb).length}</span><span class="tag">Pendentes de correção: ${pendentes().length}</span><span class="tag">Roteiros no banco: ${Object.keys(rotBanco).length}/${PRATICOS.length}</span><span class="tag">Casos dos cadernos entregues: ${Object.values(envAll).reduce((n,e)=>n+PRATICOS.filter(c=>e[c.id]).length,0)}</span>`;
  if(!alunos.length){box.innerHTML='<p class="mute">Nenhuma entrega recebida ainda.</p>';return}
  const cell=(a,s)=>{const e=(envAll[a]||{})[s.id],c=(corrAll[a]||{})[s.id];if(!e)return now>s.prazo?'<td class="n mute">0</td>':'<td class="n mute">·</td>';return `<td class="n"><button class="lk" data-a="${esc(a)}" data-s="${s.id}">${c?notaFmt(c.n):'P'}</button></td>`};
  box.innerHTML=`<div class="scroll"><table class="t cp"><thead><tr><th>Aluno</th>${SEM.map(s=>`<th class="n" title="${esc(s.tema)}">${String(s.n).padStart(2,'0')}</th>`).join('')}<th class="n">NT N1</th><th class="n">NT N2</th></tr></thead><tbody>${alunos.map(a=>`<tr><td><b>${esc(nomes[a]||'Aluno')}</b></td>${SEM.map(s=>cell(a,s)).join('')}<td class="n"><b>${fmt(ntDe(corrAll[a],'N1'))}</b></td><td class="n"><b>${fmt(ntDe(corrAll[a],'N2'))}</b></td></tr>`).join('')}</tbody></table></div><p class="mute small">P = enviada, aguardando correção · 0 = não enviada após o prazo · NT = média das entregas da etapa (0 a 5) × 0,6, de 0 a 3,0.</p>`;
@@ -201,22 +204,42 @@ async function exportarNotas(){
  const m=$('#cpStatus');try{if(dlCap2===undefined){try{dlCap2=await claude.use('downloads')}catch(e){dlCap2=null}}if(!dlCap2)throw 0;await dlCap2.save({filename:'notas-NT-entregas.csv',data:csv});m.textContent='Planilha salva.'}catch(e){try{await navigator.clipboard.writeText(csv);m.textContent='Planilha copiada para a área de transferência.'}catch(_){m.textContent='Não consegui exportar.'}}
 }
 function releasedCases(){
- CASOS.length=0;const now=new Date();SEM.forEach(s=>{const c=casosDb[s.id],e=espDb[s.id];if(c&&e&&now>=s.lib)CASOS.push({id:s.id,peca:c.pid,titulo:c.t,enun:c.enun,esp:e.esp})});
+ CASOS.length=0;const now=new Date();SEM.forEach(s=>{const c=casosDb[s.id],e=espDb[s.id];if(c&&e&&now>=s.lib&&(isOwner||meusEnv[s.id]))CASOS.push({id:s.id,peca:c.pid,titulo:c.t,enun:c.enun,esp:e.esp})});
  renderCases();if(location.hash==='#corrigir')renderCorr();
 }
 async function entregasInit(){
- renderEntregas();renderCorrecoes();if(!db||!uid)return;
+ renderEntregas();renderCorrecoes();renderPraticos();if(!db||!uid)return;
  try{assetsCap=await claude.use('assets')}catch(e){assetsCap=null}
  db.collection('casos').onSnapshot(sn=>{casosDb={};sn.docs.forEach(d=>casosDb[d.id]=d.data());renderEntregas();releasedCases();renderCorrecoes()},()=>{});
  db.collection('espelhos').onSnapshot(sn=>{espDb={};sn.docs.forEach(d=>espDb[d.id]=d.data());renderEntregas();releasedCases();renderCorrecoes()},()=>{});
- db.doc('envios/'+uid).onSnapshot(sn=>{meusEnv=sn.exists?sn.data():{};renderEntregas()},()=>{});
+ db.doc('envios/'+uid).onSnapshot(sn=>{meusEnv=sn.exists?sn.data():{};renderEntregas();renderPraticos();releasedCases()},()=>{});
  db.doc('notas/'+uid).onSnapshot(sn=>{minhasNotas=sn.exists?sn.data():{};renderEntregas()},()=>{});
+ db.doc('liberados/'+uid).onSnapshot(sn=>{rotDb=sn.exists?sn.data():{};renderPraticos()},()=>{});
  if(isOwner){
   $('#cpGo').onclick=corrigirTodos;$('#cpCsv').onclick=exportarNotas;
   db.collection('banco').onSnapshot(sn=>{bancoDb={};sn.docs.forEach(d=>bancoDb[d.id]=d.data());sincronizar()},()=>{});
+  db.collection('roteiros').onSnapshot(sn=>{rotBanco={};sn.docs.forEach(d=>rotBanco[d.id]=d.data());sincronizar()},()=>{});
+  db.collection('liberados').onSnapshot(sn=>{libAll={};sn.docs.forEach(d=>libAll[d.id]=d.data());renderCorrecoes()},()=>{});
   db.collection('correcoes').onSnapshot(sn=>{corrAll={};sn.docs.forEach(d=>corrAll[d.id]=d.data());renderCorrecoes()},()=>{});
-  db.collection('envios').onSnapshot(async sn=>{envAll={};sn.docs.forEach(d=>envAll[d.id]=d.data());const ids=Object.keys(envAll).filter(i=>!nomes[i]);if(ids.length&&userCap){try{const ps=await userCap.profiles(ids);ids.forEach(i=>nomes[i]=(ps[i]&&ps[i].name)||'Aluno')}catch(e){}}renderCorrecoes()},()=>{});
+  db.collection('envios').onSnapshot(async sn=>{envAll={};sn.docs.forEach(d=>envAll[d.id]=d.data());const ids=Object.keys(envAll).filter(i=>!nomes[i]);if(ids.length&&userCap){try{const ps=await userCap.profiles(ids);ids.forEach(i=>nomes[i]=(ps[i]&&ps[i].name)||'Aluno')}catch(e){}}renderCorrecoes();sincronizar()},()=>{});
   setInterval(sincronizar,10*60*1000);
  }
  setInterval(renderEntregas,5*60*1000);
+}
+
+/* casos dos cadernos: roteiro só depois da entrega */
+function rotHtml(r){return (Array.isArray(r&&r.b)?r.b:[]).map(x=>x.k==='tab'?`<div class="scroll"><table class="t">${(x.rows||[]).map((row,i)=>`<tr>${row.map((c,j)=>i===0?`<th${j===row.length-1&&j?' class="n"':''}>${esc(c)}</th>`:`<td${j===row.length-1&&j?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="${x.k==='li'?'rli':''}">${x.k==='li'?(x.n?esc(String(x.n))+'. ':'• '):''}${(x.r||[]).map(r=>r[1]?`<b>${esc(r[0])}</b>`:esc(r[0])).join('')}</p>`).join('')}
+function renderPraticos(){
+ const box=$('#prList');if(!box)return;
+ const on=!!(db&&uid);
+ box.innerHTML=PRATICOS.map(c=>{
+  const e=meusEnv[c.id],r=rotDb[c.id];
+  let body=`<details class="enun"${e?'':' open'}><summary>Enunciado</summary><div class="tx">${c.enun.map(esc).join('\n\n')}</div></details>`;
+  if(!on)body+='<p class="mute small">A entrega e o roteiro funcionam com a plataforma aberta no Claude, com a sua conta da turma.</p>';
+  else if(!e)body+=`<div class="up"><p class="small">Escreva a peça à mão, digitalize (PDF ou fotos de todas as páginas, em ordem) e envie. O roteiro de resolução e a distribuição dos pontos são liberados depois da entrega. Este caso é de treino: não vale nota.</p><div class="row"><label class="btn sm">${ic('upload')}Enviar minha peça<input type="file" accept="application/pdf,image/*" multiple hidden data-up="${c.id}"></label><span class="msg" id="um${c.id}">Nenhum arquivo enviado.</span></div></div>`;
+  else if(!r)body+=`<p class="small">${ic('check')} Peça entregue em ${esc(new Date(e.at).toLocaleString('pt-BR'))}. O roteiro de resolução é liberado assim que o professor abrir a plataforma, em geral no mesmo dia ou no seguinte.</p>`;
+  else body+=`<p class="small">${ic('check')} Peça entregue em ${esc(new Date(e.at).toLocaleString('pt-BR'))}.</p><details class="rot" open><summary>Roteiro de resolução</summary><div class="rotx">${rotHtml(r)}</div></details><p class="mute small">Compare item por item com a sua peça e reescreva o que faltou.</p>`;
+  return `<div class="card ent"><div class="eh"><span class="k">${esc(c.cad)}</span><span class="tag">Caso prático</span></div><h3>${esc(c.tit)}</h3>${body}</div>`;
+ }).join('');
+ box.querySelectorAll('[data-up]').forEach(i=>i.onchange=()=>enviar(i.dataset.up,[...i.files]));
 }
