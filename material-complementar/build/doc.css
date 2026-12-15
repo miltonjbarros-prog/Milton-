@@ -1,0 +1,84 @@
+:root{--navy:#004181;--deep:#002e52;--mid:#0060a8;--cyan:#0098d4;--ink:#1d2433;--mute:#5b6577;--line:#cfd8e3;--tint:#eef4fa}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:IN,Arial,sans-serif;font-size:9.6pt;line-height:1.55;color:var(--ink);text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+p{margin:0 0 2.6mm;orphans:3;widows:3}
+strong{font-weight:650;color:#111827}
+a{color:var(--mid);text-decoration:none;word-break:break-all}
+ul,ol{margin:0 0 2.8mm;padding-left:6mm}
+li{margin:0 0 1.2mm}
+li::marker{color:var(--navy);font-weight:600}
+
+h2.bar{background:var(--navy);color:#fff;font-size:9.8pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:2.1mm 4mm;margin:7mm 0 4mm;break-after:avoid;page-break-after:avoid;border-radius:.6mm}
+h2.bar:first-child{margin-top:0}
+h3{font-family:SSerif,Georgia,serif;font-size:13pt;font-weight:650;color:var(--navy);margin:5.5mm 0 2.2mm;line-height:1.25;text-align:left;break-after:avoid;page-break-after:avoid}
+h4{font-size:9.8pt;font-weight:700;color:var(--deep);margin:4mm 0 1.6mm;text-align:left;break-after:avoid;page-break-after:avoid}
+h3+p,h4+p{break-before:avoid}
+
+/* caixas */
+.box{border-left:1.2mm solid var(--navy);background:var(--tint);padding:3mm 4mm 1mm;margin:4mm 0;border-radius:0 1mm 1mm 0;break-inside:avoid}
+.box .bt,.caso .bt,.gab .bt{font-size:7.6pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:0 0 1.6mm;color:var(--navy);text-align:left}
+.box ul,.box ol{margin-bottom:2mm}
+.box.obj{background:#f2f6fb;border-color:var(--mid)}
+.box.key{background:#eaf3fb;border-color:var(--navy)}
+.box.oab{background:#fff7e6;border-color:#c98a00}.box.oab .bt{color:#8a5b00}
+.box.alert{background:#fdeeee;border-color:#b42318}.box.alert .bt{color:#9b1c13}
+.box.tip{background:#ecf8f1;border-color:#1b7f4b}.box.tip .bt{color:#13643a}
+
+/* jurisprudência */
+.juris{border:.3mm solid var(--line);border-top:1mm solid var(--navy);border-radius:1mm;padding:2.6mm 4mm 1mm;margin:3.5mm 0;break-inside:avoid;background:#fff}
+.juris .jh{font-size:7.8pt;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--navy);margin-bottom:1.8mm;text-align:left}
+.juris p{font-family:SSerif,Georgia,serif;font-size:10pt;line-height:1.5}
+.juris .jc{font-family:IN,Arial,sans-serif;font-size:8.8pt;color:#334155;border-top:.25mm dashed var(--line);padding-top:1.8mm}
+
+/* tabelas */
+table.t{width:100%;border-collapse:collapse;margin:3.5mm 0 4.5mm;font-size:8.6pt;line-height:1.4;text-align:left;break-inside:auto}
+table.t th{background:var(--deep);color:#fff;font-weight:650;padding:1.8mm 2.4mm;vertical-align:bottom;text-align:left}
+table.t td{padding:1.6mm 2.4mm;border-bottom:.25mm solid var(--line);vertical-align:top}
+table.t tr:nth-child(even) td{background:#f5f8fc}
+table.t tr{break-inside:avoid}
+table.t thead{display:table-header-group}
+
+/* modelo de peça */
+.modelo{font-family:SSerif,Georgia,serif;font-size:10.4pt;line-height:1.6;background:#fbfbf8;border:.3mm solid #d9d6c7;border-radius:1mm;padding:5mm 7mm 3mm;margin:4mm 0;position:relative}
+.modelo::before{content:"MODELO";position:absolute;top:-2.3mm;left:5mm;background:#7a6a2f;color:#fff;font:700 6.8pt IN,Arial,sans-serif;letter-spacing:.14em;padding:.6mm 2mm;border-radius:.6mm}
+.modelo p{text-indent:10mm;margin-bottom:2.2mm}
+.modelo p.c{text-align:center;text-indent:0;font-weight:700;letter-spacing:.02em}
+.modelo p.r{text-align:right;text-indent:0}
+.modelo p.n{text-indent:0}
+.modelo h4,.modelo h3{font-family:SSerif,Georgia,serif;color:#222;text-indent:0}
+
+/* caso e gabarito */
+.caso{border:.4mm solid var(--navy);border-radius:1.2mm;padding:3.5mm 5mm 1.5mm;margin:4mm 0;background:#fff}
+.caso .bt{display:inline-block;background:var(--navy);color:#fff;padding:.7mm 2.4mm;border-radius:.6mm;margin-bottom:2.4mm}
+.gab{border:.3mm solid #b7d7c4;background:#f3faf6;border-radius:1.2mm;padding:3.5mm 5mm 1.5mm;margin:4mm 0}
+.gab .bt{color:#13643a}
+.gab table.t th{background:#13643a}
+
+/* questões */
+ol.q{padding-left:7mm}
+ol.q>li{margin-bottom:4mm;break-inside:avoid}
+ol.q>li::marker{font-weight:800;color:var(--navy)}
+ol.alt{margin-top:1.6mm;padding-left:7mm}
+ol.alt li{margin-bottom:.8mm}
+ol.alt li::marker{font-weight:700}
+
+.pb{break-before:page;page-break-before:always;height:0}
+
+/* sumário (página de abertura) */
+.open{break-after:page;page-break-after:always}
+.open .kick{font-size:8pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);margin:0 0 2mm;text-align:left}
+.open h1{font-family:SSerif,Georgia,serif;font-size:23pt;line-height:1.12;color:var(--deep);margin:0 0 2.5mm;font-weight:650;text-align:left}
+.open .sub{font-size:10.5pt;color:var(--mute);margin:0 0 6mm;text-align:left}
+.toc{border-top:.6mm solid var(--navy);margin:0 0 6mm;padding-top:2mm}
+.toc .th{font-size:8pt;font-weight:800;letter-spacing:.14em;color:var(--navy);margin:1mm 0 2mm}
+.toc ol{list-style:none;padding:0;margin:0;counter-reset:t}
+.toc li{display:flex;align-items:baseline;gap:2mm;padding:1.55mm 0;border-bottom:.2mm solid #e3e8ef;margin:0;font-size:9.6pt;counter-increment:t}
+.toc li::before{content:counter(t,decimal-leading-zero);font-weight:700;color:var(--cyan);width:7mm;flex:none}
+.toc li .tt{flex:1;text-transform:none;text-align:left}
+.toc li .pg{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:0 0 5mm}
+.meta div{background:var(--tint);border-radius:1mm;padding:2.6mm 3.4mm;font-size:8.6pt;line-height:1.45;text-align:left}
+.meta b{display:block;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);margin-bottom:.8mm}
+.toc.two ol{column-count:2;column-gap:8mm}
+.toc.two li{break-inside:avoid;font-size:9pt}
