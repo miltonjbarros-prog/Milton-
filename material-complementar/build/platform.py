@@ -5,7 +5,6 @@
 Uso: python3 platform.py"""
 import os, re, json, html
 from pypdf import PdfReader
-from casos_data import CASOS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -20,15 +19,12 @@ def js(v):
     return json.dumps(v, ensure_ascii=False)
 
 # ---------- 1. casos ----------
-PECAS = ['resposta', 'memoriais', 'apelacao', 'rese', 'agravo', 'revisao', 'queixa', 'relaxamento']
-items = []
-for i, c in enumerate(CASOS):
-    items.append('{id:%s,peca:%s,titulo:%s,enun:%s,\nesp:%s}' % (
-        js('c%d' % (i + 1)), js(PECAS[i]), js(c['t']), js(strip(c['enun'])),
-        js([[strip(t), v] for t, v in c['esp']])))
-a = s.index('const CASOS=[')
-b = s.index('\n];', a) + 3
-s = s[:a] + 'const CASOS=[\n' + ',\n'.join(items) + '\n];' + s[b:]
+# Os casos avaliados ficam no banco do professor (db "banco/") e são liberados semana a semana;
+# nada de enunciado ou espelho avaliado no código da página.
+if 'let CASOS=[];' not in s:
+    a = s.index('const CASOS=[')
+    b = s.index('\n];', a) + 3
+    s = s[:a] + 'let CASOS=[];' + s[b:]
 
 # ---------- 2. teses ----------
 def rep_tese(title, new):
@@ -49,45 +45,45 @@ ENC = [
  ('Ter 16/02', 'Sistema acusatório, juiz das garantias e inquérito policial', 'Caderno 01'),
  ('Seg 22/02', 'Ação penal: espécies, condições, decadência; queixa-crime', 'Caderno 01'),
  ('Ter 23/02', 'Aula Magna do Direito e Cerimônia do Terno. Estudo dirigido: ANPP, transação e sursis processual', 'Caderno 01'),
- ('Seg 01/03', 'Oficina 1 · queixa-crime manuscrita (portfólio)', 'Caderno 01'),
+ ('Seg 01/03', 'Oficina 1 · queixa-crime manuscrita', 'Caderno 01'),
  ('Ter 02/03', 'Competência', 'Caderno 02'),
  ('Seg 08/03', 'Endereçamento e prazos penais', 'Caderno 02'),
  ('Ter 09/03', 'Técnica da peça manuscrita e espelho de correção', 'Caderno 02'),
  ('Seg 15/03', 'Procedimento comum, rejeição da denúncia e citação', 'Caderno 03'),
  ('Ter 16/03', 'Resposta à acusação e absolvição sumária', 'Caderno 03'),
- ('Seg 22/03', 'Oficina 2 · resposta à acusação manuscrita (portfólio)', 'Caderno 03'),
+ ('Seg 22/03', 'Oficina 2 · resposta à acusação manuscrita', 'Caderno 03'),
  ('Ter 23/03', 'Provas: ilicitude, cadeia de custódia, reconhecimento de pessoas', 'Caderno 04'),
  ('Seg 29/03', 'Buscas, celular, confissão informal; nulidades', 'Caderno 04'),
- ('Ter 30/03', 'Oficina 3 · preliminares de nulidade (portfólio)', 'Caderno 04'),
- ('Seg 05/04', 'Revisão integrada para a N1 com casos FGV', 'Cadernos 01–04 e 11'),
+ ('Ter 30/03', 'Oficina 3 · preliminares de nulidade', 'Caderno 04'),
+ ('Seg 05/04', 'Revisão integrada para a N1 com casos FGV', 'Cadernos 01–04'),
  ('Ter 06/04', 'Teoria do crime para a defesa I', 'Caderno 05'),
  ('Seg 12/04', 'PROVA N1 (janela institucional: 05 a 16/04)', 'Cadernos 01–04'),
  ('Ter 13/04', 'Teoria do crime para a defesa II: desclassificação e prescrição', 'Caderno 05'),
  ('Seg 19/04', 'Vista da prova N1 e correção comentada. Sentença penal', 'Caderno 06'),
  ('Ter 20/04', 'Dosimetria, regime e substituição', 'Caderno 06'),
- ('Seg 26/04', 'Oficina 4 · memoriais manuscritos (portfólio)', 'Caderno 06'),
+ ('Seg 26/04', 'Oficina 4 · memoriais manuscritos', 'Caderno 06'),
  ('Ter 27/04', 'Flagrante, audiência de custódia, relaxamento e liberdade provisória', 'Caderno 07'),
  ('Seg 03/05', 'Preventiva, temporária, cautelares e habeas corpus', 'Caderno 07'),
- ('Ter 04/05', 'Oficina 5 · habeas corpus ou relaxamento (portfólio)', 'Caderno 07'),
+ ('Ter 04/05', 'Oficina 5 · habeas corpus ou relaxamento', 'Caderno 07'),
  ('Seg 10/05', 'Júri: primeira fase e pronúncia', 'Caderno 08'),
  ('Ter 11/05', 'Plenário, quesitos e RESE (semana da XIV Semana Acadêmica)', 'Caderno 08'),
  ('Seg 17/05', 'IX Semana de Sustentação Oral: recursos e apelação', 'Caderno 09'),
  ('Ter 18/05', 'IX Semana de Sustentação Oral: sustentação oral simulada', 'Caderno 09'),
  ('Seg 24/05', 'Contrarrazões, embargos, REsp e RE', 'Caderno 09'),
- ('Ter 25/05', 'Oficina 6 · apelação manuscrita (portfólio)', 'Caderno 09'),
+ ('Ter 25/05', 'Oficina 6 · apelação manuscrita', 'Caderno 09'),
  ('Seg 31/05', 'Execução penal: progressão, saída temporária, remição, faltas', 'Caderno 10'),
- ('Ter 01/06', 'Oficina 7 · agravo em execução manuscrito (portfólio)', 'Caderno 10'),
+ ('Ter 01/06', 'Oficina 7 · agravo em execução manuscrito', 'Caderno 10'),
  ('Seg 07/06', 'Revisão criminal e habeas corpus na execução', 'Caderno 10'),
- ('Ter 08/06', 'Maratona “Qual é a peça?” na plataforma', 'Caderno 11'),
- ('Seg 14/06', 'Revisão geral: peças, prazos e teses', 'Caderno 11'),
+ ('Ter 08/06', 'Maratona “Qual é a peça?” na plataforma', 'Cadernos 01–10'),
+ ('Seg 14/06', 'Revisão geral: peças, prazos e teses', 'Cadernos 01–10'),
  ('Ter 15/06', 'Simulado do Curso de Direito (calendário institucional)', '—'),
- ('Seg 21/06', 'PROVA N2 (janela institucional: 21/06 a 02/07)', 'Cadernos 01–11'),
+ ('Seg 21/06', 'PROVA N2 (janela institucional: 21/06 a 02/07)', 'Cadernos 01–10'),
  ('Ter 22/06', 'Correção comentada do simulado e plantão de dúvidas', '—'),
- ('Seg 28/06', 'Devolutiva do portfólio; orientação para 2ª chamada e prova final', '—'),
+ ('Seg 28/06', 'Fechamento da NT das entregas; orientação para 2ª chamada e prova final', '—'),
  ('Ter 29/06', 'Encerramento e plano de estudos para a 2ª fase da OAB', '—'),
 ]
 a = s.index('const WEEKS=[')
-b = s.index('\n];', a) + 3
+b = s.index('];', a) + 2
 s = s[:a] + 'const WEEKS=' + js([list(e) for e in ENC]) + ';' + s[b:]
 s = re.sub(r"\$\('#weeks'\)\.innerHTML=WEEKS\.map\(.*?\.join\(''\);",
            "$('#weeks').innerHTML=WEEKS.map((w,i)=>`<div class=\"wk\"><span>${String(i+1).padStart(2,'0')} · ${esc(w[0])}</span><div><b>${esc(w[1])}</b><p>${esc(w[2])}</p></div></div>`).join('');", s, flags=re.S)
@@ -101,16 +97,17 @@ PLANO = '''<section class="view" id="v-plano"><div class="page">
 <h4 class="mute small" style="margin:18px 0 6px">Objetivo geral</h4>
 <p>Tornar o aluno capaz de reconhecer o momento processual, escolher a medida cabível e redigir, à mão, a peça penal tecnicamente correta, no padrão exigido na advocacia e no Exame de Ordem.</p>
 <h4 class="mute small" style="margin:18px 0 6px">Metodologia</h4>
-<p>Cada unidade segue quatro passos: leitura prévia do caderno e da lição; encontro teórico a partir de um caso; oficina de peça manuscrita em tempo controlado (portfólio); correção por espelho e reescrita.</p>
+<p>Cada unidade segue quatro passos: leitura prévia do caderno e da lição; encontro teórico a partir de um caso; oficina de peça manuscrita em tempo controlado; entrega semanal da peça manuscrita digitalizada, corrigida pelo espelho e devolvida em PDF.</p>
+<h4 class="mute small" style="margin:18px 0 6px">Entregas semanais</h4>
+<p>Toda segunda-feira abre o caso da semana em <a href="#entregas">Entregas semanais</a>. O aluno escreve a peça à mão, digitaliza e envia até domingo, 23h59. Na terça-feira seguinte, às 18h, recebe o PDF corrigido, a nota e o espelho. Os casos não ficam disponíveis antes da data.</p>
 <h4 class="mute small" style="margin:18px 0 6px">Datas do calendário acadêmico</h4>
 <ul class="l"><li>Provas N1: 05 a 16/04 · prova desta disciplina em 12/04.</li><li>IX Semana de Sustentação Oral: 17 a 20/05.</li><li>Simulado do Direito: 15/06.</li><li>Provas N2: 21/06 a 02/07 · prova desta disciplina em 21/06.</li><li>Segunda chamada: 05 a 09/07 · Prova final: 12 a 16/07 · Resultado: até 16/07.</li></ul>
 </div>
 <div>
 <div class="card pad"><h3 style="margin-bottom:12px">Avaliação (Regimento, art. 208)</h3>
 <div class="bar"><span>Prova escrita (peça + 2 discursivas)</span><i style="width:100%"></i><b>7,0</b></div>
-<div class="bar"><span>Portfólio de peças das oficinas</span><i style="width:29%"></i><b>2,0</b></div>
-<div class="bar"><span>Trilha da plataforma / sustentação oral</span><i style="width:14%"></i><b>1,0</b></div>
-<p class="mute small" style="margin-top:10px">Vale para a N1 e para a N2. Aprovação com média 7,0 e 75% de frequência. Prova final para média entre 4,0 e 6,9; aprova com (média + NF) ÷ 2 ≥ 6,0.</p></div>
+<div class="bar"><span>NT · entregas semanais de peças</span><i style="width:43%"></i><b>3,0</b></div>
+<p class="mute small" style="margin-top:10px">NT = média das notas das entregas da etapa (cada uma de 0 a 5) × 0,6. Entrega não enviada vale zero. N1: entregas 01 a 07. N2: entregas 08 a 17. Vale para a N1 e para a N2. Aprovação com média 7,0 e 75% de frequência. Prova final para média entre 4,0 e 6,9; aprova com (média + NF) ÷ 2 ≥ 6,0.</p></div>
 <div class="info"><b>Material obrigatório:</b> os cadernos em PDF estão em <a href="#material">Material complementar</a> e também no Portal do Professor.</div>
 <div class="card pad"><h3 style="margin-bottom:8px">Bibliografia básica</h3><ul class="l small"><li>Renato Brasileiro de Lima. Manual de Processo Penal.</li><li>Aury Lopes Jr. Direito Processual Penal.</li><li>Guilherme de Souza Nucci. Prática Forense Penal.</li><li>CP, CPP e LEP atualizados, sem anotações.</li></ul></div>
 </div>
@@ -128,7 +125,7 @@ pdfs = sorted(os.listdir(os.path.join(ROOT, 'pdf')))
 for n in range(1, 11):
     f = next((p for p in pdfs if p.startswith('Caderno-%02d-' % n)), None)
     if f: DOCS.append(('caderno-%02d' % n, f, 'Caderno %02d' % n))
-DOCS += [('casos', '11-Caderno-de-Casos-e-Espelhos.pdf', 'Caderno 11'), ('folha', '12-Folha-de-Resposta-Manuscrita.pdf', 'Folha de resposta')]
+DOCS += [('folha', '12-Folha-de-Resposta-Manuscrita.pdf', 'Folha de resposta')]
 MAT = []
 for sid, f, lab in DOCS:
     p = os.path.join(ROOT, 'pdf', f)
@@ -186,5 +183,6 @@ else:
 if 'renderMat();' not in s:
     s = s.replace('renderTL();renderGloss();', 'renderTL();renderGloss();renderMat();', 1)
 s = s.replace('trilha de 13 lições com testes, glossário,', 'trilha de 13 lições com testes, material complementar em PDF para download, glossário,')
+exec(open(os.path.join(HERE, 'platform_entregas.py'), encoding='utf-8').read())
 open(IDX, 'w', encoding='utf-8').write(s)
 print('ok', len(MAT), 'arquivos', [m['f'] for m in MAT])
