@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prática Penal OAB</title>
+<meta name="claude:search" content="Plataforma de aula de prática penal para a 2ª fase da OAB (FGV): treino relâmpago de identificação da peça, biblioteca de peças com estrutura e fundamentos, simulados no formato FGV com cronômetro de 5 horas e correção por IA de peças manuscritas fotografadas. Inclui banco de teses defensivas, histórico das peças cobradas, ranking da turma e plano de semestre. Visual de folha de resposta pautada com caneta azul e marca-texto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#130a0d);--ink:light-dark(#16110f,#f4ecee);--mute:light-dark(#5d5458,#b9aab0);
+--wine:#7a1027;--wine2:light-dark(#5c0b1d,#3a0812);--paper:light-dark(#fffdf7,#1c1316);--rule:light-dark(#c9d6f2,#36304a);
+--pen:light-dark(#1d3fae,#9db2ff);--hl:light-dark(#ffe45c,rgba(255,220,70,.32));--line:light-dark(#e6dfe1,#3a2c31);
+--card:light-dark(#faf6f7,#1d1317);--ok:light-dark(#0d7a3e,#5fd38e);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+h3{font-size:19px;font-weight:600;line-height:1.25}
+p{margin:.3em 0 .8em;max-width:70ch}
+a{color:inherit}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--wine);border-color:var(--wine);color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+textarea{min-height:140px;resize:vertical}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px)}
+header b{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;color:#fff;opacity:.85}
+nav a[aria-current]{background:rgba(255,255,255,.18);opacity:1}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--wine);color:#fff;padding-top:12px}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#f6dfe5}
+.sheet{overflow:hidden;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 18px 0 -8px var(--wine2),0 30px 60px rgba(0,0,0,.35);position:relative;padding:22px 22px 22px 58px;
+background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule) 33px,var(--rule) 34px);background-position:0 54px;min-height:420px}
+.sheet:before{content:"";position:absolute;left:44px;top:0;bottom:0;border-left:2px solid #e8a0ad}
+.sheet .ln{position:absolute;left:0;width:38px;text-align:right;font-size:12px;color:var(--mute)}
+.hand{font-family:Caveat,cursive;color:var(--pen);font-size:24px;line-height:34px}
+.mark{background:var(--hl);padding:0 4px;border-radius:3px;color:inherit}
+.drill .q{font-size:18px;line-height:34px;min-height:136px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opts button{text-align:left;font-weight:500;background:var(--paper);border-color:var(--line)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
+.fb{min-height:34px;font-size:15px;line-height:1.45;margin-top:10px}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:6px}
+.score strong{color:var(--ink);font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.figs div{padding:16px 12px;border-right:1px solid var(--line)}.figs div:last-child{border:0}
+.figs b{display:block;font-family:Archivo,sans-serif;font-size:clamp(26px,3.5vw,40px);font-weight:800;color:var(--wine)}
+:root[data-theme=dark] .figs b{color:#ff8fa6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .figs b{color:#ff8fa6}}
+.figs span{font-size:14px;color:var(--mute)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
+.mods a{display:block;text-decoration:none;padding:18px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mods a:hover{border-color:var(--wine)}
+.mods p{font-size:15px;color:var(--mute);margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
+.list button{display:block;width:100%;text-align:left;margin-bottom:6px;border-color:var(--line);font-weight:500}
+.list button[aria-pressed=true]{border-color:var(--wine);background:var(--card);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:12px 0}
+.kv dt{color:var(--mute);font-size:14px}.kv dd{margin:0}
+pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;font:15px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
+ul.t{padding-left:20px;margin:.3em 0 1em}ul.t li{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cases button{text-align:left;font-weight:500;padding:14px;border-color:var(--line);background:var(--card);min-height:96px}
+.cases button small{display:block;color:var(--mute);font-weight:400}
+.enun{font-family:Georgia,serif;font-size:17px;line-height:1.65;background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:10px}
+.timer{font-family:Archivo,sans-serif;font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:1px;color:var(--wine)}
+.espelho{width:100%;border-collapse:collapse;font-size:15px}
+.espelho td,.espelho th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.espelho td:last-child,.espelho th:last-child{text-align:right;white-space:nowrap}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 34px;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bar i{display:block;height:22px;background:var(--wine);border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.flash{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;font-weight:400;min-height:150px;display:block;width:100%}
+.flash .h{font-family:Archivo,sans-serif;font-weight:600;font-size:17px}
+.flash .b{display:none;margin-top:8px;font-size:15px}.flash[aria-expanded=true] .b{display:block}
+.flash small{color:var(--mute)}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.weeks{display:grid;gap:8px}
+.wk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk b{font-family:Archivo,sans-serif;font-size:26px;color:var(--wine)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.thumbs img{height:90px;border-radius:6px;border:1px solid var(--line)}
+.res .tot{font-family:Archivo,sans-serif;font-size:56px;font-weight:800}
+.lb{width:100%;border-collapse:collapse}.lb td,.lb th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}.lb td:not(:nth-child(2)),.lb th:not(:nth-child(2)){text-align:right}
+.scroll{overflow-x:auto}
+.warn{border-left:4px solid var(--wine);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0}
+@media(max-width:900px){.hero .grid,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs div:nth-child(3){border-right:0}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:110px minmax(0,1fr) 28px}.sheet{padding-left:48px}.sheet:before{left:38px}.sheet .ln{width:32px}header b{display:none}}
+@media(prefers-reduced-motion:no-preference){.opts button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Prática Penal OAB</b>
+<nav id="nav">
+<a href="#inicio">Início</a><a href="#pecas">Peças</a><a href="#simulado">Simulado</a><a href="#corrigir">Correção manuscrita</a><a href="#teses">Teses</a><a href="#historico">Histórico FGV</a><a href="#turma">Turma</a><a href="#plano">Plano do semestre</a>
+</nav></div></header>
+
+<main>
+<!-- INÍCIO -->
+<section class="view" id="v-inicio">
+<div class="hero band"><div class="wrap grid">
+<div>
+<h1>Qual é a peça?</h1>
+<p>Na 2ª fase de Penal, errar a peça zera os 5 pontos dela. Por isso a aula começa assim: um caso, poucos segundos, uma escolha. Cada acerto vale 10 pontos no ranking da turma.</p>
+<p>Depois, a peça é escrita à mão, como na FGV, fotografada e corrigida item a item pelo espelho.</p>
+<div class="row"><a href="#simulado"><button class="pri" style="background:#fff;color:var(--wine);border-color:#fff">Abrir simulado</button></a><a href="#corrigir"><button style="color:#fff;border-color:#fff">Corrigir peça manuscrita</button></a></div>
+</div>
+<div class="sheet drill" id="drill" aria-live="polite"></div>
+</div></div>
+<div class="band"><div class="wrap">
+<h2>A prova em cinco números</h2>
+<div class="figs">
+<div><b>5,00</b><span>peça profissional</span></div>
+<div><b>4 × 1,25</b><span>questões discursivas</span></div>
+<div><b>6,00</b><span>nota mínima para aprovação</span></div>
+<div><b>5 h</b><span>de prova, tudo manuscrito</span></div>
+<div><b>0,00</b><span>na peça, se ela for inadequada</span></div>
+</div>
+<p class="note">Confira sempre o edital do exame vigente: limites de linhas, regras de consulta à legislação e de identificação mudam pouco, mas mudam.</p>
+<div class="mods">
+<a href="#pecas"><h3>Biblioteca de peças</h3><p>Cabimento, fundamento, prazo, endereçamento e esqueleto pronto para copiar à mão.</p></a>
+<a href="#simulado"><h3>Simulado FGV</h3><p>Casos no estilo da banca, cronômetro de 5 horas e espelho de correção com pontuação.</p></a>
+<a href="#corrigir"><h3>Correção manuscrita</h3><p>Fotografe as folhas: a IA transcreve, aplica o espelho e aponta riscos de identificação.</p></a>
+<a href="#teses"><h3>Banco de teses</h3><p>Cartões com as teses defensivas que mais pontuam, com artigo e súmula.</p></a>
+<a href="#historico"><h3>Histórico FGV</h3><p>O que a banca cobrou nos últimos exames e quais peças mais se repetem.</p></a>
+<a href="#plano"><h3>Plano do semestre</h3><p>16 semanas de aula com rotina de sala invertida, escrita e devolutiva.</p></a>
+</div>
+</div></div>
+</section>
+
+<!-- PEÇAS -->
+<section class="view band" id="v-pecas"><div class="wrap">
+<h2>Biblioteca de peças</h2>
+<p>Escolha a peça. O esqueleto segue o formato que a FGV pontua: endereçamento, qualificação com fundamento, fatos, direito em tópicos, pedidos e fechamento sem identificação.</p>
+<div class="two"><div class="list" id="pecaList"></div><div class="panel" id="pecaBox"></div></div>
+</div></section>
+
+<!-- SIMULADO -->
+<section class="view band" id="v-simulado"><div class="wrap">
+<h2>Simulado no formato FGV</h2>
+<p>Escolha um caso, ligue o cronômetro e escreva a peça à mão, em folha pautada, com caneta azul ou preta. Só abra o espelho depois de terminar.</p>
+<p class="note">Casos de treino escritos para esta plataforma, no estilo da banca; não são enunciados oficiais.</p>
+<div class="cases" id="caseList"></div>
+<div id="simBox" style="margin-top:22px"></div>
+</div></section>
+
+<!-- CORRIGIR -->
+<section class="view band" id="v-corrigir"><div class="wrap">
+<h2>Correção da peça manuscrita</h2>
+<p>Envie as fotos das folhas, em ordem. A IA transcreve o texto, confere se a peça é a adequada, aplica o espelho item a item e procura marcas que a FGV trataria como identificação.</p>
+<div class="two">
+<div class="panel">
+<label for="cCaso"><h3>Caso</h3></label>
+<select id="cCaso"></select>
+<div id="cCustom" style="display:none;margin-top:10px"><label for="cEnun" class="note">Cole o enunciado (oficial ou seu) e, se tiver, o padrão de resposta.</label><textarea id="cEnun"></textarea></div>
+<h3 style="margin-top:16px">Fotos das folhas</h3>
+<input type="file" id="cFotos" accept="image/*" multiple>
+<div class="thumbs" id="cThumbs"></div>
+<details style="margin:8px 0"><summary>Ou digite a peça (treino rápido)</summary><textarea id="cTexto" placeholder="Texto da peça"></textarea></details>
+<button class="pri" id="cGo" style="width:100%;margin-top:8px">Corrigir com IA</button>
+<p class="note" id="cStatus"></p>
+</div>
+<div class="panel res" id="cRes"><h3>Como fotografar</h3><ul class="t"><li>Folha inteira, de cima, com luz uniforme e sem sombra da mão.</li><li>Uma foto por página, na ordem em que foram escritas.</li><li>Escreva como na prova: nada de nome, assinatura ou marca pessoal; dados que o enunciado não dá ficam com reticências.</li><li>A nota da IA é uma devolutiva de treino. A palavra final é do professor.</li></ul></div>
+</div>
+</div></section>
+
+<!-- TESES -->
+<section class="view band" id="v-teses"><div class="wrap">
+<h2>Banco de teses</h2>
+<p>Toque no cartão para ver o fundamento. Na prova, a tese só pontua quando vem ligada ao fato do enunciado; artigo solto não vale ponto.</p>
+<input type="text" id="tBusca" placeholder="Buscar tese, artigo ou súmula" style="max-width:420px;margin-bottom:14px">
+<div class="cards" id="tCards"></div>
+</div></section>
+
+<!-- HISTÓRICO -->
+<section class="view band" id="v-historico"><div class="wrap">
+<h2>Apelação lidera; memoriais e resposta vêm logo atrás</h2>
+<p>Peça profissional de Penal nos exames recentes, segundo levantamentos de cursos preparatórios. Confira cada linha no caderno de prova e no padrão de resposta publicados pela FGV antes de usar em aula.</p>
+<div class="two">
+<div><h3>Frequência nos exames listados</h3><div id="hBars"></div>
+<p class="note">Nos 30 primeiros exames unificados, os levantamentos apontam apelação e memoriais com cerca de 9 ocorrências cada; resposta à acusação, RESE e agravo em execução com 3 a 6; contrarrazões, relaxamento, revisão criminal e queixa-crime com 1 ou 2.</p></div>
+<div class="scroll"><table class="lb" id="hTab"><thead><tr><th>Exame</th><th>Peça</th><th>Fonte</th></tr></thead><tbody></tbody></table>
+<div id="hAdd"></div></div>
+</div>
+</div></section>
+
+<!-- TURMA -->
+<section class="view band" id="v-turma"><div class="wrap">
+<h2>Ranking da turma</h2>
+<p>Pontos: 10 por peça identificada corretamente; nota da correção × 20 em cada simulado corrigido. Seu nome e sua pontuação aparecem para a turma.</p>
+<div class="two">
+<div class="panel" id="meBox"></div>
+<div class="scroll"><div id="lbStatus" class="note"></div><table class="lb" id="lb"><thead><tr><th>#</th><th>Aluno</th><th>Pontos</th><th>Simulados</th><th>Média</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div></section>
+
+<!-- PLANO -->
+<section class="view band" id="v-plano"><div class="wrap">
+<h2>Semestre em 16 semanas, com a mão escrevendo toda semana</h2>
+<p>Cada aula segue o mesmo ciclo: 15 minutos de "Qual é a peça?" no celular, valendo ranking; 40 minutos de tese com caso real; 60 minutos de escrita manuscrita; devolutiva com o espelho e a correção por IA até a aula seguinte.</p>
+<div class="warn"><b>Para a turma usar:</b> compartilhe esta página com os alunos como Colaborador. Assim cada um entra com a própria conta, pontua no ranking e você vê a evolução de todos na aba Turma.</div>
+<div class="weeks" id="weeks"></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toFixed(2).replace('.',',');
+
+const PECAS=[
+{id:'resposta',nome:'Resposta à acusação',quando:'Denúncia ou queixa recebida e réu citado (ritos ordinário e sumário).',fund:'Arts. 396 e 396-A do CPP',prazo:'10 dias da citação (Súmula 710 do STF: conta-se da citação, não da juntada do mandado)',end:'Juízo da Vara Criminal onde tramita a ação',pedidos:'Absolvição sumária (art. 397, I a IV); subsidiariamente, provas, rol de testemunhas (até 8 no ordinário, art. 401; até 5 no sumário, art. 532), benefícios despenalizadores.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+
+Processo nº ...
+
+FULANO, já qualificado nos autos, por seu advogado, vem, com fundamento nos arts. 396 e 396-A do Código de Processo Penal, apresentar
+
+RESPOSTA À ACUSAÇÃO
+
+pelos fatos e fundamentos a seguir.
+
+I – DOS FATOS
+(resumo objetivo, sem inventar dados)
+
+II – DO DIREITO
+1. (tese principal: hipótese do art. 397)
+2. (teses subsidiárias)
+
+III – DOS PEDIDOS
+a) a absolvição sumária, nos termos do art. 397, ..., do CPP;
+b) subsidiariamente, ...;
+c) a produção de todas as provas admitidas e a intimação das testemunhas abaixo arroladas.
+
+Rol de testemunhas: 1. ...; 2. ...
+
+Nestes termos, pede deferimento.
+Local..., data...
+Advogado..., OAB...`,
+teses:['Atipicidade (insignificância, erro de tipo, ausência de dolo)','Excludentes de ilicitude e de culpabilidade evidentes','Extinção da punibilidade (prescrição, decadência)','Nulidades e inépcia da inicial','Suspensão condicional do processo (art. 89 da Lei 9.099/95; Súmula 696 do STF)'],
+pega:['Absolvição sumária é do art. 397, não do art. 386.','Inimputabilidade do art. 26 não gera absolvição sumária (art. 397, II).','Na Lei de Drogas, antes do recebimento, a peça é a defesa prévia do art. 55.']},
+{id:'memoriais',nome:'Memoriais (alegações finais)',quando:'Encerrada a instrução, juiz abre prazo para alegações escritas (complexidade ou número de réus), inclusive na 1ª fase do júri.',fund:'Art. 403, § 3º, do CPP (no júri, art. 411, § 4º, c/c 403, § 3º, por analogia)',prazo:'5 dias, sucessivos para acusação e defesa',end:'Juízo da Vara Criminal (ou Vara do Tribunal do Júri)',pedidos:'Nulidades; absolvição (art. 386, indicar o inciso); subsidiariamente desclassificação, pena-base mínima, atenuantes, minorantes, regime mais brando, substituição (art. 44), sursis (art. 77). No júri: impronúncia (414), absolvição sumária (415), desclassificação (419), afastamento de qualificadoras.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+
+Processo nº ...
+
+FULANO, já qualificado, por seu advogado, vem, com fundamento no art. 403, § 3º, do CPP, apresentar
+
+MEMORIAIS
+
+I – DOS FATOS
+II – DAS PRELIMINARES (nulidades)
+III – DO MÉRITO
+1. Da absolvição (art. 386, ...)
+2. Subsidiariamente: dosimetria, regime e substituição
+IV – DOS PEDIDOS
+a) o reconhecimento da nulidade ...;
+b) a absolvição, com fundamento no art. 386, ..., do CPP;
+c) subsidiariamente, pena-base no mínimo legal, reconhecimento da atenuante ..., regime inicial ..., substituição por restritivas de direitos.
+
+Nestes termos, pede deferimento.
+Local..., data...
+Advogado..., OAB...`,
+teses:['Ilicitude da prova (art. 157 do CPP) e nulidades','Insuficiência probatória — art. 386, VII','Prova colhida só no inquérito — art. 155','Reconhecimento pessoal sem o art. 226','Pacote subsidiário de dosimetria'],
+pega:['Preliminares antes do mérito; pedido subsidiário sempre.','Na 1ª fase do júri, nunca peça absolvição do art. 386: o caminho é 414, 415 ou 419.']},
+{id:'apelacao',nome:'Apelação',quando:'Sentença definitiva de condenação ou absolvição; decisões do júri (art. 593, III); impronúncia e absolvição sumária do júri (art. 416).',fund:'Art. 593 do CPP (interposição) e art. 600 (razões)',prazo:'5 dias para interpor; 8 dias para as razões. No JECRIM, 10 dias com razões juntas (art. 82 da Lei 9.099/95).',end:'Interposição: juízo que sentenciou. Razões: Tribunal de Justiça (ou TRF). No JECRIM: Turma Recursal.',pedidos:'Conhecimento e provimento; nulidade; absolvição; pacote subsidiário de pena, regime e substituição.',
+est:`(Peça 1 – Interposição)
+EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+Processo nº ...
+FULANO, já qualificado, por seu advogado, inconformado com a sentença, vem interpor RECURSO DE APELAÇÃO, com fundamento no art. 593, I, do CPP, requerendo o recebimento e a remessa das razões anexas ao Egrégio Tribunal de Justiça.
+Local..., data... Advogado..., OAB...
+
+(Peça 2 – Razões)
+RAZÕES DE APELAÇÃO
+Apelante: FULANO   Apelado: Ministério Público
+Egrégio Tribunal de Justiça do Estado de ...
+Colenda Câmara Criminal, Douto Procurador de Justiça,
+I – DOS FATOS
+II – DO DIREITO (preliminares; mérito; subsidiários)
+III – DOS PEDIDOS
+Conhecimento e provimento do recurso para ...
+Local..., data... Advogado..., OAB...`,
+teses:['Nulidades da sentença e do processo','Absolvição','Desclassificação','Dosimetria (Súmulas 231 e 444 do STJ)','Regime (Súmulas 718 e 719 do STF; 440 do STJ)','Substituição (art. 44) e sursis (art. 77)'],
+pega:['São duas peças: interposição ao juiz e razões ao tribunal.','A data da peça é a do último dia para interpor (5 dias).','Contra a decisão de impronúncia cabe apelação, não RESE (art. 416).']},
+{id:'contrarrazoes',nome:'Contrarrazões de apelação',quando:'A acusação apelou (por exemplo, da absolvição) e a defesa é intimada para responder.',fund:'Art. 600 do CPP',prazo:'8 dias',end:'Juízo de 1º grau (petição de juntada) e Tribunal (contrarrazões)',pedidos:'Não conhecimento (se intempestivo ou incabível) e desprovimento do recurso da acusação, mantendo a sentença.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+FULANO, por seu advogado, vem apresentar CONTRARRAZÕES ao recurso de apelação interposto pelo Ministério Público, com fundamento no art. 600 do CPP, requerendo a juntada e a remessa ao Tribunal.
+
+CONTRARRAZÕES DE APELAÇÃO
+Apelante: Ministério Público   Apelado: FULANO
+I – DOS FATOS
+II – PRELIMINARMENTE: do não conhecimento (se houver)
+III – DO MÉRITO: do acerto da sentença
+IV – DOS PEDIDOS: não conhecimento ou desprovimento, mantida a sentença.
+Local..., data... Advogado..., OAB...`,
+teses:['Intempestividade ou falta de interesse do recurso','Acerto da absolvição','Vedação da reformatio in pejus fora do pedido acusatório'],
+pega:['Você defende a sentença: não peça "reforma".']},
+{id:'rese',nome:'Recurso em sentido estrito',quando:'Decisões do rol do art. 581: pronúncia (IV), rejeição da denúncia ou queixa (I), desclassificação no júri por incompetência (II), concessão ou negativa de fiança e prisão (V), extinção da punibilidade (VIII, IX).',fund:'Art. 581 do CPP (inciso), arts. 586 e 588',prazo:'5 dias para interpor (art. 586); 2 dias para as razões (art. 588)',end:'Interposição ao juiz que decidiu (com pedido de retratação, art. 589); razões ao Tribunal.',pedidos:'Retratação; subsidiariamente provimento: impronúncia, absolvição sumária, desclassificação, exclusão de qualificadora.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA VARA DO TRIBUNAL DO JÚRI DA COMARCA DE ...
+FULANO, por seu advogado, inconformado com a decisão de pronúncia, vem interpor RECURSO EM SENTIDO ESTRITO, com fundamento no art. 581, IV, do CPP, requerendo a retratação (art. 589) ou, mantida a decisão, a remessa das razões ao Tribunal.
+Local..., data... Advogado..., OAB...
+
+RAZÕES DE RECURSO EM SENTIDO ESTRITO
+Recorrente: FULANO   Recorrido: Ministério Público
+I – DOS FATOS  II – DO DIREITO  III – DOS PEDIDOS
+Local..., data... Advogado..., OAB...`,
+teses:['Pronúncia sem indícios suficientes (arts. 413 e 414)','Prova exclusivamente inquisitorial (art. 155)','Testemunho indireto ("ouvi dizer") não sustenta pronúncia','Qualificadora manifestamente improcedente','Excludente comprovada (art. 415)'],
+pega:['O pedido de retratação é o efeito regressivo do RESE: pontua.','Contra a impronúncia, apelação; contra a pronúncia, RESE.']},
+{id:'agravo',nome:'Agravo em execução',quando:'Qualquer decisão do juízo da execução penal: progressão, regressão, falta grave, remição, livramento condicional, unificação, indulto.',fund:'Art. 197 da LEP (segue o rito do RESE)',prazo:'5 dias (Súmula 700 do STF)',end:'Juízo da Vara de Execuções Penais (com pedido de retratação) e razões ao Tribunal.',pedidos:'Retratação; provimento para conceder ou restabelecer o direito.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA VARA DE EXECUÇÕES PENAIS DA COMARCA DE ...
+Execução nº ...
+FULANO, por seu advogado, vem interpor AGRAVO EM EXECUÇÃO, com fundamento no art. 197 da Lei 7.210/84, requerendo a retratação ou a remessa das razões ao Tribunal.
+Local..., data... Advogado..., OAB...
+
+RAZÕES DE AGRAVO EM EXECUÇÃO
+Agravante: FULANO   Agravado: Ministério Público
+I – DOS FATOS  II – DO DIREITO  III – DOS PEDIDOS
+Local..., data... Advogado..., OAB...`,
+teses:['Súmula 441 do STJ: falta grave não interrompe o prazo do livramento condicional','Súmula 534 do STJ: interrompe o da progressão','Perda de dias remidos limitada a 1/3 (art. 127 da LEP)','Gravidade abstrata não fundamenta indeferimento','Súmula 533 do STJ: falta grave exige procedimento com defesa técnica'],
+pega:['Pedidos ao juízo da execução (progressão, remição) são requerimentos simples; o agravo ataca a decisão já proferida.']},
+{id:'revisao',nome:'Revisão criminal',quando:'Condenação transitada em julgado com erro: contrária à lei ou à evidência dos autos, prova falsa, prova nova de inocência ou de diminuição de pena.',fund:'Art. 621 do CPP (indicar o inciso)',prazo:'A qualquer tempo, antes ou depois de extinta a pena (art. 622)',end:'Diretamente ao Tribunal (TJ/TRF) que tem competência para julgá-la, segundo o regimento interno.',pedidos:'Procedência para absolver, anular o processo, alterar a classificação ou reduzir a pena (art. 626); indenização (art. 630).',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR DESEMBARGADOR PRESIDENTE DO TRIBUNAL DE JUSTIÇA DO ESTADO DE ...
+FULANO, qualificação completa, por seu advogado (procuração anexa), vem, com fundamento no art. 621, ..., do CPP, ajuizar
+REVISÃO CRIMINAL
+da sentença proferida nos autos nº ..., transitada em julgado em ..., pelos fatos e fundamentos a seguir.
+I – DO CABIMENTO (trânsito em julgado; art. 622)
+II – DOS FATOS
+III – DO DIREITO
+IV – DOS PEDIDOS: procedência para ... (art. 626); indenização pelos prejuízos (art. 630).
+Local..., data... Advogado..., OAB...`,
+teses:['Prova nova de inocência','Sentença contrária a texto expresso de lei','Nulidade absoluta','Aplicação de lei posterior mais benéfica'],
+pega:['Não há recurso pendente: sem trânsito, não é revisão.','A revisão não admite agravamento da pena (art. 626, parágrafo único).']},
+{id:'queixa',nome:'Queixa-crime',quando:'Crime de ação penal privada (ex.: crimes contra a honra, art. 145 do CP); ou ação privada subsidiária da pública, diante da inércia do MP (art. 29 do CPP).',fund:'Arts. 30 e 41 do CPP; art. 100, § 2º, do CP',prazo:'6 meses do conhecimento da autoria — decadência (art. 38 do CPP; art. 103 do CP)',end:'Juízo competente: JECRIM se a pena máxima, com as causas de aumento, não passar de 2 anos (art. 61 da Lei 9.099/95); senão, Vara Criminal.',pedidos:'Recebimento, citação, designação de audiência de reconciliação (art. 520, nos crimes contra a honra), condenação, valor mínimo de reparação (art. 387, IV), oitiva de testemunhas.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+QUERELANTE, qualificação, por seu advogado, com procuração com poderes especiais (art. 44 do CPP), vem, com fundamento nos arts. 30 e 41 do CPP, oferecer
+QUEIXA-CRIME
+em face de QUERELADO, qualificação, pelos fatos a seguir.
+I – DOS FATOS (narrativa completa, com todas as circunstâncias)
+II – DO DIREITO (tipificação e causas de aumento)
+III – DOS PEDIDOS
+a) recebimento da queixa e citação do querelado;
+b) audiência do art. 520 do CPP;
+c) condenação nas penas do art. ...;
+d) fixação de valor mínimo de reparação (art. 387, IV).
+Rol de testemunhas: ...
+Local..., data... Advogado..., OAB...`,
+teses:['Calúnia × difamação × injúria: o fato imputado é crime?','Causas de aumento do art. 141 (inclusive redes sociais, § 2º)','Concurso de crimes'],
+pega:['Procuração com poderes especiais e menção ao fato criminoso (art. 44).','Imputar fato que não é crime é difamação, não calúnia.']},
+{id:'relaxamento',nome:'Relaxamento de prisão',quando:'Prisão ilegal: flagrante fora das hipóteses do art. 302, auto com vício formal, excesso de prazo.',fund:'Art. 5º, LXV, da CF e art. 310, I, do CPP',prazo:'Não há prazo: enquanto durar a prisão ilegal',end:'Juízo competente (Vara Criminal ou juízo da custódia)',pedidos:'Relaxamento com expedição de alvará de soltura; subsidiariamente, liberdade provisória ou cautelares diversas (art. 319).',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+FULANO, preso, por seu advogado, vem, com fundamento no art. 5º, LXV, da Constituição Federal e no art. 310, I, do CPP, requerer o
+RELAXAMENTO DA PRISÃO EM FLAGRANTE
+I – DOS FATOS
+II – DA ILEGALIDADE DA PRISÃO
+III – SUBSIDIARIAMENTE: DA LIBERDADE PROVISÓRIA
+IV – DOS PEDIDOS: relaxamento e expedição de alvará de soltura; subsidiariamente, liberdade provisória sem fiança ou cautelares do art. 319.
+Local..., data... Advogado..., OAB...`,
+teses:['Ausência de situação de flagrante (art. 302)','Vícios do auto de prisão','Preventiva incabível (art. 313)'],
+pega:['Prisão ilegal: relaxamento. Prisão legal mas desnecessária: liberdade provisória.']},
+{id:'liberdade',nome:'Liberdade provisória / revogação da preventiva',quando:'Flagrante legal, mas sem requisitos da preventiva; ou preventiva decretada que deixou de ser necessária.',fund:'Art. 5º, LXVI, da CF; arts. 310, III, e 321 do CPP; revogação: art. 316 do CPP',prazo:'Não há prazo',end:'Juízo competente',pedidos:'Liberdade provisória sem fiança (ou com fiança, art. 322/325) ou revogação da preventiva; subsidiariamente cautelares diversas (art. 319).',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+FULANO, por seu advogado, vem, com fundamento no art. 5º, LXVI, da CF e nos arts. 310, III, e 321 do CPP, requerer
+LIBERDADE PROVISÓRIA
+I – DOS FATOS  II – DA AUSÊNCIA DOS REQUISITOS DA PRISÃO PREVENTIVA (arts. 312 e 313)  III – DOS PEDIDOS
+Local..., data... Advogado..., OAB...`,
+teses:['Ausência de periculum libertatis (art. 312)','Pena máxima até 4 anos: preventiva vedada (art. 313, I)','Primariedade, residência fixa e trabalho'],
+pega:['Não confunda com relaxamento: aqui a prisão é legal.']},
+{id:'hc',nome:'Habeas corpus',quando:'Coação ilegal à liberdade de locomoção (art. 648), sobretudo quando não há outra via rápida ou contra ato de autoridade cuja decisão não admite recurso adequado.',fund:'Art. 5º, LXVIII, da CF; arts. 647 e 648 do CPP',prazo:'Não há prazo',end:'Autoridade superior à coatora (ex.: TJ, se a coatora é juiz de 1º grau)',pedidos:'Liminar; concessão da ordem; alvará de soltura ou trancamento da ação penal.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR DESEMBARGADOR PRESIDENTE DO TRIBUNAL DE JUSTIÇA DO ESTADO DE ...
+ADVOGADO..., inscrito na OAB..., vem impetrar HABEAS CORPUS, com pedido liminar, com fundamento no art. 5º, LXVIII, da CF e nos arts. 647 e 648, ..., do CPP, em favor de PACIENTE, contra ato do Juízo da ... Vara Criminal (autoridade coatora).
+I – DOS FATOS  II – DO CONSTRANGIMENTO ILEGAL  III – DA LIMINAR  IV – DOS PEDIDOS
+Local..., data... Advogado..., OAB...`,
+teses:['Trancamento por atipicidade evidente','Excesso de prazo','Decisão sem fundamentação concreta'],
+pega:['Raramente é a peça da 2ª fase: se houver recurso próprio cabível, a banca espera o recurso.']},
+{id:'infringentes',nome:'Embargos infringentes e de nulidade',quando:'Acórdão de 2º grau, não unânime e desfavorável ao réu, em apelação, RESE ou agravo em execução.',fund:'Art. 609, parágrafo único, do CPP',prazo:'10 dias da publicação do acórdão',end:'Relator do acórdão embargado (para o órgão indicado no regimento)',pedidos:'Prevalência do voto vencido.',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR DESEMBARGADOR RELATOR DA APELAÇÃO CRIMINAL Nº ...
+FULANO, por seu advogado, vem opor EMBARGOS INFRINGENTES (e de nulidade), com fundamento no art. 609, parágrafo único, do CPP, para que prevaleça o voto vencido.
+I – DO CABIMENTO  II – DO VOTO VENCIDO  III – DOS PEDIDOS
+Local..., data... Advogado..., OAB...`,
+teses:['O recurso fica limitado à matéria da divergência'],
+pega:['Só a defesa usa; só a parte divergente é objeto.']},
+{id:'defesaprevia',nome:'Defesa prévia (Lei de Drogas) e defesa preliminar (funcionário público)',quando:'Antes do recebimento da denúncia: Lei 11.343/06 (art. 55) e crimes funcionais afiançáveis (art. 514 do CPP).',fund:'Art. 55 da Lei 11.343/06; art. 514 do CPP',prazo:'10 dias (drogas); 15 dias (funcionário público)',end:'Juízo da Vara Criminal',pedidos:'Rejeição da denúncia (art. 395 do CPP); provas e testemunhas (até 5 na Lei de Drogas).',
+est:`EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ... VARA CRIMINAL DA COMARCA DE ...
+FULANO, notificado, por seu advogado, vem, com fundamento no art. 55 da Lei 11.343/06, apresentar
+DEFESA PRÉVIA
+I – DOS FATOS  II – DO DIREITO (rejeição da denúncia: art. 395 do CPP)  III – DOS PEDIDOS  Rol de testemunhas
+Local..., data... Advogado..., OAB...`,
+teses:['Inépcia ou falta de justa causa (art. 395)','Prova ilícita (busca domiciliar sem fundadas razões)'],
+pega:['Na Lei de Drogas a resposta vem antes do recebimento: o pedido é de rejeição, não de absolvição sumária.']}
+];
+const PN=Object.fromEntries(PECAS.map(p=>[p.id,p.nome]));
+
+const DRILLS=[
+['Pedro foi denunciado por furto de dois desodorantes. A denúncia foi recebida e ele foi citado ontem.','resposta','Denúncia recebida e citação: arts. 396 e 396-A. Insignificância leva à absolvição sumária (art. 397, III).'],
+['Encerrada a instrução de um roubo no rito ordinário, o juiz, diante da complexidade, concedeu prazo às partes para alegações escritas.','memoriais','Alegações escritas após a instrução: memoriais, art. 403, § 3º.'],
+['Marina foi condenada por tráfico a 5 anos em regime fechado. A defesa foi intimada da sentença hoje.','apelacao','Sentença condenatória definitiva: apelação, art. 593, I.'],
+['Ao fim da 1ª fase do júri, o juiz pronunciou Carlos por homicídio qualificado.','rese','Pronúncia: RESE, art. 581, IV.'],
+['Você é advogado do assistente de acusação. O juiz impronunciou o réu acusado de homicídio.','apelacao','Contra impronúncia e absolvição sumária do júri cabe apelação (art. 416).'],
+['O juiz da execução reconheceu falta grave e determinou a perda de metade dos dias remidos.','agravo','Decisão do juízo da execução: agravo, art. 197 da LEP.'],
+['A condenação transitou em julgado há dois anos. A família encontrou documento que prova que o réu estava internado no hospital no dia do crime.','revisao','Trânsito em julgado e prova nova: revisão criminal, art. 621, III.'],
+['Ana, professora de escola particular, foi chamada de "vagabunda" em uma rede social e quer processar o autor.','queixa','Injúria é crime de ação penal privada: queixa-crime.'],
+['Tiago foi preso "em flagrante" em casa, quatro dias depois do furto, sem perseguição. A família procura você antes da audiência de custódia.','relaxamento','Não havia situação de flagrante (art. 302): prisão ilegal, relaxamento.'],
+['João, primário, com emprego e residência fixa, foi preso em flagrante válido por furto simples. A prisão foi comunicada ao juiz.','liberdade','Flagrante legal, mas sem requisitos da preventiva (e pena máxima de 4 anos, art. 313, I): liberdade provisória.'],
+['O réu foi absolvido. O Ministério Público apelou e a defesa foi intimada para se manifestar sobre o recurso.','contrarrazoes','Resposta ao recurso da acusação: contrarrazões, art. 600.'],
+['O TJ negou provimento à apelação da defesa por 2 votos a 1. O voto vencido absolvia o réu.','infringentes','Acórdão não unânime desfavorável ao réu: embargos infringentes, art. 609, parágrafo único.'],
+['Lucas foi denunciado por tráfico de drogas e notificado para se manifestar antes do recebimento da denúncia.','defesaprevia','Lei 11.343/06, art. 55: defesa prévia antes do recebimento.'],
+['No Juizado Especial Criminal, Bia foi condenada por lesão corporal leve. A defesa foi intimada da sentença.','apelacao','No JECRIM, apelação do art. 82 da Lei 9.099/95, em 10 dias, com razões, à Turma Recursal.'],
+['O juiz negou a progressão de regime ao apenado com base apenas na gravidade abstrata do crime.','agravo','Decisão em execução penal: agravo em execução.'],
+['Você representa o querelante. O juiz da Vara Criminal rejeitou a queixa-crime por suposta falta de justa causa.','rese','Rejeição da denúncia ou queixa: RESE, art. 581, I (fora do JECRIM).'],
+['Na 1ª fase do júri, o juiz desclassificou a tentativa de homicídio para lesão corporal e remeteu os autos ao juízo singular. Você atua para a assistência de acusação.','rese','Desclassificação no júri (art. 419) desafia RESE, art. 581, II.'],
+['Rafael, condenado com trânsito em julgado, provou com certidão de nascimento que tinha 17 anos na data do fato.','revisao','Trânsito em julgado e inimputabilidade etária demonstrada: revisão criminal.']
+];
+
+const CASOS=[
+{id:'c1',peca:'resposta',titulo:'Desodorantes no supermercado',enun:`Pedro, 23 anos, primário e sem antecedentes, foi denunciado pelo Ministério Público como incurso no art. 155, caput, do Código Penal, porque, em 12 de janeiro de 2025, subtraiu dois frascos de desodorante, avaliados em R$ 38,00, de um supermercado em Vitória/ES. Os bens foram restituídos ao estabelecimento no mesmo dia. Na cota da denúncia, o Promotor deixou de oferecer suspensão condicional do processo, sem apresentar qualquer fundamento. A denúncia foi recebida pelo Juízo da 2ª Vara Criminal da Comarca de Vitória/ES, e Pedro foi citado pessoalmente em 10 de março de 2025 (segunda-feira). Pedro procura você, como advogado(a), e informa que sua mãe e seu patrão podem confirmar que ele trabalha e nunca teve problema com a polícia.
+
+Considerando apenas as informações do enunciado, redija a peça cabível, no último dia do prazo, sustentando todas as teses de direito material e processual pertinentes. (Valor: 5,00)`,
+esp:[['Endereçamento: Juízo da 2ª Vara Criminal da Comarca de Vitória/ES',.10],['Fundamento: arts. 396 e 396-A do CPP',.10],['Princípio da insignificância: atipicidade material',1.10],['Requisitos do STF aplicados ao caso (mínima ofensividade, ausência de periculosidade social, reduzido grau de reprovabilidade, inexpressividade da lesão)',.60],['Absolvição sumária com base no art. 397, III, do CPP',.60],['Subsidiariamente: furto privilegiado (art. 155, § 2º, do CP) — réu primário e coisa de pequeno valor',.50],['Subsidiariamente: suspensão condicional do processo (art. 89 da Lei 9.099/95), com aplicação da Súmula 696 do STF / art. 28 do CPP diante da recusa imotivada',.80],['Pedido de absolvição sumária',.40],['Pedido subsidiário de suspensão condicional do processo',.20],['Protesto por provas e rol de testemunhas (mãe e empregador)',.30],['Prazo: 20 de março de 2025',.20],['Fechamento: local, data, advogado, OAB — sem identificação',.10]]},
+{id:'c2',peca:'memoriais',titulo:'Reconhecimento por foto',enun:`Lucas, 20 anos, primário, foi denunciado pelo crime de roubo simples (art. 157, caput, do CP). Na delegacia, a vítima reconheceu Lucas a partir de uma única fotografia que lhe foi mostrada pelo policial, sem a presença de outras pessoas ou fotos para comparação. Nenhum bem foi apreendido com Lucas, que negou a autoria. Em juízo, a vítima afirmou: "acho que era ele, mas não tenho certeza, foi muito rápido". Nenhuma outra testemunha presenciou o fato. Lucas responde ao processo em liberdade. Encerrada a instrução na 1ª Vara Criminal da Comarca de Cariacica/ES, o juiz, diante da complexidade, concedeu prazo às partes para alegações escritas. O Ministério Público pediu a condenação. A defesa foi intimada em 2 de junho de 2025 (segunda-feira).
+
+Redija a peça cabível, no último dia do prazo, com todas as teses pertinentes. (Valor: 5,00)`,
+esp:[['Endereçamento: Juízo da 1ª Vara Criminal da Comarca de Cariacica/ES',.10],['Fundamento: art. 403, § 3º, do CPP',.10],['Invalidade do reconhecimento feito sem o procedimento do art. 226 do CPP (STJ, HC 598.886/SC)',1.10],['Prova colhida apenas no inquérito não sustenta condenação (art. 155 do CPP)',.50],['Insuficiência probatória — in dubio pro reo',1.00],['Subsidiariamente: pena-base no mínimo legal (art. 59 do CP)',.40],['Atenuante da menoridade relativa (art. 65, I, do CP)',.40],['Regime inicial aberto (art. 33, § 2º, "c", do CP)',.40],['Direito de recorrer em liberdade',.20],['Pedido de absolvição com fundamento no art. 386, VII, do CPP',.40],['Prazo: 9 de junho de 2025 (o 5º dia cai no sábado e prorroga para segunda)',.30],['Fechamento sem identificação',.10]]},
+{id:'c3',peca:'apelacao',titulo:'Quinze gramas de maconha',enun:`Marina, 19 anos, primária, foi abordada por policiais em uma praça de Serra/ES com 15 gramas de maconha, divididas em três porções. Não havia dinheiro trocado, balança, anotações ou qualquer informação de venda. Ela declarou ser usuária. Foi condenada pelo Juízo da 1ª Vara Criminal da Comarca de Serra/ES pelo art. 33, caput, da Lei 11.343/06, à pena de 5 anos de reclusão em regime inicial fechado e 500 dias-multa. Na sentença, o juiz: (i) negou a causa de diminuição do art. 33, § 4º, porque Marina responde a outra ação penal, ainda sem sentença, por furto; (ii) fixou o regime fechado "por se tratar de crime equiparado a hediondo"; (iii) negou a substituição da pena por "vedação legal". A defesa foi intimada da sentença em 4 de agosto de 2025 (segunda-feira).
+
+Redija a peça cabível, no último dia do prazo, com todas as teses. (Valor: 5,00)`,
+esp:[['Interposição endereçada ao Juízo da 1ª Vara Criminal da Comarca de Serra/ES',.10],['Fundamento: art. 593, I, do CPP',.20],['Razões endereçadas ao Tribunal de Justiça do Espírito Santo',.10],['Desclassificação para o art. 28 da Lei 11.343/06 (critérios do § 2º; STF, RE 635.659 — presunção de uso até 40 g de cannabis)',1.20],['Subsidiariamente: tráfico privilegiado — ação penal em curso não afasta o § 4º (STJ, Tema 1.139; Súmula 444 do STJ)',1.00],['Regime: inconstitucionalidade do fechado obrigatório (STF, HC 111.840) e regime aberto (art. 33, § 2º, do CP)',.50],['Tráfico privilegiado não é equiparado a hediondo (art. 112, § 5º, da LEP)',.40],['Substituição por restritivas de direitos (art. 44 do CP; STF, HC 97.256; Resolução 5/2012 do Senado)',.50],['Pedidos: conhecimento e provimento, desclassificação e subsidiários',.70],['Prazo: 11 de agosto de 2025',.20],['Fechamento sem identificação',.10]]},
+{id:'c4',peca:'rese',titulo:'Briga de bar e "ouvi dizer"',enun:`Carlos foi denunciado por homicídio qualificado por motivo fútil (art. 121, § 2º, II, do CP) pela morte de Jorge, ocorrida durante uma briga em um bar de Vila Velha/ES. As duas testemunhas presenciais foram ouvidas apenas no inquérito e não foram localizadas para a instrução. Em juízo, foi ouvido somente o policial militar Paulo, que afirmou ter ouvido "de populares" que Carlos seria o autor. Carlos negou. O Juízo da Vara do Tribunal do Júri da Comarca de Vila Velha/ES pronunciou Carlos nos termos da denúncia, afirmando que "na dúvida, deve prevalecer o interesse da sociedade" e que o motivo é fútil "por se tratar de discussão de bar", sem indicar qual teria sido o motivo. A defesa foi intimada em 13 de outubro de 2025 (segunda-feira).
+
+Redija a peça cabível, no último dia do prazo. (Valor: 5,00)`,
+esp:[['Interposição endereçada ao Juízo da Vara do Tribunal do Júri da Comarca de Vila Velha/ES',.10],['Fundamento: art. 581, IV, do CPP',.20],['Pedido de retratação (art. 589 do CPP)',.30],['Razões endereçadas ao Tribunal de Justiça do Espírito Santo',.10],['Pronúncia fundada exclusivamente em elementos do inquérito (arts. 155 e 413 do CPP)',1.10],['Testemunho indireto ("ouvi dizer") não constitui indício suficiente de autoria',.90],['Impronúncia (art. 414 do CPP)',.70],['Subsidiariamente: exclusão da qualificadora do motivo fútil, sem base nos autos',.70],['Pedidos: retratação; provimento para impronunciar; subsidiariamente excluir a qualificadora',.60],['Prazo: 20 de outubro de 2025',.20],['Fechamento sem identificação',.10]]},
+{id:'c5',peca:'agravo',titulo:'Fuga na saída temporária',enun:`José cumpre pena de 9 anos de reclusão por roubo majorado, em regime semiaberto. Em 2025, não retornou de saída temporária e foi recapturado cinco dias depois. Após procedimento disciplinar regular, com defesa técnica, o Juízo da Vara de Execuções Penais da Comarca de Vila Velha/ES reconheceu a falta grave (art. 50, II, da LEP) e determinou: (a) a regressão ao regime fechado; (b) a perda de metade dos dias remidos, sem qualquer fundamentação sobre a fração; (c) a interrupção da contagem do prazo para progressão de regime e para livramento condicional. A defesa foi intimada em 3 de novembro de 2025 (segunda-feira).
+
+Redija a peça cabível, no último dia do prazo, impugnando apenas o que for ilegal. (Valor: 5,00)`,
+esp:[['Interposição endereçada ao Juízo da Vara de Execuções Penais da Comarca de Vila Velha/ES',.10],['Fundamento: art. 197 da LEP',.20],['Pedido de retratação (rito do RESE)',.20],['Razões endereçadas ao Tribunal de Justiça do Espírito Santo',.10],['Perda de dias remidos limitada a até 1/3 (art. 127 da LEP)',1.20],['Falta de fundamentação concreta da fração (art. 57 da LEP)',.60],['Falta grave não interrompe o prazo do livramento condicional (Súmula 441 do STJ)',1.20],['Pedidos: afastar a interrupção do prazo do livramento e reduzir a perda dos dias remidos',.80],['Tempestividade: 5 dias (Súmula 700 do STF)',.30],['Prazo: 10 de novembro de 2025',.20],['Fechamento sem identificação',.10]]},
+{id:'c6',peca:'revisao',titulo:'Tinha 17 anos',enun:`Rafael foi condenado pelo Juízo da 3ª Vara Criminal da Comarca de Vitória/ES por roubo praticado em 12 de janeiro de 2021, à pena de 5 anos e 4 meses de reclusão. A sentença transitou em julgado em 2023 e Rafael cumpre pena. Durante todo o processo, a idade de Rafael foi aferida por documento de identidade falso que ele portava. Agora, a família de Rafael apresenta a certidão de nascimento original e o prontuário do hospital onde ele nasceu, que comprovam que ele nasceu em 3 de março de 2003.
+
+Redija a peça cabível para defender os interesses de Rafael. (Valor: 5,00)`,
+esp:[['Endereçamento ao Tribunal de Justiça do Espírito Santo',.20],['Fundamento: art. 621, I e III, do CPP',.40],['Cabimento: trânsito em julgado e ajuizamento a qualquer tempo (art. 622)',.30],['Inimputabilidade do menor de 18 anos (art. 27 do CP; art. 228 da CF)',1.20],['Prova nova: certidão de nascimento e prontuário',.50],['Nulidade absoluta: incompetência — o fato é ato infracional, sujeito ao ECA',.60],['Pedido de procedência para anular a condenação ou absolver (art. 626 do CPP)',.70],['Pedido de indenização (art. 630 do CPP)',.50],['Expedição de alvará de soltura',.30],['Juntada dos documentos (prova pré-constituída)',.20],['Fechamento sem identificação',.10]]},
+{id:'c7',peca:'queixa',titulo:'Ofensa na rede social',enun:`Ana, professora de um colégio particular de Vitória/ES, descobriu que Bruno publicou em seu perfil público de rede social, com cerca de 20 mil seguidores, em 5 de maio de 2025, que Ana "recebeu dinheiro de pais para aprovar alunos no ano passado" e, na mesma publicação, chamou-a de "vagabunda e incompetente". Duas colegas de trabalho de Ana viram a publicação e podem depor. Ana procura você em 20 de maio de 2025 e quer que Bruno seja responsabilizado criminalmente.
+
+Redija a peça cabível. (Valor: 5,00)`,
+esp:[['Endereçamento: Vara Criminal da Comarca de Vitória/ES (com o aumento, a pena máxima supera 2 anos: não é JECRIM)',.20],['Qualificação das partes e procuração com poderes especiais (art. 44 do CPP)',.40],['Fundamento: arts. 30 e 41 do CPP; art. 145 do CP',.30],['Difamação (art. 139 do CP): o fato imputado não é crime, pois Ana não é funcionária pública',.90],['Injúria (art. 140 do CP)',.60],['Causa de aumento: crime cometido em rede social — pena em triplo (art. 141, § 2º, do CP)',.60],['Concurso de crimes, justificado',.30],['Competência considerando as causas de aumento',.30],['Pedidos: recebimento, citação, audiência do art. 520 do CPP, condenação',.60],['Valor mínimo de reparação (art. 387, IV, do CPP)',.30],['Rol de testemunhas (as duas colegas)',.20],['Observância do prazo decadencial de 6 meses (art. 38 do CPP)',.20],['Fechamento sem identificação',.10]]},
+{id:'c8',peca:'relaxamento',titulo:'Flagrante quatro dias depois',enun:`Em 6 de setembro de 2025, uma bicicleta foi furtada em frente a uma padaria em Guarapari/ES. Em 10 de setembro de 2025, após denúncia anônima, policiais foram à casa de Tiago e o prenderam "em flagrante" pelo furto. Nada foi encontrado com ele e não houve perseguição. O auto de prisão em flagrante foi lavrado e comunicado ao Juízo da Vara Criminal da Comarca de Guarapari/ES, que ainda não o analisou. Tiago é primário, tem residência fixa e emprego formal. A família procura você no mesmo dia.
+
+Redija a peça cabível para a defesa de Tiago. (Valor: 5,00)`,
+esp:[['Endereçamento: Juízo da Vara Criminal da Comarca de Guarapari/ES',.10],['Fundamento: art. 5º, LXV, da CF e art. 310, I, do CPP',.40],['Ausência de situação de flagrância (art. 302 do CPP): quatro dias depois, sem perseguição e sem objetos',1.20],['Ilegalidade da prisão e dever de relaxamento',.60],['Subsidiariamente: liberdade provisória (arts. 310, III, e 321 do CPP), ausentes os requisitos do art. 312',.60],['Preventiva incabível: furto simples tem pena máxima de 4 anos (art. 313, I, do CPP)',.70],['Subsidiariamente: cautelares diversas (art. 319 do CPP)',.30],['Condições pessoais favoráveis (primário, residência e trabalho)',.30],['Pedidos: relaxamento e expedição de alvará de soltura',.60],['Fechamento sem identificação',.20]]}
+];
+
+const TESES=[
+['Princípio da insignificância','STF, HC 84.412: mínima ofensividade, nenhuma periculosidade social, reduzido grau de reprovabilidade e inexpressividade da lesão. Gera atipicidade material; na resposta, absolvição sumária (art. 397, III).','Tipicidade'],
+['Reconhecimento pessoal sem o art. 226','STJ, HC 598.886/SC: o reconhecimento feito sem as formalidades do art. 226 do CPP não pode fundamentar condenação, nem se confirmado em juízo.','Prova'],
+['Prova só do inquérito','Art. 155 do CPP: o juiz não pode fundamentar a decisão exclusivamente nos elementos do inquérito, ressalvadas provas cautelares, não repetíveis e antecipadas.','Prova'],
+['Prova ilícita e derivadas','Art. 157 do CPP e art. 5º, LVI, da CF. Entrada em domicílio sem mandado exige fundadas razões; denúncia anônima isolada não basta (STJ, HC 598.051).','Prova'],
+['In dubio pro reo','Art. 386, VII, do CPP: absolvição por insuficiência de provas.','Mérito'],
+['Atenuante não reduz abaixo do mínimo','Súmula 231 do STJ. Peça a atenuante mesmo assim: ela pontua e pode compensar agravantes.','Pena'],
+['Inquéritos e ações em curso','Súmula 444 do STJ: não servem para agravar a pena-base. STJ, Tema 1.139: não afastam o tráfico privilegiado.','Pena'],
+['Regime pela gravidade abstrata','Súmulas 718 e 719 do STF e 440 do STJ: regime mais severo que o permitido pela pena exige motivação idônea.','Regime'],
+['Regime fechado obrigatório','STF, HC 111.840: inconstitucional o regime inicial fechado obrigatório para hediondos (art. 2º, § 1º, da Lei 8.072/90).','Regime'],
+['Tráfico privilegiado não é hediondo','Art. 112, § 5º, da LEP; STF, HC 118.533.','Drogas'],
+['Porte de maconha para uso','Art. 28 da Lei 11.343/06 e STF, RE 635.659 (Tema 506): presunção relativa de uso até 40 g de cannabis ou 6 plantas fêmeas; ilícito de natureza não penal.','Drogas'],
+['Substituição da pena','Art. 44 do CP: pena até 4 anos, sem violência ou grave ameaça, réu não reincidente em crime doloso. No tráfico, STF, HC 97.256 e Resolução 5/2012 do Senado.','Pena'],
+['Suspensão condicional do processo','Art. 89 da Lei 9.099/95: pena mínima até 1 ano. Recusa do MP: Súmula 696 do STF (remessa nos termos do art. 28 do CPP).','Despenalização'],
+['Acordo de não persecução penal','Art. 28-A do CPP: sem violência ou grave ameaça, pena mínima inferior a 4 anos, confissão formal.','Despenalização'],
+['Prescrição pela metade','Art. 115 do CP: prazos reduzidos de metade se o agente era menor de 21 na data do fato ou maior de 70 na sentença.','Punibilidade'],
+['Prescrição retroativa','Art. 110, § 1º, do CP: pela pena aplicada, com trânsito para a acusação, entre a denúncia ou queixa e a sentença; nunca antes da denúncia.','Punibilidade'],
+['Falta grave e livramento','Súmula 441 do STJ: não interrompe o prazo do livramento condicional. Súmula 534: interrompe o da progressão. Súmula 535: não interrompe indulto e comutação.','Execução'],
+['Perda de dias remidos','Art. 127 da LEP: até 1/3, com fundamentação conforme o art. 57.','Execução'],
+['Prazo do agravo em execução','Súmula 700 do STF: 5 dias.','Execução'],
+['Prazos contam da intimação','Súmula 710 do STF: no processo penal, contam-se os prazos da data da intimação, e não da juntada do mandado.','Processo'],
+['Pronúncia exige indícios suficientes','Arts. 413 e 414 do CPP. O "in dubio pro societate" não autoriza pronúncia sem lastro em prova judicial; testemunho indireto isolado é insuficiente.','Júri'],
+['Confissão espontânea','Art. 65, III, "d", do CP; Súmula 545 do STJ: incide quando usada para fundamentar a condenação.','Pena'],
+['Desistência voluntária e arrependimento eficaz','Art. 15 do CP: o agente responde só pelos atos já praticados.','Tipicidade'],
+['Arrependimento posterior','Art. 16 do CP: reparação do dano ou restituição até o recebimento da denúncia, sem violência ou grave ameaça: redução de 1/3 a 2/3.','Pena'],
+['Calúnia, difamação ou injúria','Calúnia: imputar fato definido como crime (art. 138). Difamação: fato ofensivo à reputação (art. 139). Injúria: ofensa à dignidade, sem fato (art. 140).','Honra'],
+['Roubo e furto: consumação','Súmula 582 do STJ (roubo) e Tema 934: consuma-se com a inversão da posse, ainda que breve. Súmula 567: vigilância eletrônica não torna o furto crime impossível.','Tipicidade']
+];
+
+const HIST=[
+['XXXIII','apelacao'],['XXXIV','rese'],['XXXV','apelacao'],['XXXVI','resposta'],['XXXVII','memoriais'],['XXXVIII','agravo'],['XXXIX','apelacao'],['40º','apelacao'],['41º','apelacao'],['42º','resposta'],['43º','contrarrazoes'],['44º','apelacao'],['45º','memoriais']
+];
+
+const WEEKS=[
+['Diagnóstico e as regras do jogo','Edital, espelho, peça inadequada vale zero, proibição de identificação, reticências para dados ausentes. Simulado diagnóstico curto, manuscrito.'],
+['Identificar a peça','Linha do tempo do processo penal: do inquérito à execução. Maratona de "Qual é a peça?" valendo ranking.'],
+['Estrutura universal','Endereçamento e competência, qualificação com fundamento, fatos sem inventar, direito em tópicos, pedidos, fechamento. Contagem de prazos (Súmula 710).'],
+['Resposta à acusação e defesa prévia','Arts. 396, 396-A e 397; art. 55 da Lei de Drogas; art. 514. Caso Desodorantes.'],
+['Teses de mérito','Tipicidade, ilicitude e culpabilidade, ligadas a fatos. Cartões do banco de teses.'],
+['Memoriais','Rito ordinário e 1ª fase do júri; preliminares, mérito e pacote subsidiário. Caso Reconhecimento por foto.'],
+['Dosimetria, regime e substituição','Três fases da pena, Súmulas 231, 444, 440, 718 e 719; arts. 33, 44 e 77.'],
+['Simulado 1 — 5 horas','Peça manuscrita completa, entrega por foto, correção por IA e devolutiva do professor.'],
+['Apelação e contrarrazões','Interposição e razões, prazos, JECRIM. Caso Quinze gramas.'],
+['Júri e RESE','Pronúncia, impronúncia, desclassificação, absolvição sumária. Caso "Ouvi dizer".'],
+['Prisões','Relaxamento, liberdade provisória, revogação da preventiva, habeas corpus. Caso Flagrante quatro dias depois.'],
+['Execução penal','LEP, falta grave, remição, progressão, livramento; agravo em execução. Caso Fuga na saída temporária.'],
+['Peças raras','Revisão criminal, embargos infringentes, queixa-crime. Casos Tinha 17 anos e Ofensa na rede social.'],
+['Questões discursivas','Como ganhar 1,25: resposta direta, fundamento legal e ligação ao fato, em até 30 linhas.'],
+['Simulado 2 — 5 horas','Prova completa no formato FGV, com ranking da turma.'],
+['Revisão final','Os erros mais frequentes da turma, maratona de identificação e plano de estudo para a semana da prova.']
+];
+
+/* ---------- estado ---------- */
+const LS='ppo:v1';
+let me={pts:0,acertos:0,tent:0,sims:[]};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&typeof s.pts==='number')me=Object.assign(me,s)}catch(e){}
+let db=null,uid=null,userCap=null,isOwner=false,writing=Promise.resolve();
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
+function persist(){saveLocal();renderMe();if(db&&uid){const body={pts:me.pts,acertos:me.acertos,tent:me.tent,sims:me.sims.slice(-30)};writing=writing.then(()=>db.doc('turma/'+uid).set(body)).catch(()=>{})}}
+function award(p){me.pts+=p;persist()}
+
+/* ---------- drill ---------- */
+let dOrder=[],dIdx=0,dDone=false;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nextDrill(){if(!dOrder.length||dIdx>=dOrder.length){dOrder=shuffle(DRILLS);dIdx=0}dDone=false;drawDrill(dOrder[dIdx++])}
+function drawDrill(d){
+ const wrong=shuffle(PECAS.map(p=>p.id).filter(i=>i!==d[1])).slice(0,3);
+ const opts=shuffle([d[1],...wrong]);
+ const lines=Array.from({length:20},(_,i)=>`<span class="ln" style="top:${54+i*34-24}px">${i+1}</span>`).join('');
+ $('#drill').innerHTML=lines+`<div class="score"><span>Pontos <strong id="dPts">${me.pts}</strong></span><span>Acertos <strong id="dAc">${me.acertos}/${me.tent}</strong></span></div>
+ <div class="q hand">${esc(d[0])}</div>
+ <div class="opts">${opts.map(o=>`<button data-o="${o}">${esc(PN[o])}</button>`).join('')}</div>
+ <div class="fb" id="dFb"></div>
+ <div class="row" style="justify-content:flex-end"><button class="pri" id="dNext">Próximo caso</button></div>`;
+ $('#drill').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  if(dDone)return;dDone=true;me.tent++;
+  const ok=b.dataset.o===d[1];
+  $('#drill').querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===d[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  $('#dFb').innerHTML=`<span class="mark">${ok?'Certo, +10 pontos.':'A peça é '+esc(PN[d[1]])+'.'}</span> ${esc(d[2])}`;
+  if(ok){me.acertos++;award(10)}else persist();
+ });
+ $('#dNext').onclick=nextDrill;
+}
+
+/* ---------- peças ---------- */
+let pecaSel='resposta';
+function renderPecas(){
+ $('#pecaList').innerHTML=PECAS.map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===pecaSel}">${esc(p.nome)}</button>`).join('');
+ $('#pecaList').querySelectorAll('button').forEach(b=>b.onclick=()=>{pecaSel=b.dataset.p;renderPecas();if(innerWidth<900)$('#pecaBox').scrollIntoView({block:'start'})});
+ const p=PECAS.find(x=>x.id===pecaSel);
+ $('#pecaBox').innerHTML=`<h3 style="font-size:24px">${esc(p.nome)}</h3>
+ <dl class="kv"><dt>Quando cabe</dt><dd>${esc(p.quando)}</dd><dt>Fundamento</dt><dd>${esc(p.fund)}</dd><dt>Prazo</dt><dd>${esc(p.prazo)}</dd><dt>Endereçamento</dt><dd>${esc(p.end)}</dd><dt>Pedidos</dt><dd>${esc(p.pedidos)}</dd></dl>
+ <h3>Teses típicas</h3><ul class="t">${p.teses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h3>Pegadinhas da banca</h3><ul class="t">${p.pega.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <div class="row" style="justify-content:space-between"><h3 style="margin:0">Esqueleto para treinar à mão</h3><button id="cp">Copiar</button></div>
+ <pre id="estr">${esc(p.est)}</pre>`;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(p.est);$('#cp').textContent='Copiado'}catch(e){$('#cp').textContent='Selecione e copie'}};
+}
+
+/* ---------- simulado ---------- */
+let sim={caso:null,left:5*3600,run:false,last:0};
+try{const s=JSON.parse(localStorage.getItem(LS+':sim')||'null');if(s&&s.caso)sim=Object.assign(sim,s,{run:false})}catch(e){}
+const saveSim=()=>{try{localStorage.setItem(LS+':sim',JSON.stringify(sim))}catch(e){}};
+const hms=s=>{s=Math.max(0,Math.round(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map((n,i)=>i?String(n).padStart(2,'0'):n).join(':')};
+const total=c=>c.esp.reduce((a,e)=>a+e[1],0);
+function renderCases(){
+ $('#caseList').innerHTML=CASOS.map(c=>`<button data-c="${c.id}" aria-pressed="${sim.caso===c.id}"><b>${esc(c.titulo)}</b><small>Peça a identificar · 5,00 pontos</small></button>`).join('');
+ $('#caseList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(sim.caso!==b.dataset.c){sim={caso:b.dataset.c,left:5*3600,run:false,last:0};saveSim()}renderSim();$('#simBox').scrollIntoView({block:'start'})});
+ renderSim();
+}
+let tick=null;
+function renderSim(){
+ const c=CASOS.find(x=>x.id===sim.caso);
+ if(!c){$('#simBox').innerHTML='';return}
+ $('#simBox').innerHTML=`<div class="two"><div class="panel">
+ <div class="note">Tempo restante</div><div class="timer" id="tm">${hms(sim.left)}</div>
+ <div class="row"><button class="pri" id="tGo">${sim.run?'Pausar':'Iniciar'}</button><button id="tRs">Zerar</button></div>
+ <h3 style="margin-top:18px">Antes de entregar</h3>
+ <ul class="t"><li>A peça é mesmo esta? Releia o momento processual.</li><li>Endereçamento com juízo e comarca do enunciado.</li><li>Fundamento legal da peça na abertura.</li><li>Cada tese ligada a um fato, com artigo.</li><li>Pedido principal e subsidiários.</li><li>Data: último dia do prazo.</li><li>Nada de nome ou assinatura: "Advogado..., OAB...".</li></ul>
+ <div class="row"><a href="#corrigir" id="toC"><button class="pri">Enviar fotos para correção</button></a></div>
+ </div><div>
+ <div class="enun"><b>${esc(c.titulo)}</b><br><br>${esc(c.enun).replace(/\n/g,'<br>')}</div>
+ <details style="margin-top:14px" id="espD"><summary><b>Ver espelho de correção</b> (só depois de escrever)</summary>
+ <p style="margin-top:10px">Peça adequada: <span class="mark">${esc(PN[c.peca])}</span></p>
+ <div class="scroll"><table class="espelho"><thead><tr><th>Item</th><th>Pontos</th></tr></thead><tbody>${c.esp.map(e=>`<tr><td>${esc(e[0])}</td><td>${fmt(e[1])}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${fmt(total(c))}</b></td></tr></tbody></table></div></details>
+ </div></div>`;
+ $('#tGo').onclick=()=>{sim.run=!sim.run;sim.last=Date.now();saveSim();$('#tGo').textContent=sim.run?'Pausar':'Iniciar'};
+ $('#tRs').onclick=()=>{sim.left=5*3600;sim.run=false;saveSim();renderSim()};
+ $('#toC').onclick=()=>{corrSel=c.id};
+}
+tick=setInterval(()=>{if(!sim.run)return;const n=Date.now();sim.left-=(n-sim.last)/1000;sim.last=n;if(sim.left<=0){sim.left=0;sim.run=false}const t=$('#tm');if(t)t.textContent=hms(sim.left);if(Math.round(sim.left)%15===0)saveSim()},500);
+
+/* ---------- correção ---------- */
+let corrSel=null,fotos=[],sample=null;
+function renderCorr(){
+ const s=$('#cCaso');
+ s.innerHTML=CASOS.map(c=>`<option value="${c.id}">${esc(c.titulo)} — ${esc(PN[c.peca])}</option>`).join('')+'<option value="outro">Outro enunciado (colar)</option>';
+ if(corrSel)s.value=corrSel;
+ $('#cCustom').style.display=s.value==='outro'?'block':'none';
+}
+$('#cCaso').onchange=e=>{corrSel=e.target.value;$('#cCustom').style.display=corrSel==='outro'?'block':'none'};
+async function shrink(f){
+ try{const bmp=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}
+}
+$('#cFotos').onchange=async e=>{
+ fotos=[];$('#cThumbs').innerHTML='';
+ for(const f of [...e.target.files].slice(0,8)){const b=await shrink(f);fotos.push(b);const im=document.createElement('img');im.alt='Página '+fotos.length;im.src=URL.createObjectURL(b);$('#cThumbs').appendChild(im)}
+};
+function li(arr){return (Array.isArray(arr)?arr:[]).map(x=>`<li>${esc(x)}</li>`).join('')}
+$('#cGo').onclick=async()=>{
+ const st=$('#cStatus');
+ if(!sample){st.textContent='A correção por IA só funciona com a página aberta no Claude, com a sua conta.';return}
+ const texto=$('#cTexto').value.trim();
+ if(!fotos.length&&!texto){st.textContent='Envie as fotos das folhas ou digite a peça.';return}
+ const id=$('#cCaso').value;const c=CASOS.find(x=>x.id===id);
+ let lim={};try{lim=await sample.limits()}catch(e){}
+ if(fotos.length&&!lim.images){st.textContent='Este acesso não permite enviar imagens à IA. Digite a peça no campo de texto.';return}
+ const enun=c?c.enun:$('#cEnun').value.trim();
+ if(!enun){st.textContent='Cole o enunciado.';return}
+ const esp=c?`Peça adequada: ${PN[c.peca]}.\nEspelho (item — pontos):\n`+c.esp.map(e=>`- ${e[0]} — ${fmt(e[1])}`).join('\n'):'Não há espelho oficial: monte um espelho no padrão FGV, somando 5,00, a partir do enunciado (e do padrão de resposta, se tiver sido colado), e use-o.';
+ const prompt=`Você é examinador(a) da banca FGV na 2ª fase do Exame de Ordem, área Direito Penal. Corrija a peça profissional de um aluno com o rigor da banca.
+
+ENUNCIADO:
+${enun}
+
+${esp}
+
+REGRAS DA FGV A APLICAR:
+- Peça inadequada ao problema recebe nota zero na peça (salvo fungibilidade recursal aceitável).
+- A mera citação de artigo, sem desenvolvimento ligado ao fato, não pontua.
+- Pontuação por item pode ser total, parcial (metade, quando a ideia está incompleta) ou zero.
+- Qualquer nome, assinatura, rubrica, dado inventado (nome de advogado, número de OAB, cidade ou data não dados) ou marca pessoal pode anular a prova: aponte.
+- Texto fora do campo, letra ilegível e rasuras graves prejudicam a correção.
+
+${fotos.length?'A peça está nas imagens anexas, em ordem. Transcreva fielmente; marque trechos ilegíveis com [ilegível].':'Texto da peça digitado pelo aluno:\n'+texto}
+
+Responda SOMENTE com JSON neste formato:
+{"pecaIdentificada":"nome da peça que o aluno fez","pecaAdequada":true,"legibilidade":"boa|regular|ruim","linhasEstimadas":0,"itens":[{"item":"texto do item do espelho","max":0.0,"nota":0.0,"comentario":"por que ganhou ou perdeu"}],"total":0.0,"identificacao":["riscos de identificação encontrados"],"pontosFortes":["..."],"melhorar":["..."],"transcricao":"transcrição completa"}`;
+ $('#cGo').disabled=true;st.textContent='Corrigindo… pode levar um minuto.';
+ try{
+  const r=await sample.json(prompt,{images:fotos.length?fotos:undefined,modelTier:'complex'});
+  showResult(r,c);st.textContent='';
+  const nota=Math.max(0,Math.min(5,Number(r.total)||0));
+  me.sims.push({c:c?c.id:'outro',n:Math.round(nota*100)/100,d:new Date().toLocaleDateString('pt-BR')});
+  award(Math.round(nota*20));
+ }catch(e){st.textContent=e&&e.code==='rate_limited'?'Limite de uso atingido. Tente de novo mais tarde.':e&&e.code==='not_granted'?'A correção por IA não foi autorizada nesta visualização.':'Não consegui corrigir agora. Tente de novo.'}
+ $('#cGo').disabled=false;
+};
+function showResult(r,c){
+ const nota=Math.max(0,Math.min(5,Number(r.total)||0));
+ const itens=Array.isArray(r.itens)?r.itens:[];
+ $('#cRes').innerHTML=`<div class="note">Nota da peça</div><div class="tot">${fmt(nota)} <span style="font-size:22px;color:var(--mute)">/ 5,00</span></div>
+ <p>Peça feita: <b>${esc(r.pecaIdentificada)}</b> ${r.pecaAdequada===false?'<span class="mark">inadequada: na FGV, nota zero na peça</span>':''}${c?' · esperada: '+esc(PN[c.peca]):''}</p>
+ <p class="note">Legibilidade: ${esc(r.legibilidade||'—')} · linhas estimadas: ${esc(r.linhasEstimadas||'—')}</p>
+ ${Array.isArray(r.identificacao)&&r.identificacao.length?`<div class="warn"><b>Risco de identificação</b><ul class="t">${li(r.identificacao)}</ul></div>`:''}
+ <div class="scroll"><table class="espelho"><thead><tr><th>Item</th><th>Nota</th></tr></thead><tbody>${itens.map(i=>`<tr><td>${esc(i.item)}<br><span class="note">${esc(i.comentario)}</span></td><td>${fmt(i.nota)} / ${fmt(i.max)}</td></tr>`).join('')}</tbody></table></div>
+ <h3 style="margin-top:16px">Pontos fortes</h3><ul class="t">${li(r.pontosFortes)}</ul>
+ <h3>O que melhorar</h3><ul class="t">${li(r.melhorar)}</ul>
+ <details><summary>Transcrição</summary><pre>${esc(r.transcricao)}</pre></details>
+ <p class="note">Devolutiva de treino gerada por IA; a avaliação final é do professor.</p>`;
+}
+
+/* ---------- teses ---------- */
+function renderTeses(){
+ const q=$('#tBusca').value.toLowerCase().trim();
+ const list=TESES.filter(t=>!q||t.join(' ').toLowerCase().includes(q));
+ $('#tCards').innerHTML=list.map((t,i)=>`<button class="flash" aria-expanded="false"><span class="chip">${esc(t[2])}</span><div class="h" style="margin-top:8px">${esc(t[0])}</div><div class="b">${esc(t[1])}</div><small>Toque para ver</small></button>`).join('')||'<p>Nenhuma tese encontrada.</p>';
+ $('#tCards').querySelectorAll('.flash').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));b.querySelector('small').textContent=o?'Toque para ver':'Toque para fechar'});
+}
+$('#tBusca').oninput=renderTeses;
+
+/* ---------- histórico ---------- */
+let histExtra=[];
+function renderHist(){
+ const rows=[...HIST.map(h=>({ex:h[0],p:PN[h[1]],src:'Cursos preparatórios (conferir na FGV)'})),...histExtra];
+ const cnt={};rows.forEach(r=>cnt[r.p]=(cnt[r.p]||0)+1);
+ const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const mx=arr[0]?arr[0][1]:1;
+ $('#hBars').innerHTML=arr.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><b>${v}</b></div>`).join('');
+ $('#hTab tbody').innerHTML=rows.map(r=>`<tr><td>${esc(r.ex)}</td><td>${esc(r.p)}</td><td class="note">${esc(r.src)}</td></tr>`).join('');
+ if(isOwner&&db){
+  if(!$('#hForm')){$('#hAdd').innerHTML=`<form id="hForm" class="panel" style="margin-top:14px"><h3>Adicionar exame conferido</h3><div class="row"><input type="text" id="hEx" placeholder="Exame (ex.: 46º)" style="flex:1 1 120px"><select id="hP" style="flex:2 1 200px">${PECAS.map(p=>`<option>${esc(p.nome)}</option>`).join('')}</select><button class="pri">Adicionar</button></div><p class="note">Visível para a turma. Use para os exames mais antigos e os próximos.</p></form>`;
+  $('#hForm').onsubmit=async e=>{e.preventDefault();const ex=$('#hEx').value.trim();if(!ex)return;try{await db.collection('historico').add({ex:ex.slice(0,20),p:$('#hP').value,src:'Conferido pelo professor'});$('#hEx').value=''}catch(err){}}}
+ }
+}
+
+/* ---------- turma ---------- */
+let roster=[];
+function renderMe(){
+ const n=me.sims.length,avg=n?me.sims.reduce((a,s)=>a+s.n,0)/n:0;
+ $('#meBox').innerHTML=`<h3>Você</h3><div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${me.pts}</b><span>pontos</span></div><div><b>${me.tent?Math.round(me.acertos/me.tent*100):0}%</b><span>acerto de peça</span></div><div><b>${fmt(avg)}</b><span>média nos simulados</span></div></div>
+ <h3 style="margin-top:16px">Simulados corrigidos</h3>${n?`<ul class="t">${me.sims.slice(-8).reverse().map(s=>{const c=CASOS.find(x=>x.id===s.c);return `<li>${esc(s.d)} — ${esc(c?c.titulo:'Outro enunciado')}: <b>${fmt(s.n)}</b></li>`}).join('')}</ul>`:'<p class="note">Nenhum ainda. Faça um simulado e envie as fotos.</p>'}`;
+ const dp=$('#dPts');if(dp)dp.textContent=me.pts;const da=$('#dAc');if(da)da.textContent=me.acertos+'/'+me.tent;
+}
+async function renderLb(){
+ const tb=$('#lb tbody');
+ if(!roster.length){tb.innerHTML='';return}
+ let ps={};try{if(userCap)ps=await userCap.profiles(roster.map(r=>r.id))}catch(e){}
+ tb.innerHTML=roster.map((r,i)=>{const n=(r.sims||[]).length,avg=n?r.sims.reduce((a,s)=>a+(Number(s.n)||0),0)/n:0;const nm=(ps[r.id]&&ps[r.id].name)||'Aluno';return `<tr${r.id===uid?' style="font-weight:700"':''}><td>${i+1}</td><td>${esc(nm)}</td><td>${Number(r.pts)||0}</td><td>${n}</td><td>${fmt(avg)}</td></tr>`}).join('');
+}
+
+/* ---------- rotas ---------- */
+const views=['inicio','pecas','simulado','corrigir','teses','historico','turma','plano'];
+function route(){
+ const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='corrigir')renderCorr();
+ if(v!=='inicio')scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+$('#weeks').innerHTML=WEEKS.map((w,i)=>`<div class="wk"><b>${i+1}</b><div><h3>${esc(w[0])}</h3><p style="margin:0">${esc(w[1])}</p></div></div>`).join('');
+nextDrill();renderPecas();renderCases();renderTeses();renderHist();renderMe();route();
+$('#lbStatus').textContent='Conectando ao ranking…';
+
+/* ---------- capacidades ---------- */
+(async()=>{
+ for(let i=0;i<30&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,100));
+ if(!window.claude||!claude.use){$('#lbStatus').textContent='O ranking aparece quando a página é aberta no Claude, com a conta de cada aluno. Seus pontos ficam salvos neste navegador.';return}
+ claude.use('sample').then(s=>{sample=s}).catch(()=>{});
+ try{userCap=await claude.use('user');db=await claude.use('db')}catch(e){}
+ if(!db||!userCap){$('#lbStatus').textContent='Ranking indisponível nesta visualização. Seus pontos ficam salvos neste navegador.';return}
+ try{uid=await userCap.id();isOwner=!!(await userCap.isOwner())}catch(e){}
+ if(uid){try{const s=await db.doc('turma/'+uid).get();if(s.exists){const d=s.data();if((Number(d.pts)||0)>me.pts){me={pts:Number(d.pts)||0,acertos:Number(d.acertos)||0,tent:Number(d.tent)||0,sims:Array.isArray(d.sims)?d.sims.slice():[]};saveLocal();renderMe()}else if(me.pts>(Number(d.pts)||0))persist()}else if(me.pts>0)persist()}catch(e){}}
+ const t=setTimeout(()=>{$('#lbStatus').textContent='Não consegui carregar o ranking ainda.'},10000);
+ db.collection('turma').orderBy('pts','desc').limit(200).onSnapshot(sn=>{clearTimeout(t);roster=sn.docs.map(d=>Object.assign({id:d.id},d.data()));$('#lbStatus').textContent=roster.length?'':'Ninguém pontuou ainda. Comece pelo "Qual é a peça?".';renderLb()},()=>{clearTimeout(t);$('#lbStatus').textContent='Ranking indisponível no momento.'});
+ db.collection('historico').onSnapshot(sn=>{histExtra=sn.docs.map(d=>{const x=d.data();return {ex:String(x.ex||''),p:String(x.p||''),src:String(x.src||'')}});renderHist()},()=>{});
+ renderHist();
+})();
+}
+</script>
+</body>
+</html>
