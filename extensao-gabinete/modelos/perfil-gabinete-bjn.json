@@ -1,0 +1,194 @@
+{
+ "_sobre": "Perfil do gabinete da Vara Única de Bom Jesus do Norte (TJES). Importe em Config. > Importar perfil.",
+ "config": {
+  "gabinete": {
+   "juiz": "MARIA IZABEL PEREIRA DE AZEVEDO ALTOÉ",
+   "cargo": "Juíza de Direito",
+   "orgao": "Juízo de Bom Jesus do Norte – Vara Única",
+   "cidade": "Bom Jesus do Norte/ES",
+   "tribunal": "TJES"
+  },
+  "equipe": [
+   "SARA",
+   "ANA MOURA",
+   "ISADORA",
+   "LORENA",
+   "JOÃO ROBERTO"
+  ],
+  "rodizio": true,
+  "rodizioEntre": [
+   "ANA MOURA",
+   "ISADORA"
+  ],
+  "regras": [
+   {
+    "campo": "etiquetas",
+    "contem": [
+     "HOMOLOGAÇÃO DE ACORDO"
+    ],
+    "responsavel": "JOÃO ROBERTO"
+   },
+   {
+    "campo": "tarefa",
+    "contem": [
+     "arquivamento",
+     "desistência"
+    ],
+    "responsavel": "JOÃO ROBERTO"
+   },
+   {
+    "campo": "assunto",
+    "contem": [
+     "curatela",
+     "interdição",
+     "saúde",
+     "médico",
+     "medicamento",
+     "tratamento",
+     "internação",
+     "plano de saúde",
+     "desistência"
+    ],
+    "responsavel": "JOÃO ROBERTO"
+   },
+   {
+    "campo": "classe",
+    "contem": [
+     "Curatela",
+     "Interdição",
+     "BAAF",
+     "Busca e Apreensão em Alienação Fiduciária"
+    ],
+    "responsavel": "JOÃO ROBERTO"
+   },
+   {
+    "campo": "tarefa",
+    "contem": [
+     "urgência",
+     "urgente",
+     "audiência"
+    ],
+    "responsavel": "LORENA"
+   },
+   {
+    "campo": "classe",
+    "contem": [
+     "APOrd",
+     "APSum",
+     "APSumss",
+     "IP",
+     "AuPrFl",
+     "MPUMPCrim",
+     "MedProtEICrim",
+     "Seques",
+     "PrApAtInfr",
+     "AcoNaoPerPen",
+     "TCO",
+     "ExMedSocEd",
+     "PIC",
+     "Inq",
+     "Ação Penal",
+     "Inquérito",
+     "Termo Circunstanciado",
+     "Medidas Protetivas"
+    ],
+    "responsavel": "SARA"
+   },
+   {
+    "campo": "texto",
+    "contem": [
+     "inventário",
+     "arrolamento",
+     "alvará",
+     "usucapião",
+     "Invent",
+     "Arrol"
+    ],
+    "responsavel": "SARA"
+   }
+  ],
+  "atos": [
+   {
+    "termo": "urgência",
+    "ato": "Urgência"
+   },
+   {
+    "termo": "minutar sentença",
+    "ato": "Sentença"
+   },
+   {
+    "termo": "minutar decisão",
+    "ato": "Decisão"
+   },
+   {
+    "termo": "minutar despacho",
+    "ato": "Despacho"
+   },
+   {
+    "termo": "designar audiência",
+    "ato": "Audiência"
+   },
+   {
+    "termo": "sentença",
+    "ato": "Sentença"
+   },
+   {
+    "termo": "decisão",
+    "ato": "Decisão"
+   },
+   {
+    "termo": "despacho",
+    "ato": "Despacho"
+   },
+   {
+    "termo": "audiência",
+    "ato": "Audiência"
+   }
+  ],
+  "diasAlerta": 100,
+  "pasta": "Gabinete PJe",
+  "ia": {
+   "modo": "assistido",
+   "assistente": "https://claude.ai/new"
+  },
+  "formatacao": {
+   "fonte": "Times New Roman",
+   "tamanho": 14,
+   "tamanhoTitulo": 26,
+   "recuoPrimeiraLinhaCm": 2.5,
+   "recuoCitacaoCm": 4,
+   "recuoAlineaCm": 1.5,
+   "entrelinha": 1.5
+  }
+ },
+ "modelos": [
+  {
+   "id": "bjn-anpp",
+   "nome": "BJN – Decisão: homologação de ANPP sem audiência (Juiz das Garantias)",
+   "ato": "Decisão",
+   "gatilhos": [
+    "não persecução",
+    "ANPP",
+    "28-A",
+    "AcoNaoPerPen"
+   ],
+   "texto": "",
+   "instrucoes": "# Homologação de ANPP sem audiência (Juiz das Garantias)\n\nUse sempre que um processo (inquérito ou PIC no Juízo das Garantias) estiver concluso para homologar Acordo de Não Persecução Penal, inclusive quando ele aparecer na triagem diária ou na lista dos 100 dias. O padrão do gabinete é **homologar dispensando a audiência do art. 28-A, § 4º**, com a salvaguarda de 5 dias para a defesa pedir a audiência. Não designe audiência.\n\n\n## Passo a passo\n\n1. **Autos.** Localize: portaria/relatório do IP (tipo penal, data, município, ID); petição do MP informando o acordo; **termo do ANPP** (cláusulas, prazo, defensor, data e local da audiência extrajudicial, se há mídia); FAC; eventual ratificação do MP.\n2. **Requisitos.** Confira cada alínea do item II.3: sem violência/grave ameaça; pena mínima < 4 anos com causas de aumento/diminuição (§ 1º); confissão formal e circunstanciada; não cabe transação; não reincidente nem habitual (FAC); sem ANPP/transação/sursis nos últimos 5 anos; não é violência doméstica ou contra a mulher. Se algum requisito faltar, **não use este modelo**: avise Milton.\n3. **Condições.** Transcreva **expressamente cada condição do termo** na alínea do inciso correspondente (I a V do art. 28-A), com valores, parcelas, horas e prazos. Exclua as alíneas de incisos não pactuados. A alínea f) recebe as obrigações acessórias do termo.\n4. **Cláusulas problemáticas.** Se o termo destinar prestação pecuniária ou serviços a entidade escolhida pelo MP, ou previr multa/sanção não prevista no art. 28-A (ex.: multa cominatória), use o parágrafo opcional de ressalva e acrescente \"com as ressalvas acima\" no dispositivo, com bilhete [CONFERIR] lembrando a alternativa de devolver ao MP (§ 5º). Se não houver, exclua o parágrafo.\n5. **Vítima.** Havendo vítima determinada, item 3 do dispositivo manda intimá-la (§ 9º). Crime contra a coletividade (ambiental, tráfico etc.): troque pelo texto \"Por se tratar de crime cujo sujeito passivo é a coletividade, sem vítima determinada, dispensa-se a intimação prevista no art. 28-A, § 9º, do Código de Processo Penal.\"\n6. **Concordância.** Ajuste gênero (o/a investigado/a, assistido/a, ele/ela, beneficiado/a, cientificando-os/as).\n7. **Bilhetes.** O que não puder ser confirmado nos autos vai como **[CONFERIR ...]** em negrito com fundo amarelo. Nunca invente ID, valor ou cláusula.\n\n## Formatação (padrão do gabinete)\n\n- Times New Roman 14 em tudo; \"DECISÃO\" centralizado, negrito, **tamanho 26**.\n- Títulos e subtítulos inteiros em MAIÚSCULAS e **sempre um parágrafo em branco depois de cada título/subtítulo**.\n- Corpo justificado, recuo de 1ª linha 2,5 cm, entrelinha 1,5; alíneas com recuo de 1,5 cm.\n\n\n## Texto integral do modelo\n\nPODER JUDICIÁRIO DO ESTADO DO ESPÍRITO SANTO\nJUÍZO DE BOM JESUS DO NORTE – VARA ÚNICA\nJUIZ DAS GARANTIAS\n\nProcesso nº: [NÚMERO DO PROCESSO]\nClasse: [Inquérito Policial / Procedimento Investigatório Criminal]\nAutoridade: [Polícia Civil do Estado do Espírito Santo]\nInvestigado(a): [NOME DO(A) INVESTIGADO(A)]\n\nDECISÃO (tamanho 26)\n\nI – RELATÓRIO\n\nTrata-se de [Inquérito Policial] distribuído a este Juízo na condição de Juiz das Garantias, instaurado em desfavor de [NOME DO(A) INVESTIGADO(A)], a quem se imputa a prática do delito previsto no [dispositivo legal do delito], por fatos ocorridos em [data do fato], no Município de [Município]/ES (ID [ID]).\n\nO Ministério Público informou a celebração de Acordo de Não Persecução Penal com o(a) investigado(a), assistido(a) por [advogado(a) constituído(a), Dr(a). NOME, OAB/ES nº / Defensoria Pública], em [audiência extrajudicial realizada em DD/MM/AAAA na Promotoria de Justiça de ...], e requereu a sua homologação (IDs [IDs]).\n\nFoi juntada aos autos a Folha de Antecedentes Criminais do(a) investigado(a) (ID [ID]).\n\nÉ o relatório. Decido.\n\nII – FUNDAMENTAÇÃO\n\nII.1 – DO ACORDO DE NÃO PERSECUÇÃO PENAL E DA COMPETÊNCIA DO JUIZ DAS GARANTIAS\n\nO Acordo de Não Persecução Penal, introduzido no art. 28-A do Código de Processo Penal pela Lei nº 13.964/2019, é negócio jurídico de natureza pré-processual celebrado entre o Ministério Público e o investigado, assistido por defensor, por meio do qual, mediante confissão formal e circunstanciada e a assunção de condições não privativas de liberdade, o titular da ação penal deixa de oferecer a denúncia, e o integral cumprimento do ajuste conduz à extinção da punibilidade (art. 28-A, § 13). O instituto integra o modelo de justiça penal consensual, ao lado da transação penal e da suspensão condicional do processo, e tem por finalidade dar resposta penal célere e proporcional às infrações de média gravidade, reservando a persecução tradicional para os casos que dela efetivamente necessitem.\n\nAo Poder Judiciário cabe o controle de legalidade do acordo: verificar a sua voluntariedade, a presença dos requisitos legais e a adequação e suficiência das condições pactuadas (art. 28-A, §§ 4º e 5º), sem substituir o Ministério Público no juízo de conveniência e oportunidade que lhe é próprio. Na fase investigatória, essa atribuição pertence ao Juiz das Garantias, a quem compete \"decidir sobre a homologação de acordo de não persecução penal ou os de colaboração premiada, quando formalizados durante a investigação\" (art. 3º-B, XVII, do Código de Processo Penal), dispositivo cuja validade foi reconhecida pelo Supremo Tribunal Federal no julgamento das ADIs 6.298, 6.299, 6.300 e 6.305.\n\nII.2 – DA DISPENSA DA AUDIÊNCIA DE HOMOLOGAÇÃO\n\nO art. 28-A, § 4º, do Código de Processo Penal prevê a realização de audiência na qual o juiz verificará a voluntariedade do acordo, por meio da oitiva do investigado na presença do seu defensor. A finalidade do ato é assegurar que o consentimento foi livre, consciente e informado, e não constitui um fim em si mesma.\n\nNo caso, essa finalidade já foi alcançada. O acordo foi celebrado em [audiência extrajudicial realizada em DD/MM/AAAA na Promotoria de Justiça de ...], com a presença e a assistência técnica de [defensor], e o termo de ID [ID do termo] contém a confissão formal e circunstanciada do(a) investigado(a) e a declaração de que ele(a) compreendeu as condições ajustadas e as consequências do seu descumprimento, aceitando-as livremente [SE HOUVER: e registrada em mídia audiovisual (ID ...)]. Não há nos autos qualquer notícia de coação, erro ou arrependimento, nem impugnação da defesa.\n\nNesse contexto, a designação de nova audiência apenas para reiterar perante o juízo declarações já prestadas com as mesmas garantias seria providência redundante, que retardaria o início do cumprimento das condições, em prejuízo da efetividade do ajuste e do próprio investigado, sem acrescentar proteção real a seus direitos. Aplica-se o princípio da instrumentalidade das formas, segundo o qual nenhum ato será declarado nulo se da nulidade não resultar prejuízo para a acusação ou para a defesa (art. 563 do Código de Processo Penal), em harmonia com a garantia da razoável duração do processo (art. 5º, LXXVIII, da Constituição Federal).\n\nPara que não reste qualquer dúvida quanto à voluntariedade, fica assegurado ao(à) investigado(a) e à sua defesa requerer, no prazo de 5 (cinco) dias contados da intimação desta decisão, a realização da audiência prevista no § 4º ou noticiar eventual vício de vontade, hipótese em que os autos deverão vir conclusos.\n\nII.3 – DOS REQUISITOS LEGAIS\n\nOs requisitos do art. 28-A do Código de Processo Penal estão presentes, uma vez que:\na) a infração penal imputada foi praticada sem violência ou grave ameaça à pessoa;\nb) a pena mínima cominada é inferior a 4 (quatro) anos, consideradas as causas de aumento e de diminuição aplicáveis ao caso concreto (art. 28-A, § 1º), pois o delito é punido com [pena cominada];\nc) houve confissão formal e circunstanciada da prática da infração (ID [ID do termo]);\nd) não é cabível transação penal de competência dos Juizados Especiais Criminais (art. 28-A, § 2º, I);\ne) o(a) investigado(a) não é reincidente e a Folha de Antecedentes Criminais de ID [ID] não registra condenação anterior nem outros procedimentos que revelem conduta criminal habitual, reiterada ou profissional (art. 28-A, § 2º, II);\nf) não há notícia de que o(a) investigado(a) tenha sido beneficiado(a), nos 5 (cinco) anos anteriores à infração, por acordo de não persecução penal, transação penal ou suspensão condicional do processo (art. 28-A, § 2º, III);\ng) não se trata de crime praticado no âmbito de violência doméstica ou familiar, nem contra a mulher por razões da condição de sexo feminino (art. 28-A, § 2º, IV).\n\nO acordo, ademais, mostra-se necessário e suficiente para a reprovação e a prevenção do crime, como exige o caput do art. 28-A.\n\nII.4 – DAS CONDIÇÕES AJUSTADAS\n\nPelo termo de ID [ID do termo], o(a) investigado(a) comprometeu-se a cumprir, pelo [prazo de cumprimento], as seguintes condições:\na) [SE PACTUADA — inciso I] reparar o dano ou restituir a coisa à vítima, no valor/forma de [valor, parcelas, vencimento e forma de pagamento], salvo impossibilidade de fazê-lo (art. 28-A, I);\nb) [SE PACTUADA — inciso II] renunciar voluntariamente aos bens e direitos indicados pelo Ministério Público como instrumentos, produto ou proveito do crime, consistentes em [descrição dos bens] (art. 28-A, II);\nc) [SE PACTUADA — inciso III] prestar serviço à comunidade ou a entidades públicas por [número de horas / meses], período correspondente à pena mínima cominada ao delito diminuída de um a dois terços, em local a ser indicado pelo juízo da execução, na forma do art. 46 do Código Penal (art. 28-A, III);\nd) [SE PACTUADA — inciso IV] pagar prestação pecuniária no valor de [R$ total], em [número] parcelas de [R$], a entidade pública ou de interesse social a ser indicada pelo juízo da execução, que tenha, preferencialmente, como função proteger bens jurídicos iguais ou semelhantes aos aparentemente lesados pelo delito, na forma do art. 45 do Código Penal (art. 28-A, IV);\ne) [SE PACTUADA — inciso V] cumprir, pelo prazo de [prazo], a seguinte condição indicada pelo Ministério Público, proporcional e compatível com a infração penal imputada: [descrever a condição] (art. 28-A, V);\nf) comunicar ao juízo da execução qualquer mudança de endereço, número de telefone ou e-mail, e comprovar o cumprimento das condições, independentemente de notificação ou aviso prévio [AJUSTAR às obrigações acessórias do termo].\n\nAs condições foram livremente ajustadas, observam as balizas do art. 28-A do Código de Processo Penal e são adequadas, suficientes e proporcionais à gravidade do fato e às condições pessoais do(a) investigado(a).\n\n[PARÁGRAFO OPCIONAL — só se houver destinação feita pelo MP ou multa/sanção fora do art. 28-A] Registro, contudo, que a indicação do local da prestação de serviços e da entidade beneficiária da prestação pecuniária compete ao juízo da execução (art. 28-A, III e IV, do Código de Processo Penal), de modo que a destinação indicada no termo deverá ser submetida àquele juízo. Do mesmo modo, a consequência legal do descumprimento das condições é a rescisão do acordo e o oferecimento de denúncia (art. 28-A, § 10), razão pela qual a cláusula [número], que prevê [multa/sanção], não integra a presente homologação.\n\nIII – DISPOSITIVO\n\nAnte o exposto, com fundamento no art. 3º-B, XVII, e no art. 28-A, ambos do Código de Processo Penal, DISPENSO a audiência de homologação e HOMOLOGO o Acordo de Não Persecução Penal celebrado entre o Ministério Público do Estado do Espírito Santo e [NOME DO(A) INVESTIGADO(A)] [se usado o parágrafo opcional: , com as ressalvas acima], para que produza os seus jurídicos e legais efeitos.\n\nEm consequência, determino:\n\n1) Intimem-se o(a) investigado(a) e a sua defesa desta decisão, cientificando-os de que poderão, no prazo de 5 (cinco) dias, requerer a realização da audiência prevista no art. 28-A, § 4º, do Código de Processo Penal ou noticiar eventual vício de vontade. Decorrido o prazo sem manifestação, prossiga-se.\n\n2) Intime-se o Ministério Público.\n\n3) Intime-se a vítima [NOME] acerca da homologação do acordo (art. 28-A, § 9º, do Código de Processo Penal). [Sem vítima determinada: usar o texto do passo 5.]\n\n4) Após, devolvam-se os autos ao Ministério Público para que inicie a execução do acordo perante o juízo de execução penal (art. 28-A, § 6º, do Código de Processo Penal).\n\n5) Consigno que não corre a prescrição enquanto não cumprido ou não rescindido o acordo (art. 116, IV, do Código Penal).\n\n6) Proceda-se às anotações necessárias, observando-se que a celebração e o cumprimento do acordo não constarão de certidão de antecedentes criminais, salvo para o fim previsto no art. 28-A, § 2º, III, do Código de Processo Penal (art. 28-A, § 12).\n\n7) Em caso de descumprimento de qualquer das condições, o Ministério Público deverá comunicá-lo a este Juízo, para fins de rescisão do acordo e posterior oferecimento de denúncia (art. 28-A, § 10). Cumprido integralmente o acordo, venham os autos conclusos para a declaração da extinção da punibilidade (art. 28-A, § 13).\n\nDiligencie-se com as formalidades legais.\n\nBom Jesus do Norte/ES, data da assinatura eletrônica.\n\nMARIA IZABEL PEREIRA DE AZEVEDO ALTOÉ\nJuíza de Direito"
+  },
+  {
+   "id": "bjn-fgts",
+   "nome": "BJN – Sentença: nulidade de contrato temporário / FGTS",
+   "ato": "Sentença",
+   "gatilhos": [
+    "FGTS",
+    "contratação temporária",
+    "contrato temporário",
+    "designação temporária",
+    "piso do magistério",
+    "PJEFP"
+   ],
+   "texto": "",
+   "instrucoes": "# Sentença padrão – nulidade de contratação temporária / FGTS\n\nUse quando Milton pedir para minutar, corrigir ou conferir sentença de **cobrança de FGTS por nulidade de contrato temporário** (normalmente Juizado Especial da Fazenda Pública x Município de Bom Jesus do Norte), com ou sem pedido de **abono de aniversário**.\n\n## Regras de decisão (aprovadas por Milton em 21/11/2026)\n\n1. **Vínculo de até 3 anos → IMPROCEDÊNCIA (Variante A).** Contratação temporária que não ultrapassa 3 anos, sem renovações sucessivas e ininterruptas, é válida e não gera FGTS.\n2. **Vínculo de mais de 3 anos → PROCEDÊNCIA (Variante B).** Contratações sucessivas para função permanente por mais de 3 anos são nulas (art. 37, IX e § 2º, CF; Tema 916/STF) e geram FGTS de **todo** o período não prescrito (a nulidade atinge o vínculo desde a origem, não só o excedente a 3 anos).\n3. **Abono de aniversário → sempre IMPROCEDENTE para contratado temporário** (art. 116 da Lei Municipal 012/2004 só contempla efetivos; extensão legal alcança inativos e comissionados). Mesmo na Variante B o abono é negado (Tema 916: contrato nulo só gera salários e FGTS).\n4. **Base de cálculo do FGTS (Variante B):** 8% sobre as parcelas remuneratórias mensais, **incluídos 13º salário e terço de férias** e **EXCLUÍDO o auxílio-alimentação** (natureza indenizatória/assistencial). Usar apenas a tese favorável à exclusão (3ª Turma Recursal); não citar os precedentes da 1ª Câmara que incluem o auxílio.\n5. **Diferenças do piso do magistério (Lei 11.738/2008) – regra aprovada por Milton em 15/12/2026, vale também nas triagens:**\n   - Conferir mês a mês nas fichas financeiras o vencimento-base pago x piso proporcional à carga horária (piso anual do MEC × horas/40).\n   - Se o Município comprovou o pagamento administrativo das diferenças (rubricas \"DIFERENÇA PISO\", \"DIFERENCA SAL. BASE\" etc.), julgar **improcedente o principal** (art. 373, II, do CPC), com quadro na fundamentação: competência | diferença paga (R$) | mês do pagamento, e total.\n   - Nunca condenar de forma genérica (\"eventuais diferenças remanescentes\", \"a apurar em liquidação\"): em Juizado a sentença é líquida (art. 38, parágrafo único, da Lei 9.099/95).\n   - Deferir só o que ficou pendente **e foi pedido**, com valor certo (ex.: reflexo no 13º e no terço de férias calculados sobre o salário-base antigo), com quadro: verba | devido | pago | diferença.\n   - Juros/correção sobre diferenças pagas com atraso: só com **pedido autônomo** na inicial. Se o pedido for apenas da diferença \"com juros e correção monetária\", julgar improcedente também os encargos: são acessórios do principal já pago, e concedê-los sobre parcelas quitadas extrapola o pedido (arts. 141 e 492 do CPC).\n   - Reflexos limitam-se às parcelas efetivamente pagas à contratada sobre o vencimento-base (13º e terço); não estender biênio ou outras vantagens de efetivos (Tema 1344/STF), mesmo citando o IRDR 0007928-71.2021.8.08.0000 (Tribunal Pleno, julgado em 15/06/2023).\n   - Diferença de R$ 0,01 por arredondamento: registrar como irrelevante.\n\n### Como contar os 3 anos\n- Some os vínculos contínuos ou com intervalos curtos (mesma matrícula, mesma data de admissão, mesmo cargo/lotação nas fichas financeiras).\n- Intervalo longo, processo seletivo distinto ou função distinta → conte cada vínculo separadamente (1ª Turma Recursal).\n- Prova: fichas financeiras/contratos. O ônus de demonstrar a justificativa de cada contratação é do Município (art. 373, II, CPC; art. 9º da Lei 12.153/2009).\n- Se a contagem ficar duvidosa, avise Milton em uma linha antes de lançar.\n\n## Fluxo\n\n1. Ler inicial, contestação, réplica e fichas financeiras/contratos (PJe). Anotar IDs, cargo, lotação, datas, intervalos, data do ajuizamento, pedidos (FGTS, abono, outros).\n2. Calcular a prescrição (Decreto 20.910/32; Súmula 85/STJ): parcelas anteriores aos 5 anos que antecedem o ajuizamento.\n3. Escolher a variante pela regra dos 3 anos. Incluir a seção do abono só se houver pedido. Se houver pedido de diferenças do piso, aplicar a regra 5 (conferência mês a mês, quadros e improcedência do que já foi pago). No FGTS, a base inclui as diferenças de 13º/terço deferidas.\n4. Preencher o modelo abaixo. **Precedentes já conferidos na API do TJES – não trocar sem nova pesquisa**. Toda citação termina com \"julgado em DD/MM/AAAA\" e é seguida de frase ligando ao caso.\n5. Formatação do gabinete: Times New Roman 14 em tudo (inclusive citações), título \"-SENTENÇA-\" tamanho 26 em negrito, títulos e subtítulos em CAIXA ALTA com parágrafo em branco depois, corpo justificado com recuo de 2 cm na primeira linha e espaçamento 1,5, citações diretas com recuo esquerdo de 4 cm, espaçamento simples. Parágrafo doutrinário antes da prejudicial de prescrição (já no modelo). Todo valor em dinheiro no texto vem seguido do extenso entre parênteses; nos quadros, só o número. Quadros em Times New Roman 14, com bordas. Sem bilhetes [CONFERIR] na versão final.\n\n## Modelo\n\nCampos entre « » são preenchidos em cada caso.\n\n---\n\n**PODER JUDICIÁRIO DO ESTADO DO ESPÍRITO SANTO**\n**JUÍZO DE BOM JESUS DO NORTE – VARA ÚNICA**\n\n**Processo nº:** «número»\n**Classe:** PROCEDIMENTO DO JUIZADO ESPECIAL DA FAZENDA PÚBLICA\nREQUERENTE: «AUTOR(A)»\nREQUERIDO: MUNICÍPIO DE BOM JESUS DO NORTE\n\n**-SENTENÇA-**\n\nDispensado o relatório, nos termos do art. 38 da Lei nº 9.099/95, aplicável por força do art. 27 da Lei nº 12.153/2009, faço breve resumo dos fatos relevantes.\n\nTrata-se de AÇÃO DE COBRANÇA ajuizada por «AUTOR(A)» em face do MUNICÍPIO DE BOM JESUS DO NORTE, na qual a parte autora afirma ter sido contratada temporariamente para o cargo de «cargo», de «data inicial» a «data final», por sucessivas contratações, e pede a declaração de nulidade dos contratos, o pagamento do FGTS do período «e o abono de aniversário» (ID nº «»).\n\nO Município contestou (ID nº «»), sustentando «resumo da defesa». «Réplica: ID nº «»».\n\nÉ o breve relatório. DECIDO.\n\n**1. QUESTÕES INICIAIS**\n\nO feito comporta julgamento antecipado (art. 355, I, do CPC), pois a controvérsia, que envolve a duração e a natureza das contratações, se resolve pelos documentos dos autos.\n\nDeixo de apreciar o pedido de gratuidade da justiça, pois o acesso ao Juizado Especial independe, em primeiro grau, do pagamento de custas, taxas ou despesas (art. 54 da Lei nº 9.099/95, c/c art. 27 da Lei nº 12.153/2009), podendo o pedido ser renovado em eventual recurso.\n\n**2. DA PRESCRIÇÃO**\n\nA prescrição é a perda da pretensão pelo decurso do prazo legal sem o seu exercício (art. 189 do CC). Em face da Fazenda Pública, o prazo é quinquenal (art. 1º do Decreto nº 20.910/32), e, nas obrigações de trato sucessivo, alcança apenas as parcelas vencidas antes do quinquênio anterior ao ajuizamento (Súmula 85 do STJ).\n\n«Ajuizada a ação em «data», estão prescritas as parcelas anteriores a «data – 5 anos».» / «Ajuizada a ação em «data», não há parcela prescrita, pois o vínculo teve início em «data», menos de 5 (cinco) anos antes da propositura.»\n\n**3. DO MÉRITO – DA CONTRATAÇÃO TEMPORÁRIA**\n\nA Constituição Federal admite, em caráter excepcional, a contratação por tempo determinado para atender a necessidade temporária de excepcional interesse público (art. 37, IX). A regra, porém, é o provimento de cargos e empregos públicos mediante concurso (art. 37, II), sob pena de nulidade do ato (art. 37, § 2º). A contratação temporária, por si só, não gera direito ao FGTS: o depósito somente é devido quando declarada a nulidade do vínculo, por desvirtuamento da excepcionalidade e burla ao concurso público (art. 19-A da Lei nº 8.036/1990).\n\nA controvérsia reside, portanto, em verificar se as contratações da parte autora foram desvirtuadas. Os documentos dos autos («fichas financeiras/contratos – ID nº «»») demonstram que a parte autora prestou serviços de «data» a «data», «de forma contínua/com intervalos», totalizando «X anos e Y meses».\n\n### VARIANTE A – VÍNCULO DE ATÉ 3 ANOS (IMPROCEDÊNCIA)\n\nNo caso, o vínculo não ultrapassou 3 (três) anos «e não houve renovações sucessivas e ininterruptas / houve intervalos entre os contratos / os contratos se referiam a funções e processos seletivos distintos». Esse lapso, por si só, não evidencia o desvirtuamento da contratação excepcional, nem a burla ao concurso público, e a parte autora não demonstrou outros elementos capazes de caracterizá-lo (art. 373, I, do CPC).\n\nEsse é o entendimento das Turmas Recursais do Egrégio Tribunal de Justiça do Estado do Espírito Santo:\n\n> \"DIREITO ADMINISTRATIVO. RECURSO INOMINADO. AÇÃO DE COBRANÇA DE FGTS. CONTRATAÇÃO TEMPORÁRIA COM A ADMINISTRAÇÃO PÚBLICA. AUSÊNCIA DE DIREITO AO FGTS PARA O TERCEIRO VÍNCULO. LAPSO TEMPORAL NÃO SUFICIENTE PARA CARACTERIZAR A NULIDADE. RECURSO DESPROVIDO. [...] Tese de julgamento: 'Contratações temporárias válidas e não prorrogadas sucessivamente, em prazo inferior a 03 anos, não geram direito ao depósito de FGTS.'\" (TJES, Recurso Inominado Cível nº 5011388-64.2025.8.08.0024, Rel. Juíza Walmea Elyze Carvalho, 3ª Turma Recursal, julgado em 05/08/2026)\n\n> \"RECURSO INOMINADO. JUIZADO ESPECIAL DA FAZENDA PÚBLICA. CONTRATAÇÃO POR DESIGNAÇÃO TEMPORÁRIA. PROFESSORA. PRETENSÃO DE DECLARAÇÃO DE NULIDADE DOS VÍNCULOS E PAGAMENTO DE FGTS. CONTRATOS COM DURAÇÃO INDIVIDUAL NÃO SUPERIOR A 24 MESES. [...] AUSÊNCIA DE PRORROGAÇÕES EXCESSIVAS OU DE CONTINUIDADE FUNCIONAL DISSIMULADA. NATUREZA TEMPORÁRIA E PRECÁRIA PRESERVADA. ART. 37, IX, DA CONSTITUIÇÃO FEDERAL. INEXISTÊNCIA DE NULIDADE. FGTS INDEVIDO. [...]\" (TJES, Recurso Inominado Cível nº 5003399-12.2026.8.08.0011, Rel. Juiz Alcemir dos Santos Pimentel, 1ª Turma Recursal, julgado em 03/11/2026)\n\nÉ exatamente o caso dos autos: a contratação da parte autora perdurou por «X», período inferior a 3 (três) anos, sem demonstração de desvirtuamento, de modo que permanece hígida e não gera direito ao FGTS.\n\n### VARIANTE B – VÍNCULO DE MAIS DE 3 ANOS (PROCEDÊNCIA)\n\nNo caso, as contratações se sucederam, sem solução de continuidade relevante, por «X anos», para o desempenho de função de natureza permanente e ordinária da Administração («cargo/lotação»), sem demonstração de necessidade transitória que as justificasse. O Município não trouxe os atos que teriam justificado, em cada contratação, a necessidade temporária, ônus que lhe competia (art. 373, II, do CPC, e art. 9º da Lei nº 12.153/2009).\n\nConfigurado o desvirtuamento, impõe-se o reconhecimento da nulidade, com os efeitos definidos pelo Supremo Tribunal Federal no Tema 916 da Repercussão Geral, de observância obrigatória (art. 927, III, do CPC):\n\n> \"A contratação por tempo determinado para atendimento de necessidade temporária de excepcional interesse público realizada em desconformidade com os preceitos do art. 37, IX, da Constituição Federal não gera quaisquer efeitos jurídicos válidos em relação aos servidores contratados, com exceção do direito à percepção dos salários referentes ao período trabalhado e, nos termos do art. 19-A da Lei 8.036/1990, ao levantamento dos depósitos efetuados no Fundo de Garantia do Tempo de Serviço - FGTS.\" (STF, RE nº 765.320/MG, Tema 916 da Repercussão Geral, Rel. Min. Teori Zavascki, Tribunal Pleno, julgado em 15/09/2016)\n\nO Egrégio Tribunal de Justiça do Estado do Espírito Santo, ao examinar contratações sucessivas que ultrapassaram 3 (três) anos, assentou que a nulidade atinge todo o vínculo, e não apenas o período excedente:\n\n> \"DIREITO ADMINISTRATIVO E PROCESSUAL CIVIL. APELAÇÃO CÍVEL. SERVIDOR PÚBLICO. CONTRATAÇÃO TEMPORÁRIA. SUCESSIVAS RENOVAÇÕES. DESVIRTUAMENTO DA CONTRATAÇÃO EXCEPCIONAL. NULIDADE DO VÍNCULO. FGTS. INCIDÊNCIA SOBRE A TOTALIDADE DO PERÍODO CONTRATUAL IMPRESCRITO. [...] Tese de julgamento: 1. A nulidade do contrato temporário desvirtuado pela sucessividade de contratações atinge a integralidade do vínculo, não sendo possível limitar seus efeitos ao período posterior a três anos. 2. Reconhecida a nulidade da contratação temporária, o FGTS incide sobre a totalidade do período contratual não prescrito, observado o prazo prescricional quinquenal. [...]\" (TJES, Apelação Cível nº 5001071-81.2022.8.08.0001, Rel. Des. Raphael Americano Câmara, 2ª Câmara Cível, julgado em 03/11/2026)\n\nÉ exatamente o caso dos autos: as contratações da parte autora ultrapassaram 3 (três) anos para função permanente, o que impõe a declaração de nulidade e o pagamento do FGTS de todo o período não prescrito.\n\nO valor devido corresponde a 8% (oito por cento) da remuneração mensal paga à parte autora no período (art. 15 da Lei nº 8.036/1990), incluídos o 13º salário e o terço de férias e excluído o auxílio-alimentação. Este, ainda que pago em pecúnia e com habitualidade, tem natureza indenizatória e assistencial: destina-se a custear a alimentação do servidor, e não a retribuir o trabalho prestado. Por isso, não integra a remuneração que serve de base ao FGTS, solução que, a partir da Lei nº 13.467/2017, decorre também do art. 457, § 2º, da CLT. Esse é o entendimento do Egrégio Tribunal de Justiça do Estado do Espírito Santo:\n\n> \"RECURSO INOMINADO. CUMPRIMENTO DE SENTENÇA. FAZENDA PÚBLICA. COBRANÇA DE FGTS. CONTRATO TEMPORÁRIO NULO. BASE DE CÁLCULO. AUXÍLIO-ALIMENTAÇÃO PAGO EM PECÚNIA. NATUREZA INDENIZATÓRIA/ASSISTENCIAL. EXCLUSÃO DA BASE DE INCIDÊNCIA DO FGTS (ART. 15, LEI 8.036/90). [...] Tese de julgamento: O auxílio-alimentação, por possuir natureza eminentemente indenizatória e assistencial, não integra a base de cálculo do FGTS devido em razão de nulidade de contrato temporário, independentemente de ser pago em pecúnia ou de forma habitual.\" (TJES, Recurso Inominado Cível nº 5003215-81.2023.8.08.0069, Rel. Juíza Walmea Elyze Carvalho, 3ª Turma Recursal, julgado em 01/07/2026)\n\nÉ o caso dos autos: o auxílio-alimentação lançado nas fichas financeiras da parte autora não integra a base de cálculo do FGTS, que será apurado por simples cálculo aritmético com base nas fichas financeiras (ID nº «»).\n\n### 4. DO ABONO DE ANIVERSÁRIO (somente se houver pedido)\n\nO pedido não procede. O art. 116 da Lei Municipal nº 012/2004, com a redação da Lei nº 003/2011, concede o abono \"a todos os servidores públicos efetivos\", e a extensão feita pelo Estatuto alcança os inativos e os comissionados, sem qualquer menção aos contratados temporariamente. A Administração submete-se à legalidade estrita (art. 37, caput, da CF), e não cabe ao Poder Judiciário estender vantagem a quem a lei não contemplou, sob pena de violação da Súmula Vinculante 37. As Turmas Recursais do Egrégio Tribunal de Justiça do Estado do Espírito Santo, examinando o mesmo dispositivo, assim decidiram:\n\n> \"No caso do Município de Bom Jesus do Norte, o Art. 116 da Lei Municipal nº 012/2004 é claro ao prever a concessão do abono a 'servidores públicos efetivos'. A extensão operada pelos arts. 329 e 346 da Lei 003/2012 alcança expressamente os servidores comissionados, mas silencia quanto aos temporários.\" (TJES, Recurso Inominado nº 0000657-78.2021.8.08.0010, Rel. Juíza Ana Flávia Melo Vello, 2ª Turma Recursal, julgado em 30/03/2026)\n\n> \"[...] não cumpre ao intérprete ampliar o benefício a quem possui vínculo precário de contratação por tempo determinado, sob pena de violação ao princípio da legalidade estrita que rege a Administração Pública.\" (TJES, Recurso Inominado nº 5000661-25.2024.8.08.0010, Rel. Juiz Murilo Ribeiro Ferreira, 5ª Turma Recursal, julgado em 21/05/2026)\n\nSendo a parte autora contratada temporariamente, não faz jus ao abono de aniversário. Registro que a eventual nulidade da contratação não altera a conclusão, pois, nos termos do Tema 916 do STF, o contrato nulo gera apenas o direito aos salários do período e ao FGTS.\n\n### DISPOSITIVO – VARIANTE A\n\nAnte o exposto, «ACOLHO a prejudicial de prescrição quanto às parcelas anteriores a «data» (art. 487, II, do CPC) e, quanto ao mais,» JULGO IMPROCEDENTES os pedidos formulados por «AUTOR(A)» em face do MUNICÍPIO DE BOM JESUS DO NORTE, com resolução do mérito, nos termos do art. 487, I, do Código de Processo Civil.\n\n### DISPOSITIVO – VARIANTE B\n\nAnte o exposto, «ACOLHO a prejudicial de prescrição quanto às parcelas anteriores a «data» (art. 487, II, do CPC) e» JULGO «PARCIALMENTE» PROCEDENTES os pedidos, com resolução do mérito (art. 487, I, do CPC), para:\n\nDECLARAR a nulidade das contratações temporárias de «AUTOR(A)» pelo MUNICÍPIO DE BOM JESUS DO NORTE, no período de «data» a «data», por desconformidade com o art. 37, IX, da Constituição Federal;\n\nCONDENAR o réu a pagar à parte autora os valores correspondentes aos depósitos do FGTS do período não prescrito, à razão de 8% (oito por cento) sobre as parcelas remuneratórias mensais, incluídos o 13º salário e o terço de férias, excluído o auxílio-alimentação, com atualização monetária e juros de mora desde o vencimento de cada parcela, pela taxa SELIC, uma única vez (art. 3º da EC nº 113/2021), observada, a partir de sua vigência, a disciplina da EC nº 136/2025.\n\n«JULGO IMPROCEDENTE o pedido de abono de aniversário.»\n\nO valor da condenação será apresentado em planilha atualizada na fase de cumprimento de sentença, observado o limite de alçada do art. 2º da Lei nº 12.153/2009.\n\n### FECHO (comum às duas variantes)\n\nSem custas e honorários advocatícios nesta instância (art. 55 da Lei nº 9.099/95 c/c art. 27 da Lei nº 12.153/2009). Sentença não sujeita a reexame necessário (art. 11 da Lei nº 12.153/2009).\n\nPublique-se. Registre-se. Intimem-se.\n\nTransitada em julgado, «Variante B: intime-se a parte autora para apresentar o cálculo em 15 (quinze) dias;» nada sendo requerido, arquivem-se com as baixas necessárias.\n\nBom Jesus do Norte/ES, data da assinatura eletrônica.\n\n**MARIA IZABEL PEREIRA DE AZEVEDO ALTOÉ**\nJuíza de Direito\n\n---\n\n## Observações\n\n- Não citar a Ap 0000588-04.2021 (2ª Câmara reconheceu nulidade com \"quase três anos\") nem os acórdãos da 1ª Câmara que incluem o auxílio-alimentação na base (AI 5008319-33.2024; AI 5018088-31.2025).\n- Não citar acórdão com relator ambíguo (ex.: RI 5028721-29.2025, Ap 5003560-89.2026).\n- Datas dos precedentes do TJES: \"Data de Julgamento\" do portal (dt_juntada em horário de Brasília). Ao atualizar precedentes, seguir a skill `pesquisa-jurisprudencia-tjes`."
+  }
+ ]
+}

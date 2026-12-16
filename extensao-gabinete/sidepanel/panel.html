@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gabinete Inteligente</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca"><img src="../icons/icon32.png" alt=""> <span>Gabinete Inteligente</span></div>
+    <button class="icone" data-acao="telaCheia" title="Abrir em tela cheia">⤢</button>
+  </header>
+  <nav class="abas" role="tablist">
+    <button role="tab" data-aba="triagem" class="ativa">Triagem</button>
+    <button role="tab" data-aba="mapa">Mapa</button>
+    <button role="tab" data-aba="minuta">Minuta</button>
+    <button role="tab" data-aba="modelos">Modelos</button>
+    <button role="tab" data-aba="config" title="Configurações">Config.</button>
+  </nav>
+
+  <main>
+    <!-- TRIAGEM -->
+    <section id="aba-triagem" class="aba ativa">
+      <div class="caixa">
+        <div class="linha">
+          <button class="primario" data-acao="lerTela">Ler conclusos desta tela</button>
+          <label class="check"><input type="checkbox" id="todasPaginas" checked> todas as páginas</label>
+        </div>
+        <div class="linha">
+          <label class="botao secundario">Importar CSV do Painel Gerencial<input type="file" id="arquivoCSV" accept=".csv,.txt" hidden></label>
+          <label class="check"><input type="checkbox" id="prioridadesPrimeiro"> prioridades legais primeiro</label>
+        </div>
+        <p class="dica">Abra no PJe a tarefa de conclusos (ou o Painel do usuário) e clique em <b>Ler</b>. Os mais antigos vêm primeiro.</p>
+      </div>
+      <div id="resumoTriagem" class="resumo"></div>
+      <div class="linha filtros">
+        <input type="search" id="filtroTriagem" placeholder="Filtrar (número, classe, assunto, etiqueta...)">
+        <select id="filtroAto"><option value="">Todos os atos</option></select>
+      </div>
+      <div id="listaTriagem" class="lista"></div>
+      <div class="rodape" id="rodapeTriagem" hidden>
+        <button class="primario" data-acao="enviarMapa">Enviar ao mapa</button>
+        <button data-acao="filaDownload" title="Abre cada processo em segundo plano e baixa os autos para a pasta do dia">Baixar autos</button>
+        <button data-acao="exportarTriagem">CSV</button>
+      </div>
+    </section>
+
+    <!-- MAPA -->
+    <section id="aba-mapa" class="aba">
+      <div class="linha">
+        <select id="visaoMapa">
+          <option value="responsavel">Por responsável</option>
+          <option value="etapa">Por etapa</option>
+          <option value="ato">Por ato</option>
+        </select>
+        <input type="search" id="filtroMapa" placeholder="Filtrar">
+      </div>
+      <div id="resumoMapa" class="resumo"></div>
+      <div id="quadro" class="quadro"></div>
+      <div class="rodape">
+        <button data-acao="exportarMapa">CSV</button>
+        <button data-acao="backupMapa">Salvar cópia</button>
+        <label class="botao">Restaurar<input type="file" id="arquivoMapa" accept=".json" hidden></label>
+        <button class="perigo" data-acao="limparAssinados">Tirar assinados</button>
+      </div>
+    </section>
+
+    <!-- MINUTA -->
+    <section id="aba-minuta" class="aba">
+      <div class="caixa">
+        <label>Processo
+          <input id="minutaNumero" list="listaNumeros" placeholder="0000000-00.0000.0.00.0000">
+          <datalist id="listaNumeros"></datalist>
+        </label>
+        <div id="minutaInfo" class="dica"></div>
+      </div>
+
+      <div class="caixa">
+        <h3>1. Peças dos autos</h3>
+        <div class="linha">
+          <button data-acao="lerDocumentos" title="Com os autos digitais abertos no PJe">Ler da tela do processo</button>
+          <label class="botao">Abrir PDF dos autos<input type="file" id="arquivoPDF" accept="application/pdf" hidden></label>
+          <button data-acao="baixarAutos" title="Aciona o download do PJe e salva na pasta do dia">Baixar autos</button>
+        </div>
+        <div id="progressoPecas" class="dica"></div>
+        <div id="listaPecas" class="pecas"></div>
+        <div id="totalPecas" class="dica"></div>
+      </div>
+
+      <div class="caixa">
+        <h3>2. Modelo e orientação</h3>
+        <label>Modelo <select id="minutaModelo"></select></label>
+        <label>Orientação para a IA (opcional)
+          <textarea id="minutaExtras" rows="3" placeholder="Ex.: julgar procedente em parte; negar o dano moral; deferir a liminar."></textarea>
+        </label>
+        <div class="linha">
+          <select id="minutaModo" title="Como gerar">
+            <option value="">Modo das configurações</option>
+            <option value="assistido">Assistido (Claude/Gemini institucional)</option>
+            <option value="claude">API do Claude</option>
+            <option value="gemini">API do Gemini</option>
+            <option value="modelo">Só o modelo (sem IA)</option>
+          </select>
+          <button class="primario" data-acao="gerar">Gerar pré-minuta</button>
+          <button data-acao="parar" hidden id="botaoParar">Parar</button>
+        </div>
+        <div id="assistido" class="assistido" hidden>
+          <p>O pedido foi copiado e o assistente foi aberto numa aba. <b>Cole lá (Ctrl+V)</b>, envie, copie a resposta e cole aqui:</p>
+          <textarea id="respostaAssistente" rows="5" placeholder="Cole aqui a resposta do assistente"></textarea>
+          <div class="linha"><button class="primario" data-acao="usarResposta">Usar esta resposta</button><button data-acao="copiarPedido">Copiar pedido de novo</button></div>
+        </div>
+      </div>
+
+      <div class="caixa">
+        <h3>3. Pré-minuta <span id="usoTokens" class="dica"></span></h3>
+        <div class="linha">
+          <label class="check"><input type="checkbox" id="verPrevia" checked> prévia formatada</label>
+        </div>
+        <div id="previa" class="previa" contenteditable="false"></div>
+        <textarea id="textoMinuta" rows="16" hidden></textarea>
+        <div class="linha acoes">
+          <button class="primario" data-acao="baixarDocx">Baixar .docx</button>
+          <button data-acao="copiarFormatado">Copiar formatado</button>
+          <button data-acao="inserirPJe">Inserir no editor do PJe</button>
+          <button data-acao="marcarMinutado">Marcar como minutado</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELOS -->
+    <section id="aba-modelos" class="aba">
+      <div class="linha">
+        <button class="primario" data-acao="novoModelo">Novo modelo</button>
+        <label class="botao">Importar<input type="file" id="arquivoModelos" accept=".json" hidden></label>
+        <button data-acao="exportarModelos">Exportar</button>
+      </div>
+      <div id="listaModelos" class="lista"></div>
+      <div id="editorModelo" class="caixa" hidden>
+        <label>Nome <input id="mNome"></label>
+        <div class="linha">
+          <label>Ato
+            <select id="mAto"><option>Despacho</option><option>Decisão</option><option>Sentença</option><option>Triagem</option><option>Outros</option></select>
+          </label>
+          <label class="cresce">Palavras-gatilho (vírgula) <input id="mGatilhos" placeholder="acordo, homologação"></label>
+        </div>
+        <label>Texto do modelo
+          <textarea id="mTexto" rows="14" placeholder="# SENTENÇA&#10;&#10;## I – RELATÓRIO&#10;&#10;[[IA: relatório]]"></textarea>
+        </label>
+        <p class="dica">Campos automáticos: {{numero}} {{classe}} {{assunto}} {{autor}} {{reu}} {{juiz}} {{cargo}} {{orgao}} {{cidade}} {{data}}. Trechos para a IA: [[IA: o que redigir]]. Use "# " no nome do ato, "## " em títulos e "> " em citações.</p>
+        <label>Instruções para a IA (teses do gabinete, regras de decisão, precedentes já conferidos)
+          <textarea id="mInstrucoes" rows="6"></textarea>
+        </label>
+        <div class="linha"><button class="primario" data-acao="salvarModelo">Salvar</button><button data-acao="fecharModelo">Fechar</button><button class="perigo" data-acao="apagarModelo">Apagar</button></div>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="aba-config" class="aba">
+      <form id="formConfig" class="caixa">
+        <h3>Gabinete</h3>
+        <label>Magistrado(a) <input name="gabinete.juiz"></label>
+        <label>Cargo <input name="gabinete.cargo"></label>
+        <label>Juízo <input name="gabinete.orgao" placeholder="Vara Única de ..."></label>
+        <div class="linha">
+          <label class="cresce">Cidade/UF <input name="gabinete.cidade" placeholder="Cidade/ES"></label>
+          <label>Tribunal <input name="gabinete.tribunal" size="6"></label>
+        </div>
+
+        <h3>Equipe e distribuição</h3>
+        <label>Equipe (separada por vírgula) <input name="equipe" placeholder="ANA, JOÃO, MARIA"></label>
+        <label class="check"><input type="checkbox" name="rodizio"> quem não cair em nenhuma regra vai em rodízio</label>
+        <label>Rodízio só entre (vazio = toda a equipe) <input name="rodizioEntre"></label>
+        <div id="regras"></div>
+        <button type="button" data-acao="novaRegra">+ regra</button>
+        <p class="dica">As regras valem em ordem: a primeira que casar define o responsável. Etiqueta do PJe com o nome de alguém da equipe sempre vence.</p>
+        <label>Tarefa do PJe → ato (uma por linha: termo = ato)
+          <textarea name="atos" rows="5"></textarea>
+        </label>
+        <div class="linha">
+          <label>Alerta (dias) <input name="diasAlerta" type="number" min="1"></label>
+          <label class="cresce">Pasta em Downloads <input name="pasta"></label>
+        </div>
+
+        <h3>Inteligência artificial</h3>
+        <label>Modo padrão
+          <select name="ia.modo">
+            <option value="assistido">Assistido – cola no Claude/Gemini institucional (sem chave)</option>
+            <option value="claude">API do Claude</option>
+            <option value="gemini">API do Gemini</option>
+            <option value="modelo">Só modelo (sem IA)</option>
+          </select>
+        </label>
+        <label>Endereço do assistente (modo assistido) <input name="ia.assistente"></label>
+        <div class="linha">
+          <label class="cresce">Chave da API do Claude <input name="ia.claudeChave" type="password" autocomplete="off"></label>
+          <label>Modelo
+            <select name="ia.claudeModelo">
+              <option value="claude-opus-5-5">Opus 5.5 (melhor)</option>
+              <option value="claude-sonnet-5-5">Sonnet 5.5 (mais barato)</option>
+              <option value="claude-haiku-5-5">Haiku 5.5 (triagem)</option>
+            </select>
+          </label>
+          <label>Esforço
+            <select name="ia.claudeEsforco"><option>low</option><option>medium</option><option>high</option></select>
+          </label>
+        </div>
+        <div class="linha">
+          <label class="cresce">Chave da API do Gemini <input name="ia.geminiChave" type="password" autocomplete="off"></label>
+          <label>Modelo <input name="ia.geminiModelo" size="16"></label>
+        </div>
+        <div class="linha">
+          <label>Máx. caracteres enviados <input name="ia.limiteCaracteres" type="number" step="1000"></label>
+          <label>Máx. por peça <input name="ia.limitePorPeca" type="number" step="1000"></label>
+        </div>
+        <p class="dica">As chaves ficam só neste computador. No modo assistido nada sai pela extensão. Atenção: planos gratuitos de API podem usar os dados para treino; use chave institucional para processos reais.</p>
+
+        <h3>Formatação</h3>
+        <div class="linha">
+          <label class="cresce">Fonte <input name="formatacao.fonte"></label>
+          <label>Corpo <input name="formatacao.tamanho" type="number" min="8" max="20"></label>
+          <label>Título <input name="formatacao.tamanhoTitulo" type="number" min="10" max="40"></label>
+        </div>
+        <div class="linha">
+          <label>Recuo 1ª linha (cm) <input name="formatacao.recuoPrimeiraLinhaCm" type="number" step="0.5"></label>
+          <label>Citação (cm) <input name="formatacao.recuoCitacaoCm" type="number" step="0.5"></label>
+          <label>Entrelinha <input name="formatacao.entrelinha" type="number" step="0.5"></label>
+        </div>
+
+        <h3>Leitura das telas (avançado)</h3>
+        <label>Seletor CSS da linha de processo <input name="seletores.linha" placeholder="automático"></label>
+        <label>Seletor CSS das etiquetas <input name="seletores.etiquetas" placeholder="automático"></label>
+
+        <div class="linha acoes">
+          <button class="primario" type="submit">Salvar configurações</button>
+        </div>
+      </form>
+      <div class="caixa">
+        <h3>Ferramentas</h3>
+        <div class="linha">
+          <button data-acao="diagnostico" title="Gera um arquivo com a estrutura da tela (sem dados pessoais) para ajustar a leitura">Diagnóstico da tela</button>
+          <button data-acao="backupTudo">Exportar tudo</button>
+          <label class="botao">Importar perfil<input type="file" id="arquivoPerfil" accept=".json" hidden></label>
+        </div>
+        <p class="dica">"Importar perfil" aceita o pacote do gabinete (configuração, regras e modelos) em JSON.</p>
+      </div>
+    </section>
+  </main>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>
