@@ -32,7 +32,21 @@
           <label class="botao secundario">Importar CSV do Painel Gerencial<input type="file" id="arquivoCSV" accept=".csv,.txt" hidden></label>
           <label class="check"><input type="checkbox" id="prioridadesPrimeiro"> prioridades legais primeiro</label>
         </div>
-        <p class="dica">Abra no PJe a tarefa de conclusos (ou o Painel do usuário) e clique em <b>Ler</b>. Os mais antigos vêm primeiro.</p>
+        <p class="dica">Abra no PJe o <b>Painel do usuário</b> (ou uma tarefa) e clique em <b>Ler</b>. Os mais antigos vêm primeiro.</p>
+      </div>
+      <div class="caixa" id="tarefasPJe" hidden>
+        <h3>Tarefas do PJe</h3>
+        <p class="dica">Marque as tarefas do gabinete. A extensão abre cada uma no PJe e lê os processos.</p>
+        <div class="linha">
+          <button type="button" data-acao="marcarTarefas" data-quais="g">Só [G]</button>
+          <button type="button" data-acao="marcarTarefas" data-quais="todas">Todas</button>
+          <button type="button" data-acao="marcarTarefas" data-quais="nenhuma">Nenhuma</button>
+        </div>
+        <div id="listaTarefas" class="listaTarefas"></div>
+        <div class="linha acoes">
+          <button class="primario" data-acao="lerTarefas">Ler processos das tarefas marcadas</button>
+          <button type="button" data-acao="fecharTarefas">Fechar</button>
+        </div>
       </div>
       <div id="resumoTriagem" class="resumo"></div>
       <div class="linha filtros">

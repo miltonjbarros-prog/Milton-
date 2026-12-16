@@ -155,7 +155,10 @@
       } catch (e) { /* ignora seletor inválido */ }
     }
     if (!vistos.size) {
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      // Só texto visível: ignora scripts, estilos e modelos ocultos.
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA)$/.test(n.parentElement?.tagName || '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      });
       let node;
       while ((node = walker.nextNode())) {
         const v = node.nodeValue;
@@ -188,6 +191,54 @@
     const el = clicavelPorTexto(/pr[óo]xim|next|seguinte|»|›|chevron_right|fa-angle-right|fa-chevron-right/i);
     if (el) { el.click(); return true; }
     return false;
+  }
+
+  // ---------- Painel do usuário: lista de tarefas ("Minhas tarefas") ----------
+  const textoProprio = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ').replace(/\s+/g, ' ').trim();
+  let abriuTarefa = false;
+  const RE_TAREFA = /^\[[A-Z]{1,3}\]\s*\S.{2,150}$/;
+
+  function elementosDeTarefa() {
+    const achados = [];
+    for (const el of document.querySelectorAll('a, span, div, li, td, p, strong, b, label')) {
+      const t = textoProprio(el);
+      if (RE_TAREFA.test(t) && !CNJ1.test(t)) achados.push({ el, nome: t });
+    }
+    return achados;
+  }
+
+  /** Quantidade de processos da tarefa: o número inteiro sozinho na mesma linha do painel. */
+  function quantidadeDaTarefa(el) {
+    let row = el;
+    for (let k = 0; k < 6 && row.parentElement; k++) {
+      row = row.parentElement;
+      const linhas = (row.innerText || '').split('\n').map((s) => s.trim()).filter(Boolean);
+      const nomes = linhas.filter((l) => RE_TAREFA.test(l));
+      if (nomes.length > 1) break; // subiu demais: pegou outra tarefa
+      const n = linhas.find((l) => /^\d{1,5}$/.test(l));
+      if (n) return Number(n);
+    }
+    return null;
+  }
+
+  function listarTarefas() {
+    const vistas = new Map();
+    for (const { el, nome } of elementosDeTarefa()) {
+      if (vistas.has(nome)) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) continue; // oculto
+      vistas.set(nome, { nome, qtd: quantidadeDaTarefa(el) });
+    }
+    return [...vistas.values()];
+  }
+
+  function abrirTarefa(nome) {
+    const alvo = elementosDeTarefa().find((x) => x.nome === nome);
+    if (!alvo) return false;
+    const el = alvo.el.closest('a, button, [role="button"], [role="link"], [ng-click], [onclick]') || alvo.el;
+    el.scrollIntoView({ block: 'center' });
+    for (const tipo of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window }));
+    return true;
   }
 
   function listarDocumentos() {
@@ -293,6 +344,25 @@
           case 'inserirTexto':
             if (inserirNoEditor(msg.html)) responder('ok', { req });
             break;
+          case 'listarTarefas': {
+            const tarefas = listarTarefas();
+            if (tarefas.length) responder('tarefas', { req, tarefas });
+            break;
+          }
+          case 'abrirTarefa':
+            if (abrirTarefa(msg.nome)) { abriuTarefa = true; responder('ok', { req }); }
+            break;
+          case 'voltar':
+            // Só o quadro que abriu a tarefa volta (o histórico é compartilhado entre os quadros).
+            if (abriuTarefa) { abriuTarefa = false; history.back(); responder('ok', { req }); }
+            break;
+          case 'ping': {
+            // Resumo para o painel explicar por que não achou processos (sem dados pessoais).
+            const txt = document.body ? document.body.innerText || '' : '';
+            const quadros = [...document.querySelectorAll('iframe, frame')].map((f) => { try { return new URL(f.src, location.href).host; } catch { return ''; } }).filter(Boolean);
+            responder('pong', { req, host: location.host, numeros: (txt.match(CNJ) || []).length, quadros, top: window === window.top });
+            break;
+          }
           case 'diagnostico':
             responder('diagnostico', { req, ...diagnostico() });
             break;

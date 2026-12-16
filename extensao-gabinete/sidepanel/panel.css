@@ -112,3 +112,8 @@ body.cheia .coluna { flex-basis: 260px; }
 .travado { opacity: .65; }
 .revisao { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; margin: 6px 0; }
 .sigilo { color: #8a1c1c; font-weight: 600; }
+
+.listaTarefas { max-height: 320px; overflow: auto; border: 1px solid #e2e6ec; border-radius: 6px; margin: 6px 0; }
+.tarefa { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-bottom: 1px solid #f0f2f5; font-size: 12px; }
+.tarefa span { flex: 1; }
+.tarefa b { color: #1e3a5f; }

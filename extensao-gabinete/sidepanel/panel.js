@@ -119,25 +119,128 @@ function processarLote(itens) {
   renderTriagem();
 }
 
+/** Garante que a extensão está ativa em todos os quadros da aba do PJe (sem precisar de F5). */
+async function prepararAbaPJe() {
+  let pong = await pedirAoPJe('ping', {}, { ms: 900 });
+  if (pong.some((x) => x.tipo === 'pong')) {
+    // Quadros que ainda não responderam (ex.: abertos antes da instalação) recebem o leitor agora.
+    const quadros = new Set(pong.flatMap((x) => x.quadros || []));
+    if (quadros.size <= pong.filter((x) => !x.top).length) return pong;
+  }
+  try {
+    const aba = await abaPJe();
+    await chrome.scripting.executeScript({ target: { tabId: aba.id, allFrames: true }, files: ['content/pje.js'] });
+  } catch (e) { /* quadro de endereço não permitido: o diagnóstico mostra */ }
+  return pedirAoPJe('ping', {}, { ms: 1200 });
+}
+
+function explicarSemProcessos(pong) {
+  const respostas = pong.filter((x) => x.tipo === 'pong');
+  if (!respostas.length) {
+    return 'O EMES GAB não conseguiu acessar a aba do PJe. Clique na aba do PJe, aperte F5 e tente de novo.';
+  }
+  const numeros = respostas.reduce((s, x) => s + (x.numeros || 0), 0);
+  const lidos = new Set(respostas.map((x) => x.host));
+  const fora = [...new Set(respostas.flatMap((x) => x.quadros || []))].filter((h) => h && !lidos.has(h) && !/\.(jus\.br|cnj\.cloud)$/i.test(h));
+  if (!numeros && fora.length) {
+    return `A lista parece estar num quadro de outro endereço (${fora.slice(0, 2).join(', ')}), que a extensão ainda não lê. Gere o "Diagnóstico da tela" (Config.) e envie o arquivo para ajuste.`;
+  }
+  if (!numeros) {
+    return 'Não há números de processo visíveis nesta tela. No PJe, clique no nome da tarefa (ex.: "Minutar sentença") para abrir a lista de processos e tente de novo.';
+  }
+  return `Vejo ${numeros} números de processo na tela, mas não consegui montar a lista. Gere o "Diagnóstico da tela" (Config.) e envie o arquivo para ajuste; enquanto isso, use "Importar CSV".`;
+}
+
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Lê a lista de processos visível (e as páginas seguintes, se marcado). */
+async function lerPaginas(botao, prefixo = '', todos = new Map(), tarefa = '') {
+  for (let pagina = 1; pagina <= 40; pagina++) {
+    botao.textContent = `${prefixo}Lendo página ${pagina}...`;
+    const resp = await pedirAoPJe('lerLista');
+    let novos = 0;
+    for (const r of resp.filter((x) => x.tipo === 'lista')) {
+      for (const it of r.itens) {
+        if (todos.has(it.numero)) continue;
+        if (tarefa && !it.tarefa) it.tarefa = tarefa;
+        todos.set(it.numero, it); novos++;
+      }
+    }
+    if (!$('#todasPaginas').checked || !novos) break;
+    const prox = await pedirAoPJe('proximaPagina', {}, { primeira: true, ms: 1500 });
+    if (!prox.some((x) => x.tipo === 'ok')) break;
+    await espera(2500);
+  }
+  return todos;
+}
+
+// Tarefas que costumam ser do gabinete (minutar, conclusos, decidir...).
+const RE_TAREFA_GAB = /minutar|conclus|julgar|decis|despach|senten|ato judicial|analisar|elaborar/i;
+
+function mostrarTarefas(tarefas) {
+  E.tarefas = tarefas;
+  $('#listaTarefas').innerHTML = tarefas.map((t, i) => {
+    const marcar = /^\[G\]/i.test(t.nome) && RE_TAREFA_GAB.test(t.nome) && t.qtd !== 0;
+    return `<label class="tarefa"><input type="checkbox" data-tarefa="${i}" ${marcar ? 'checked' : ''}><span>${esc(t.nome)}</span><b>${t.qtd ?? ''}</b></label>`;
+  }).join('');
+  $('#tarefasPJe').hidden = false;
+  const soma = tarefas.reduce((s, t) => s + (t.qtd || 0), 0);
+  aviso(`Você está no painel de tarefas (${tarefas.length} tarefas, ${soma} processos). Marque as do gabinete e clique em "Ler processos das tarefas marcadas".`, false, 12000);
+}
+
+async function lerTarefas() {
+  const marcadas = $$('#listaTarefas [data-tarefa]').filter((c) => c.checked).map((c) => E.tarefas[Number(c.dataset.tarefa)]);
+  if (!marcadas.length) return aviso('Marque ao menos uma tarefa.', true);
+  const botao = document.querySelector('[data-acao="lerTarefas"]');
+  botao.disabled = true;
+  const todos = new Map();
+  const falhas = [];
+  try {
+    for (let k = 0; k < marcadas.length; k++) {
+      const t = marcadas[k];
+      const prefixo = `Tarefa ${k + 1}/${marcadas.length}: `;
+      botao.textContent = prefixo + 'abrindo...';
+      let ok = (await pedirAoPJe('abrirTarefa', { nome: t.nome }, { primeira: true, ms: 2000 })).some((x) => x.tipo === 'ok');
+      if (!ok) { // a lista de tarefas não está à vista: volta ao painel e tenta de novo
+        await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 });
+        await espera(3000);
+        ok = (await pedirAoPJe('abrirTarefa', { nome: t.nome }, { primeira: true, ms: 2000 })).some((x) => x.tipo === 'ok');
+      }
+      if (!ok) { falhas.push(t.nome); continue; }
+      // espera a lista de processos aparecer (até ~12 s)
+      let antes = todos.size;
+      for (let i = 0; i < 8; i++) {
+        await espera(1500);
+        const r = await pedirAoPJe('lerLista', {}, { ms: 1200 });
+        if (r.some((x) => x.tipo === 'lista')) break;
+      }
+      await lerPaginas(botao, prefixo, todos, t.nome.replace(/\s+/g, ' '));
+      if (todos.size === antes) falhas.push(t.nome);
+      await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 });
+      await espera(3000);
+    }
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Ler processos das tarefas marcadas';
+  }
+  if (!todos.size) return aviso('Abri as tarefas, mas não consegui ler os processos. Gere o "Diagnóstico da tela" (Config.) com uma tarefa aberta no PJe e envie o arquivo.', true, 15000);
+  processarLote([...todos.values()]);
+  $('#tarefasPJe').hidden = true;
+  aviso(`${todos.size} processos lidos de ${marcadas.length - falhas.length} tarefas.` + (falhas.length ? ` Sem leitura: ${falhas.slice(0, 3).join('; ')}.` : ''), !!falhas.length, 12000);
+}
+
 async function lerTela() {
   const botao = document.querySelector('[data-acao="lerTela"]');
   botao.disabled = true;
   try {
-    const todos = new Map();
-    for (let pagina = 1; pagina <= 40; pagina++) {
-      botao.textContent = `Lendo página ${pagina}...`;
-      const resp = await pedirAoPJe('lerLista');
-      let novos = 0;
-      for (const r of resp.filter((x) => x.tipo === 'lista')) {
-        for (const it of r.itens) if (!todos.has(it.numero)) { todos.set(it.numero, it); novos++; }
-      }
-      if (!$('#todasPaginas').checked || !novos) break;
-      const prox = await pedirAoPJe('proximaPagina', {}, { primeira: true, ms: 1500 });
-      if (!prox.some((x) => x.tipo === 'ok')) break;
-      await new Promise((r) => setTimeout(r, 2500));
-    }
+    botao.textContent = 'Conectando ao PJe...';
+    const pong = await prepararAbaPJe();
+    const todos = await lerPaginas(botao);
     if (!todos.size) {
-      aviso('Não encontrei processos nesta tela. Abra a lista de conclusos no PJe (ou use "Importar CSV"). Se a tela estiver aberta, gere o "Diagnóstico da tela" nas Configurações.', true, 9000);
+      // Painel do usuário: em vez de processos, a tela mostra as tarefas.
+      const t = (await pedirAoPJe('listarTarefas')).filter((x) => x.tipo === 'tarefas').flatMap((x) => x.tarefas);
+      if (t.length) { mostrarTarefas(t); return; }
+      aviso(explicarSemProcessos(await pedirAoPJe('ping', {}, { ms: 900 }).then((p) => (p.length ? p : pong))), true, 15000);
       return;
     }
     processarLote([...todos.values()]);
@@ -859,6 +962,15 @@ function aplicarUnidade() {
 const ACOES = {
   telaCheia: () => chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/panel.html?cheia=1') }),
   lerTela,
+  lerTarefas,
+  fecharTarefas: () => { $('#tarefasPJe').hidden = true; },
+  marcarTarefas: (el) => {
+    const q = el.dataset.quais;
+    $$('#listaTarefas [data-tarefa]').forEach((c) => {
+      const t = E.tarefas[Number(c.dataset.tarefa)];
+      c.checked = q === 'todas' || (q === 'g' && /^\[G\]/i.test(t.nome));
+    });
+  },
   enviarMapa: enviarAoMapa,
   filaDownload,
   exportarTriagem: () => baixarArquivo(exportarCSV(E.triagem), `${nomeSeguro(E.config.pasta)}/${hojeISO()}/triagem ${hojeISO()}.csv`, 'text/csv'),

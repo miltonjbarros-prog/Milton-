@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "EMES GAB",
   "short_name": "EMES GAB",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Triagem dos conclusos, mapa do gabinete e pré-minutas com IA para quem trabalha no PJe.",
   "icons": {
     "16": "icons/icon16.png",
@@ -30,10 +30,12 @@
     "sidePanel",
     "downloads",
     "clipboardWrite",
-    "clipboardRead"
+    "clipboardRead",
+    "scripting"
   ],
   "host_permissions": [
     "https://*.jus.br/*",
+    "https://*.cnj.cloud/*",
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*"
   ],
@@ -45,7 +47,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://*.jus.br/*"],
+      "matches": ["https://*.jus.br/*", "https://*.cnj.cloud/*"],
       "js": ["content/pje.js"],
       "all_frames": true,
       "run_at": "document_idle"
