@@ -7,6 +7,7 @@ export const CONFIG_PADRAO = {
     orgao: '',            // ex.: "Vara Única de ..."
     cidade: '',           // ex.: "Bom Jesus do Norte/ES"
     tribunal: '',         // ex.: "TJES"
+    instancia: '1grau',   // 1grau | jec | 2grau | turma
   },
   equipe: [],             // nomes, ex.: ["ANA", "JOÃO"]
   // Regras de distribuição, aplicadas em ordem. A primeira que casar define o responsável.
@@ -40,6 +41,12 @@ export const CONFIG_PADRAO = {
     limitePorPeca: 14000,
     maxImagens: 30,                      // páginas digitalizadas enviadas como imagem à IA
     confiarCamada: false,                // usar o texto embutido em páginas escaneadas (não recomendado)
+  },
+  protecao: {
+    mascarar: true,              // CPF, CNPJ, e-mail, telefone e CEP viram marcadores no pedido à IA
+    bloquearSigilososAPI: false, // processos em segredo de justiça não vão pela API (só assistido/modelo)
+    exigirRevisao: false,        // pedir confirmação de revisão humana antes de inserir/salvar
+    registroUso: true,           // registro local de uso da IA (auditoria)
   },
   formatacao: {
     fonte: 'Times New Roman',
@@ -217,3 +224,255 @@ Publique-se. Registre-se. Intimem-se. Transitada em julgado, arquivem-se.
 - Pontos de atenção [CONFERIR]`,
   },
 ];
+
+// ---------------- tipos de unidade ----------------
+// Cada unidade tem fluxo, atos e modelos próprios. "Aplicar padrão da unidade" (Config.) usa isto.
+export const INSTANCIAS = {
+  '1grau': {
+    nome: '1º grau – Vara',
+    cargo: 'Juiz(a) de Direito',
+    etapas: ['A triar', 'Minutando', 'Revisão', 'Pronto p/ assinar', 'Assinado'],
+    atos: CONFIG_PADRAO.atos,
+    modelos: ['desp-cite-se', 'desp-manifestacao', 'dec-saneamento', 'sent-merito', 'sent-homologa-acordo', 'sent-desistencia', 'triagem-resumo'],
+  },
+  jec: {
+    nome: '1º grau – Juizado Especial',
+    cargo: 'Juiz(a) de Direito',
+    etapas: ['A triar', 'Minutando', 'Revisão', 'Pronto p/ assinar', 'Assinado'],
+    atos: CONFIG_PADRAO.atos,
+    modelos: ['sent-jec', 'sent-homologa-acordo', 'sent-desistencia', 'desp-manifestacao', 'triagem-resumo'],
+  },
+  '2grau': {
+    nome: '2º grau – Gabinete de Desembargador(a)',
+    cargo: 'Desembargador(a) Relator(a)',
+    etapas: ['A triar', 'Minutando', 'Revisão', 'Revisão do(a) Relator(a)', 'Pauta / sessão', 'Concluído'],
+    atos: [
+      { termo: 'urgência', ato: 'Urgência' },
+      { termo: 'efeito suspensivo', ato: 'Decisão liminar' },
+      { termo: 'tutela recursal', ato: 'Decisão liminar' },
+      { termo: 'liminar', ato: 'Decisão liminar' },
+      { termo: 'monocrática', ato: 'Decisão monocrática' },
+      { termo: 'embargos de declaração', ato: 'Voto' },
+      { termo: 'voto', ato: 'Voto' },
+      { termo: 'relatório', ato: 'Voto' },
+      { termo: 'julgamento', ato: 'Voto' },
+      { termo: 'pauta', ato: 'Pauta' },
+      { termo: 'despacho', ato: 'Despacho' },
+      { termo: 'decisão', ato: 'Decisão monocrática' },
+    ],
+    modelos: ['voto-recurso', 'ementa-cnj', 'dec-monocratica', 'dec-liminar-recursal', 'voto-embargos', 'desp-manifestacao', 'triagem-resumo'],
+  },
+  turma: {
+    nome: 'Turma Recursal',
+    cargo: 'Juiz(a) Relator(a)',
+    etapas: ['A triar', 'Minutando', 'Revisão', 'Pauta / sessão', 'Concluído'],
+    atos: [
+      { termo: 'urgência', ato: 'Urgência' },
+      { termo: 'embargos de declaração', ato: 'Voto' },
+      { termo: 'voto', ato: 'Voto' },
+      { termo: 'julgamento', ato: 'Voto' },
+      { termo: 'pauta', ato: 'Pauta' },
+      { termo: 'monocrática', ato: 'Decisão monocrática' },
+      { termo: 'despacho', ato: 'Despacho' },
+    ],
+    modelos: ['voto-turma', 'voto-embargos', 'dec-monocratica', 'desp-manifestacao', 'triagem-resumo'],
+  },
+};
+
+const FECHO = `{{cidade}}, data da assinatura eletrônica.
+
+{{juiz}}
+{{cargo}}`;
+
+MODELOS_PADRAO.push(
+  {
+    id: 'sent-jec',
+    nome: 'Juizado – sentença (art. 38 da Lei 9.099/95)',
+    ato: 'Sentença',
+    instancia: 'jec',
+    gatilhos: ['juizado', 'jec', 'procedimento do juizado'],
+    texto: `# SENTENÇA
+
+Dispensado o relatório, nos termos do art. 38 da Lei nº 9.099/95.
+
+## FUNDAMENTAÇÃO
+
+[[IA: preliminares, se houver; depois o mérito, com os fatos provados e os IDs das provas]]
+
+## DISPOSITIVO
+
+Ante o exposto, [[IA: JULGO PROCEDENTE / IMPROCEDENTE / PARCIALMENTE PROCEDENTE o pedido, com resolução do mérito (art. 487, I, do CPC), especificando condenações, correção monetária e juros]].
+
+Sem custas e honorários advocatícios nesta instância (art. 55 da Lei nº 9.099/95).
+
+Publique-se. Registre-se. Intimem-se.
+
+${FECHO}`,
+    instrucoes: 'Rito sumaríssimo: linguagem objetiva. Não há condenação em custas e honorários em 1º grau, salvo litigância de má-fé.',
+  },
+  {
+    id: 'voto-recurso',
+    nome: '2º grau – voto em recurso (apelação/agravo)',
+    ato: 'Voto',
+    instancia: '2grau',
+    gatilhos: ['apelação', 'agravo', 'recurso', 'voto'],
+    texto: `# VOTO
+
+## RELATÓRIO
+
+[[IA: recurso, recorrente e recorrido, sentença/decisão recorrida (ID) e o que decidiu; razões recursais (ID); contrarrazões (ID); parecer ministerial, se houver]]
+
+É o relatório.
+
+## ADMISSIBILIDADE
+
+[[IA: tempestividade, preparo ou gratuidade, cabimento e interesse. Conclua: "Presentes os pressupostos de admissibilidade, conheço do recurso." ou aponte o óbice]]
+
+## PRELIMINARES
+
+[[IA: só se houver; senão, omita este título]]
+
+## MÉRITO
+
+[[IA: questões devolvidas, uma a uma, com as provas (IDs) e a fundamentação]]
+
+## DISPOSITIVO
+
+Ante o exposto, CONHEÇO do recurso e [[IA: DOU PROVIMENTO / NEGO PROVIMENTO / DOU PARCIAL PROVIMENTO]] [[IA: para ...]].
+
+[[IA: honorários recursais (art. 85, § 11, do CPC), se cabíveis]]
+
+É como voto.
+
+${FECHO}`,
+    instrucoes: 'Respeite o efeito devolutivo (art. 1.013 do CPC): só aprecie o que foi impugnado, salvo matéria de ordem pública. Não invente precedentes; se citar, marque [CONFERIR].',
+  },
+  {
+    id: 'ementa-cnj',
+    nome: '2º grau – ementa (padrão da Recomendação CNJ 154/2024)',
+    ato: 'Ementa',
+    instancia: '2grau',
+    gatilhos: ['ementa'],
+    texto: `EMENTA: [[IA: RAMO DO DIREITO. CLASSE. TEMA EM CAIXA ALTA. RESULTADO.]]
+
+I. CASO EM EXAME
+
+1. [[IA: recurso, decisão recorrida e pedido, em até 3 frases]]
+
+II. QUESTÃO EM DISCUSSÃO
+
+2. [[IA: "A questão em discussão consiste em saber se..."]]
+
+III. RAZÕES DE DECIDIR
+
+3. [[IA: fundamentos determinantes, um por item numerado]]
+
+IV. DISPOSITIVO E TESE
+
+[[IA: número]]. [[IA: Recurso provido / desprovido / parcialmente provido.]]
+
+Tese de julgamento: [[IA: enunciado objetivo, se houver tese]].
+
+Dispositivos relevantes citados: [[IA: lista]].
+Jurisprudência relevante citada: [[IA: lista, cada item marcado [CONFERIR]]].`,
+    instrucoes: 'Produza só a ementa, a partir do voto marcado nas peças ou da orientação. Frases curtas, sem adjetivos.',
+  },
+  {
+    id: 'dec-monocratica',
+    nome: '2º grau – decisão monocrática (art. 932 do CPC)',
+    ato: 'Decisão monocrática',
+    instancia: '2grau',
+    gatilhos: ['monocrática', 'não conheço', '932'],
+    texto: `# DECISÃO MONOCRÁTICA
+
+[[IA: recurso, partes e decisão recorrida (ID), em síntese]]
+
+É o relatório. Decido.
+
+[[IA: fundamento do julgamento monocrático (art. 932, III, IV ou V, do CPC): inadmissibilidade, prejudicialidade ou súmula/tese vinculante aplicável, indicando qual]]
+
+[[IA: fundamentação]]
+
+Ante o exposto, com fundamento no art. 932, [[IA: inciso]], do CPC, [[IA: NÃO CONHEÇO do recurso / NEGO PROVIMENTO / DOU PROVIMENTO]].
+
+[[IA: honorários recursais, se cabíveis]]
+
+Intimem-se. Preclusas as vias impugnativas, remetam-se os autos à origem.
+
+${FECHO}`,
+    instrucoes: 'Antes de não conhecer por vício sanável, verifique se foi dada a oportunidade do art. 932, parágrafo único, do CPC; se não, sinalize [CONFERIR]. Provimento monocrático (inciso V) exige contrarrazões.',
+  },
+  {
+    id: 'dec-liminar-recursal',
+    nome: '2º grau – efeito suspensivo / tutela recursal (art. 1.019, I, do CPC)',
+    ato: 'Decisão liminar',
+    instancia: '2grau',
+    gatilhos: ['efeito suspensivo', 'tutela recursal', 'antecipação da tutela recursal', 'liminar'],
+    texto: `# DECISÃO
+
+[[IA: agravo de instrumento/recurso, partes, decisão agravada (ID) e pedido liminar]]
+
+É o relatório. Decido.
+
+[[IA: probabilidade do direito e risco de dano grave, de difícil ou impossível reparação (art. 995, parágrafo único, e art. 1.019, I, do CPC), com base nos documentos (IDs)]]
+
+Ante o exposto, [[IA: DEFIRO / INDEFIRO]] o pedido de [[IA: efeito suspensivo / antecipação da tutela recursal]].
+
+Comunique-se ao juízo de origem. Intime-se a parte agravada para contrarrazões (art. 1.019, II, do CPC). [[IA: vista ao Ministério Público, se for o caso]].
+
+${FECHO}`,
+    instrucoes: 'Cognição sumária: não antecipe o mérito do recurso além do necessário.',
+  },
+  {
+    id: 'voto-embargos',
+    nome: '2º grau / Turma – voto em embargos de declaração',
+    ato: 'Voto',
+    instancia: '2grau',
+    gatilhos: ['embargos de declaração', 'aclaratórios'],
+    texto: `# VOTO
+
+## RELATÓRIO
+
+[[IA: embargante, acórdão embargado (ID) e vícios alegados (omissão, contradição, obscuridade ou erro material)]]
+
+É o relatório.
+
+## VOTO
+
+Conheço dos embargos, porque tempestivos (art. 1.023 do CPC).
+
+[[IA: analise cada vício alegado à luz do art. 1.022 do CPC. Se o embargante só quer rediscutir o mérito, diga isso]]
+
+Ante o exposto, [[IA: ACOLHO / REJEITO / ACOLHO PARCIALMENTE]] os embargos de declaração[[IA: , com/sem efeitos infringentes]].
+
+É como voto.
+
+${FECHO}`,
+    instrucoes: 'Se houver possível efeito infringente, verifique se a parte contrária foi intimada (art. 1.023, § 2º, do CPC); se não, [CONFERIR].',
+  },
+  {
+    id: 'voto-turma',
+    nome: 'Turma Recursal – voto / súmula de julgamento (art. 46 da Lei 9.099/95)',
+    ato: 'Voto',
+    instancia: 'turma',
+    gatilhos: ['recurso inominado', 'turma recursal'],
+    texto: `# VOTO
+
+[[IA: recurso inominado, recorrente, sentença recorrida (ID) e síntese do pedido recursal]]
+
+Presentes os pressupostos de admissibilidade, conheço do recurso.
+
+[[IA: fundamentação objetiva das questões devolvidas, com as provas (IDs)]]
+
+Ante o exposto, CONHEÇO do recurso e [[IA: DOU / NEGO / DOU PARCIAL]] PROVIMENTO[[IA: para ...]].
+
+[[IA: custas e honorários: recorrente vencido paga custas e honorários de 10% a 20% (art. 55 da Lei nº 9.099/95), observada a gratuidade]]
+
+[[IA: se a sentença for mantida por seus próprios fundamentos, registre que a súmula do julgamento servirá de acórdão (art. 46 da Lei nº 9.099/95)]]
+
+É como voto.
+
+${FECHO}`,
+    instrucoes: 'Linguagem concisa, própria dos Juizados.',
+  },
+);

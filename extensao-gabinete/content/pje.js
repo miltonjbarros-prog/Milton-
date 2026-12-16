@@ -122,6 +122,9 @@
 
     item.prioridades = PRIORIDADES.filter(([, re]) => re.test(t)).map(([n]) => n);
     if (/prioridade|priorit[áa]rio/i.test(t) && !item.prioridades.length) item.prioridades.push('Prioridade');
+    // Segredo de justiça: texto da linha ou ícone/título de sigilo (o PJe usa cadeado com title/alt).
+    item.sigilo = /segredo de justi[çc]a|sigilos[oa]/i.test(t) ||
+      !!row.querySelector('[title*="sigil" i], [title*="segredo" i], [alt*="sigil" i], [alt*="segredo" i], [class*="sigilo" i]');
 
     // Link para abrir os autos, se houver.
     const a = row.querySelector('a[href*="Processo" i], a[href*="autos" i], a[href*="detalhe" i], a[href*="ConsultaProcesso" i]')

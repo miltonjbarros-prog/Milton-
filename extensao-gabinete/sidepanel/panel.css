@@ -107,3 +107,8 @@ body.cheia .coluna { flex-basis: 260px; }
 .coluna.ausente { opacity: .65; }
 .coluna h4 small { font-weight: 400; color: var(--vermelho); }
 .regra span { display: flex; gap: 2px; }
+
+.avisoInst { background: #fff4ce; border-bottom: 1px solid #e5c75b; color: #5c4600; font-size: 12px; padding: 6px 12px; }
+.travado { opacity: .65; }
+.revisao { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; margin: 6px 0; }
+.sigilo { color: #8a1c1c; font-weight: 600; }

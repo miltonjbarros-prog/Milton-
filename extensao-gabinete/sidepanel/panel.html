@@ -18,6 +18,7 @@
     <button role="tab" data-aba="modelos">Modelos</button>
     <button role="tab" data-aba="config" title="Configurações">Config.</button>
   </nav>
+  <div id="avisoInst" class="avisoInst" hidden></div>
 
   <main>
     <!-- TRIAGEM -->
@@ -153,6 +154,7 @@
         </div>
         <div id="previa" class="previa" contenteditable="false"></div>
         <textarea id="textoMinuta" rows="16" hidden></textarea>
+        <label class="revisao" id="caixaRevisao" hidden><input type="checkbox" id="revisado"> <span>Li e revisei esta pré-minuta, conferi os pontos [CONFERIR] e assumo o conteúdo.</span></label>
         <div class="linha acoes">
           <button class="primario" data-acao="baixarDocx">Baixar .docx</button>
           <button data-acao="copiarFormatado">Copiar formatado</button>
@@ -193,6 +195,17 @@
     <section id="aba-config" class="aba">
       <form id="formConfig" class="caixa">
         <h3>Gabinete</h3>
+        <div class="linha">
+          <label class="cresce">Tipo de unidade
+            <select name="gabinete.instancia" id="cfgInstancia">
+              <option value="1grau">1º grau – Vara</option>
+              <option value="jec">1º grau – Juizado Especial</option>
+              <option value="2grau">2º grau – Gabinete de Desembargador(a)</option>
+              <option value="turma">Turma Recursal</option>
+            </select>
+          </label>
+          <button type="button" data-acao="aplicarUnidade" title="Ajusta cargo, colunas do fluxo, atos e modelos ao tipo de unidade">Aplicar padrão da unidade</button>
+        </div>
         <label>Magistrado(a) <input name="gabinete.juiz"></label>
         <label>Cargo <input name="gabinete.cargo"></label>
         <label>Juízo <input name="gabinete.orgao" placeholder="Vara Única de ..."></label>
@@ -247,6 +260,13 @@
         <label class="check"><input type="checkbox" name="ia.confiarCamada"> usar o texto embutido nas páginas escaneadas (não recomendado: costuma ter erros)</label>
         <p class="dica">As chaves ficam só neste computador. No modo assistido nada sai pela extensão. Atenção: planos gratuitos de API podem usar os dados para treino; use chave institucional para processos reais.</p>
 
+        <h3>Proteção de dados e governança</h3>
+        <label class="check"><input type="checkbox" name="protecao.mascarar"> mascarar CPF, CNPJ, e-mail, telefone e CEP no pedido à IA (voltam ao valor real na resposta)</label>
+        <label class="check"><input type="checkbox" name="protecao.bloquearSigilososAPI"> não enviar processos em segredo de justiça pela API (só modo assistido ou modelo)</label>
+        <label class="check"><input type="checkbox" name="protecao.exigirRevisao"> pedir confirmação de revisão humana antes de inserir no PJe ou salvar</label>
+        <label class="check"><input type="checkbox" name="protecao.registroUso"> manter registro de uso da IA neste computador</label>
+        <p class="dica">A IA só faz <b>pré-minutas</b>: a decisão é sempre de quem revisa e assina. A máscara não alcança as imagens de páginas digitalizadas.</p>
+
         <h3>Formatação</h3>
         <div class="linha">
           <label class="cresce">Fonte <input name="formatacao.fonte"></label>
@@ -274,6 +294,11 @@
           <button data-acao="backupTudo">Exportar tudo</button>
           <label class="botao">Importar perfil<input type="file" id="arquivoPerfil" accept=".json" hidden></label>
         </div>
+        <div class="linha">
+          <button data-acao="exportarRegistro">Registro de uso da IA (CSV)</button>
+          <button data-acao="atualizarBiblioteca" id="botaoBiblioteca" hidden>Atualizar modelos do tribunal</button>
+        </div>
+        <p class="dica" id="infoPolitica"></p>
         <p class="dica">"Importar perfil" aceita o pacote do gabinete (configuração, regras e modelos) em JSON.</p>
       </div>
     </section>

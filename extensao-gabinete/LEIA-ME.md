@@ -23,6 +23,16 @@ Painel lateral do Chrome/Edge com três ferramentas para o gabinete:
 
 ## Primeiro uso
 
+**Em qualquer unidade do tribunal:** em **Config. → Tipo de unidade**, escolha:
+- 1º grau – Vara;
+- Juizado Especial;
+- 2º grau – Gabinete de Desembargador(a);
+- Turma Recursal.
+
+Depois clique em **Aplicar padrão da unidade**. Isso ajusta o cargo, as colunas do fluxo, os atos e os modelos.
+
+**No gabinete de Bom Jesus do Norte:**
+
 1. Abra **Config. → Importar perfil** e escolha `modelos/perfil-gabinete-bjn.json`, que está dentro da pasta da extensão. O perfil já traz:
    - a equipe;
    - as regras de distribuição;
@@ -64,6 +74,16 @@ No **Mapa → ⚙ Organização**:
 - **Regras de distribuição:** campo, termos e responsável. Valem na ordem da lista (↑ para subir).
 - **Colunas do fluxo:** as etapas, uma por linha. Os cartões das colunas renomeadas acompanham.
 - **Salvar e redistribuir:** aplica as regras de novo a todos os processos em aberto. Se "manter os cartões movidos à mão" estiver marcado, os ajustes manuais ficam onde estão.
+
+## Proteção de dados e governança
+
+Em **Config. → Proteção de dados e governança**:
+- **Mascarar dados pessoais** (ligado por padrão): CPF, CNPJ, e-mail, telefone e CEP vão para a IA como [CPF-1], [TELEFONE-1] etc. Na resposta, voltam ao valor real. Os nomes das partes ficam, porque a minuta precisa deles.
+- **Segredo de justiça:** o processo sigiloso aparece com 🔒 na triagem. Pela API, a extensão pede confirmação, ou bloqueia o envio, se assim estiver configurado.
+- **Revisão humana:** se ativada, a pré-minuta só vai para o PJe ou para o .docx depois de marcado "Li e revisei".
+- **Registro de uso da IA:** cada geração fica anotada neste computador. Exporte em **Ferramentas → Registro de uso da IA (CSV)**.
+
+Quando a extensão é instalada pelo tribunal, parte dessas opções vem **definida pela STI**. Elas aparecem esmaecidas e não podem ser alteradas. Detalhes em `IMPLANTACAO-TJES.md`.
 
 ## Modos de IA
 
@@ -118,7 +138,7 @@ O PJe muda de layout entre tribunais e versões. Se o botão **Ler** não achar 
 1. Use **Importar CSV do Painel Gerencial**, que funciona sempre.
 2. Gere o **Diagnóstico da tela** em Config. O arquivo traz só a estrutura da página, sem nomes nem números, e serve para ajustar a leitura na próxima versão.
 
-## Limites desta versão (0.2)
+## Limites desta versão (0.3)
 
 - A leitura das telas foi testada numa simulação do PJe, não no PJe real do TJES. O primeiro uso real pode pedir ajustes, que é para isso que serve o diagnóstico.
 - O mapa fica guardado em cada computador. Para passar o mapa a outra pessoa, use **Salvar cópia** e **Restaurar**. A sincronização da equipe fica para uma próxima versão.

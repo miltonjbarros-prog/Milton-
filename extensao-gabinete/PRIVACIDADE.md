@@ -15,6 +15,8 @@
 ## Onde os dados ficam
 
 - **No seu computador:** configurações, modelos, mapa do gabinete e chaves de API ficam no armazenamento local do navegador (`chrome.storage.local`).
+- **Registro de uso da IA:** data, número do processo, modo, modelo e tokens de cada geração, guardados localmente para auditoria. Ele só sai do computador se você o exportar.
+- **Configuração institucional:** se o tribunal gerencia a extensão, ela lê a política definida pela TI (`chrome.storage.managed`). Chaves recebidas por política não são gravadas no armazenamento local.
 - **Na sua pasta de Downloads:** os arquivos gerados (pré-minutas em .docx, autos baixados, planilhas). Se você sincronizar essa pasta com o Google Drive, a guarda passa a seguir a política do Drive que você escolher.
 
 ## Quando algo sai do computador
@@ -22,6 +24,8 @@
 Só no modo de API, e só quando você clica em "Gerar pré-minuta". Nesse caso, o texto das peças marcadas e as instruções vão diretamente do seu navegador para o provedor de IA que você configurou, com a sua chave:
 - **Anthropic** (api.anthropic.com);
 - ou **Google** (generativelanguage.googleapis.com).
+
+Se o tribunal configurar um **proxy institucional** (`https://*.jus.br`), o envio vai para ele, e não direto ao provedor. Antes de enviar, CPF, CNPJ, e-mail, telefone e CEP são trocados por marcadores, se a máscara estiver ligada. As imagens de páginas digitalizadas vão como estão.
 
 Esse envio segue os termos do seu contrato com o provedor. Para processos reais, use chave institucional, contratada com retenção e uso de dados compatíveis com a LGPD e com as normas do tribunal.
 

@@ -1,4 +1,6 @@
-import { CONFIG_PADRAO, MODELOS_PADRAO, ETAPAS } from '../lib/padroes.js';
+import { CONFIG_PADRAO, MODELOS_PADRAO, ETAPAS, INSTANCIAS } from '../lib/padroes.js';
+import { lerPolitica, aplicarPolitica, camposTravados, modosPermitidos, semSegredosDaPolitica, baixarBiblioteca } from '../lib/politica.js';
+import { mascarar, restaurar, totalMascarado, AVISO_MASCARA, sigiloso, registrar, lerRegistro, registroCSV } from '../lib/protecao.js';
 import { distribuir, modeloSugerido, ordenar, diasDe, importarCSV, exportarCSV, soGabinete, atoDe } from '../lib/triagem.js';
 
 const etapas = () => (E.config.etapas?.length ? E.config.etapas : ETAPAS);
@@ -18,8 +20,11 @@ const E = {
   triagem: [],
   minuta: { numero: '', pecas: [], pedido: null, texto: '', controle: null },
   modeloEditando: null,
+  politica: {},      // definida pela TI do tribunal (chrome.storage.managed)
+  travados: new Set(),
 };
 
+let politicaPronta = Promise.resolve();
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -36,11 +41,11 @@ function mesclar(base, extra) {
 
 async function carregar() {
   const r = await chrome.storage.local.get(['config', 'modelos', 'mapa']);
-  E.config = mesclar(structuredClone(CONFIG_PADRAO), r.config || {});
+  E.config = aplicarPolitica(mesclar(structuredClone(CONFIG_PADRAO), r.config || {}), E.politica);
   E.modelos = r.modelos?.length ? r.modelos : structuredClone(MODELOS_PADRAO);
   E.mapa = r.mapa || {};
 }
-const salvarConfig = () => chrome.storage.local.set({ config: E.config });
+const salvarConfig = () => chrome.storage.local.set({ config: semSegredosDaPolitica(E.config, E.politica) });
 const salvarModelos = () => chrome.storage.local.set({ modelos: E.modelos });
 const salvarMapa = () => chrome.storage.local.set({ mapa: E.mapa });
 
@@ -163,6 +168,7 @@ function cartaoHTML(it, { triagem = false } = {}) {
   const modelo = E.modelos.find((m) => m.id === it.modeloId);
   const chips = [
     it.ato && `<span class="chip ato">${esc(it.ato)}</span>`,
+    ...(it.sigilo ? ['<span class="chip sigilo" title="Segredo de justiça">🔒 sigilo</span>'] : []),
     ...(it.prioridades || []).map((p) => `<span class="chip p">${esc(p)}</span>`),
     ...(it.etiquetas || []).filter((e) => !(it.prioridades || []).includes(e)).slice(0, 4).map((e) => `<span class="chip">${esc(e)}</span>`),
   ].filter(Boolean).join('');
@@ -528,6 +534,7 @@ function mostrarMinuta(texto) {
 const temDigitalizadas = () => E.minuta.pecas.some((x) => x.selecionada && digitalizadas(x).length);
 
 async function gerar() {
+  await politicaPronta; // nenhuma geração antes de a política institucional estar aplicada
   const it = itemAtual() || { numero: '' };
   const modelo = E.modelos.find((m) => m.id === $('#minutaModelo').value) || null;
   const modo = $('#minutaModo').value || E.config.ia.modo;
@@ -539,6 +546,28 @@ async function gerar() {
   const pendentes = E.minuta.pecas.map((p, i) => (p.selecionada && !p.paginas && p.href ? i : -1)).filter((i) => i >= 0);
   for (const i of pendentes) await carregarTextoPeca(i);
   const base = { item: it, modelo, pecas: E.minuta.pecas, extras: $('#minutaExtras').value, config: E.config };
+  const prot = E.config.protecao || {};
+  const sig = sigiloso(it, E.minuta.pecas);
+  if (sig && (modo === 'claude' || modo === 'gemini')) {
+    if (prot.bloquearSigilososAPI) return aviso('Processo em segredo de justiça: o envio pela API está desativado. Use o modo assistido (ferramenta institucional) ou só o modelo.', true, 9000);
+    if (!confirm('Este processo parece estar em SEGREDO DE JUSTIÇA. Enviar as peças para a API de IA mesmo assim?')) return;
+  }
+  // Máscara de dados pessoais: aplicada ao texto do pedido; a resposta é restaurada.
+  const protegerPedido = (pedido) => {
+    E.minuta.mascara = null;
+    if (prot.mascarar) {
+      const m = mascarar(pedido.usuario);
+      pedido.usuario = m.texto;
+      pedido.sistema += '\n\n' + AVISO_MASCARA;
+      E.minuta.mascara = m.mapa;
+    }
+    return pedido;
+  };
+  const evento = (extra) => prot.registroUso && registrar({
+    processo: E.minuta.numero, modo, modeloMinuta: modelo?.nome || '', sigiloso: sig ? 'sim' : 'não',
+    dadosMascarados: totalMascarado(E.minuta.mascara), ...extra,
+  });
+  $('#revisado').checked = false;
 
   if (modo === 'assistido') {
     let nomeAnexo = '';
@@ -551,7 +580,9 @@ async function gerar() {
       }
       $('#progressoPecas').textContent = '';
     }
-    E.minuta.pedido = montarPedido({ ...base, digitalizadas: nomeAnexo ? 'anexo' : 'ocr', nomeAnexo });
+    E.minuta.pedido = protegerPedido(montarPedido({ ...base, digitalizadas: nomeAnexo ? 'anexo' : 'ocr', nomeAnexo }));
+    evento({ evento: 'pedido copiado para o assistente', modeloIA: (() => { try { return new URL(E.config.ia.assistente).hostname; } catch { return ''; } })(), paginasImagem: nomeAnexo ? 'anexo PDF' : 0 });
+    if (sig) aviso('Atenção: processo em segredo de justiça. Use apenas a ferramenta de IA institucional.', true, 8000);
     E.minuta.anexo = nomeAnexo;
     await copiarPedido();
     chrome.tabs.create({ url: E.config.ia.assistente || 'https://claude.ai/new', active: true });
@@ -566,14 +597,14 @@ async function gerar() {
   }
 
   const ia = E.config.ia;
-  if (modo === 'claude' && !ia.claudeChave) return aviso('Informe a chave da API do Claude nas Configurações (ou use o modo assistido).', true);
+  if (modo === 'claude' && !ia.claudeChave && !ia.proxyIA) return aviso('Informe a chave da API do Claude nas Configurações (ou use o modo assistido).', true);
   if (modo === 'gemini' && !ia.geminiChave) return aviso('Informe a chave da API do Gemini nas Configurações (ou use o modo assistido).', true);
   const botao = document.querySelector('[data-acao="gerar"]');
   botao.disabled = true;
   $('#botaoParar').hidden = false;
   E.minuta.controle = new AbortController();
   try {
-    E.minuta.pedido = montarPedido({ ...base, digitalizadas: 'imagens' });
+    E.minuta.pedido = protegerPedido(montarPedido({ ...base, digitalizadas: 'imagens' }));
     const imgs = E.minuta.pedido.imagens;
     if (imgs.length) {
       E.minuta.pedido.imagensB64 = [];
@@ -585,10 +616,13 @@ async function gerar() {
     const est = tokensAprox(E.minuta.pedido.sistema.length + E.minuta.pedido.usuario.length) + imgs.length * TOKENS_POR_IMAGEM;
     $('#usoTokens').textContent = `(gerando... ≈ ${est.toLocaleString('pt-BR')} tokens de entrada${imgs.length ? `, ${imgs.length} páginas como imagem` : ''})`;
     let ultimo = 0;
-    const aoTexto = (t) => { if (Date.now() - ultimo > 250) { ultimo = Date.now(); mostrarMinuta(t); } };
+    const aoTexto = (t) => { if (Date.now() - ultimo > 250) { ultimo = Date.now(); mostrarMinuta(restaurar(t, E.minuta.mascara)); } };
     const fn = modo === 'gemini' ? gerarGemini : gerarClaude;
-    const { texto, uso } = await fn(E.minuta.pedido, ia, aoTexto, E.minuta.controle.signal);
+    const r = await fn(E.minuta.pedido, ia, aoTexto, E.minuta.controle.signal);
+    const texto = restaurar(r.texto, E.minuta.mascara);
+    const uso = r.uso;
     mostrarMinuta(texto);
+    evento({ evento: 'pré-minuta gerada pela API', modeloIA: modo === 'gemini' ? ia.geminiModelo : ia.claudeModelo, tokensEntrada: uso?.entrada, tokensSaida: uso?.saida, paginasImagem: imgs.length });
     guardarNoItem(texto);
     $('#usoTokens').textContent = uso?.entrada ? `(${uso.entrada.toLocaleString('pt-BR')} tokens de entrada · ${uso.saida?.toLocaleString('pt-BR')} de saída)` : '';
     aviso('Pré-minuta pronta. Revise os pontos [CONFERIR].');
@@ -642,7 +676,7 @@ function nomeMinuta(ext) {
 // ---------------- MODELOS ----------------
 
 function renderModelos() {
-  $('#listaModelos').innerHTML = E.modelos.map((m) => `<div class="modelo-item" data-modelo="${esc(m.id)}"><span>${esc(m.nome)}</span><small>${esc(m.ato || '')}</small></div>`).join('');
+  $('#listaModelos').innerHTML = E.modelos.map((m) => `<div class="modelo-item" data-modelo="${esc(m.id)}"><span>${m.institucional ? '🏛 ' : ''}${esc(m.nome)}</span><small>${esc(m.ato || '')}${m.instancia ? ' · ' + esc({ '1grau': '1º grau', jec: 'Juizado', '2grau': '2º grau', turma: 'Turma' }[m.instancia] || m.instancia) : ''}</small></div>`).join('');
 }
 
 function editarModelo(id) {
@@ -707,6 +741,22 @@ function preencherConfig() {
     let v = lerCaminho(E.config, el.name);
     if (el.name === 'atos') v = (v || []).map((a) => `${a.termo} = ${a.ato}`).join('\n');
     if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+    const trav = E.travados.has(el.name);
+    el.disabled = trav;
+    el.closest('label')?.classList.toggle('travado', trav);
+    if (trav) el.title = 'Definido pelo tribunal';
+  }
+  aplicarModosPermitidos();
+  const pol = E.politica;
+  $('#infoPolitica').textContent = Object.keys(pol).length
+    ? `Configuração institucional ativa${pol.tribunal ? ' (' + pol.tribunal + ')' : ''}: os campos esmaecidos são definidos pelo tribunal.`
+    : '';
+}
+
+function aplicarModosPermitidos() {
+  const ok = modosPermitidos(E.politica);
+  for (const sel of [$('#minutaModo'), document.querySelector('[name="ia.modo"]')]) {
+    for (const o of sel.options) if (o.value) o.hidden = o.disabled = !ok.includes(o.value);
   }
 }
 
@@ -723,12 +773,14 @@ function salvarFormConfig(ev) {
   const f = $('#formConfig');
   const lista = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
   for (const el of f.elements) {
-    if (!el.name) continue;
+    if (!el.name || el.disabled) continue;
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.type === 'number') v = Number(v);
     if (el.name === 'atos') v = v.split('\n').map((l) => l.split('=').map((s) => s.trim())).filter(([t, a]) => t && a).map(([termo, ato]) => ({ termo, ato }));
     gravarCaminho(E.config, el.name, v);
   }
+  E.config.ia.modoDoUsuario = true;
+  E.config = aplicarPolitica(E.config, E.politica);
   salvarConfig();
   aviso('Configurações salvas.');
 }
@@ -747,6 +799,59 @@ async function lerArquivoJSON(input) {
   input.value = '';
   if (!f) return null;
   try { return JSON.parse(await f.text()); } catch (e) { aviso('Arquivo JSON inválido.', true); return null; }
+}
+
+/** Revisão humana obrigatória (se a política ou a configuração exigir) + registro. */
+function revisaoOk(acao) {
+  const exige = !!E.config.protecao?.exigirRevisao;
+  if (exige && !$('#revisado').checked) {
+    $('#caixaRevisao').hidden = false;
+    aviso('Marque a confirmação de revisão antes de usar a pré-minuta.', true, 6000);
+    return false;
+  }
+  if (E.config.protecao?.registroUso) registrar({ evento: 'pré-minuta ' + acao, processo: E.minuta.numero, revisado: $('#revisado').checked ? 'sim' : (exige ? 'não' : 'não exigido') });
+  return true;
+}
+
+async function atualizarBiblioteca(silencioso) {
+  const url = E.politica.bibliotecaModelos;
+  if (!url) return;
+  try {
+    const lista = await baixarBiblioteca(url);
+    const proprios = E.modelos.filter((m) => !m.institucional && !lista.some((x) => x.id === m.id));
+    E.modelos = [...lista, ...proprios];
+    await salvarModelos();
+    if (!silencioso) aviso(`${lista.length} modelos do tribunal atualizados.`);
+  } catch (e) {
+    if (!silencioso) aviso(e.message, true, 8000);
+  }
+}
+
+function aplicarUnidade() {
+  const cod = $('#cfgInstancia').value;
+  const u = INSTANCIAS[cod];
+  if (!u) return;
+  if (!confirm(`Aplicar o padrão "${u.nome}"? Cargo, colunas do fluxo e atos serão substituídos e os modelos da unidade serão acrescentados. Equipe, regras e modelos próprios ficam.`)) return;
+  const antigas = etapas();
+  E.config.gabinete.instancia = cod;
+  E.config.gabinete.cargo = u.cargo;
+  E.config.etapas = [...u.etapas];
+  E.config.atos = structuredClone(u.atos);
+  // cartões do mapa: mesma posição no fluxo (a última etapa continua sendo "concluído")
+  for (const it of Object.values(E.mapa)) {
+    if (u.etapas.includes(it.etapa)) continue;
+    const i = antigas.indexOf(it.etapa);
+    it.etapa = i === antigas.length - 1 ? u.etapas[u.etapas.length - 1] : u.etapas[Math.min(Math.max(i, 0), u.etapas.length - 2)];
+  }
+  let n = 0;
+  for (const id of u.modelos) {
+    if (E.modelos.some((m) => m.id === id)) continue;
+    const m = MODELOS_PADRAO.find((x) => x.id === id);
+    if (m) { E.modelos.push(structuredClone(m)); n++; }
+  }
+  salvarConfig(); salvarModelos(); salvarMapa();
+  preencherConfig();
+  aviso(`Padrão "${u.nome}" aplicado${n ? `; ${n} modelos acrescentados` : ''}.`, false, 6000);
 }
 
 // ---------------- eventos ----------------
@@ -776,21 +881,27 @@ const ACOES = {
   usarResposta: () => {
     const t = $('#respostaAssistente').value.trim();
     if (!t) return aviso('Cole a resposta do assistente primeiro.', true);
-    mostrarMinuta(t); guardarNoItem(t); $('#assistido').hidden = true; E.minuta.aguardando = false;
+    const texto = restaurar(t, E.minuta.mascara);
+    mostrarMinuta(texto); guardarNoItem(texto); $('#assistido').hidden = true; E.minuta.aguardando = false;
+    $('#revisado').checked = false;
+    if (E.config.protecao?.registroUso) registrar({ evento: 'resposta do assistente usada', processo: E.minuta.numero, modo: 'assistido', dadosMascarados: totalMascarado(E.minuta.mascara) });
   },
   baixarDocx: async () => {
     if (!E.minuta.texto) return aviso('Gere a pré-minuta primeiro.', true);
+    if (!revisaoOk('docx salvo')) return;
     await baixarArquivo(paraDocx(E.minuta.texto, E.config.formatacao), nomeMinuta('.docx'));
     aviso(`Salvo em Downloads/${pastaDoProcesso(E.minuta.numero)}.`);
   },
   copiarFormatado: async () => {
     if (!E.minuta.texto) return;
+    if (!revisaoOk('copiada')) return;
     const html = paraHTML(E.minuta.texto, E.config.formatacao);
     await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([E.minuta.texto.replace(/^#+\s|^>\s|\*\*/gm, '')], { type: 'text/plain' }) })]);
     aviso('Copiado com formatação. Cole no editor do PJe ou no Word.');
   },
   inserirPJe: async () => {
     if (!E.minuta.texto) return;
+    if (!revisaoOk('inserida no editor do PJe')) return;
     const r = await pedirAoPJe('inserirTexto', { html: paraHTML(E.minuta.texto, E.config.formatacao) }, { primeira: true, ms: 2500 });
     aviso(r.some((x) => x.tipo === 'ok') ? 'Texto inserido no editor do PJe. Confira antes de salvar.' : 'Não achei o editor aberto no PJe. Use "Copiar formatado" e cole (Ctrl+V).', !r.some((x) => x.tipo === 'ok'));
   },
@@ -841,7 +952,15 @@ const ACOES = {
       aviso('Diagnóstico salvo na pasta. Ele não contém nomes nem números de processo.', false, 7000);
     } catch (e) { aviso(e.message, true); }
   },
-  backupTudo: () => baixarArquivo(JSON.stringify({ config: { ...E.config, ia: { ...E.config.ia, claudeChave: '', geminiChave: '' } }, modelos: E.modelos, mapa: E.mapa }, null, 1), `${nomeSeguro(E.config.pasta)}/gabinete-inteligente ${hojeISO()}.json`, 'application/json'),
+  exportarRegistro: async () => {
+    const lista = await lerRegistro();
+    if (!lista.length) return aviso('O registro de uso está vazio.');
+    await baixarArquivo(registroCSV(lista), `${nomeSeguro(E.config.pasta)}/registro de uso da IA ${hojeISO()}.csv`, 'text/csv');
+    aviso(`${lista.length} registros exportados.`);
+  },
+  atualizarBiblioteca: () => atualizarBiblioteca(false),
+  aplicarUnidade,
+  backupTudo: () => baixarArquivo(JSON.stringify({ config: { ...E.config, ia: { ...E.config.ia, claudeChave: '', geminiChave: '' } }, modelos: E.modelos.filter((m) => !m.institucional), mapa: E.mapa }, null, 1), `${nomeSeguro(E.config.pasta)}/gabinete-inteligente ${hojeISO()}.json`, 'application/json'),
   minutarItem: (el) => {
     const n = el.closest('[data-numero]').dataset.numero;
     abrirAba('minuta');
@@ -956,7 +1075,7 @@ chrome.runtime.onMessage.addListener((msg) => {
 chrome.storage.onChanged.addListener((mud) => {
   if (mud.mapa) { E.mapa = mud.mapa.newValue || {}; if ($('#aba-mapa').classList.contains('ativa')) renderMapa(); }
   if (mud.modelos) E.modelos = mud.modelos.newValue || E.modelos;
-  if (mud.config) E.config = mesclar(structuredClone(CONFIG_PADRAO), mud.config.newValue || {});
+  if (mud.config) E.config = aplicarPolitica(mesclar(structuredClone(CONFIG_PADRAO), mud.config.newValue || {}), E.politica);
 });
 
 // Ao voltar do assistente, pega a resposta copiada sozinho.
@@ -967,6 +1086,20 @@ window.addEventListener('focus', () => {
 if (new URLSearchParams(location.search).has('cheia')) document.body.classList.add('cheia');
 
 await carregar();
+/** Aplica a política institucional (pode chegar depois da abertura do painel). */
+function aplicarPoliticaNaTela(p) {
+  E.politica = p;
+  E.travados = camposTravados(p);
+  E.config = aplicarPolitica(E.config, p);
+  $('#avisoInst').textContent = p.avisoInstitucional || '';
+  $('#avisoInst').hidden = !p.avisoInstitucional;
+  $('#botaoBiblioteca').hidden = !p.bibliotecaModelos;
+  $('#caixaRevisao').hidden = !E.config.protecao?.exigirRevisao;
+  aplicarModosPermitidos();
+  if ($('#aba-config').classList.contains('ativa')) preencherConfig();
+}
+politicaPronta = lerPolitica().then((p) => { aplicarPoliticaNaTela(p); atualizarBiblioteca(true); });
+chrome.storage.onChanged.addListener((mud, area) => { if (area === 'managed') lerPolitica().then(aplicarPoliticaNaTela); });
 renderTriagem();
 if (!E.config.equipe?.length && !E.config.gabinete.juiz) {
   aviso('Bem-vindo(a)! Comece pelas Configurações: equipe, gabinete e modo de IA (ou importe o perfil do gabinete).', false, 9000);

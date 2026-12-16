@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "tribunal": {
+      "title": "Sigla do tribunal",
+      "description": "Preenchida e travada em todos os gabinetes. Ex.: TJES.",
+      "type": "string"
+    },
+    "avisoInstitucional": {
+      "title": "Aviso exibido no topo do painel",
+      "description": "Ex.: lembrete da norma interna sobre uso de IA.",
+      "type": "string"
+    },
+    "modosPermitidos": {
+      "title": "Modos de IA permitidos",
+      "description": "Subconjunto de: assistido, claude, gemini, modelo. Vazio = todos.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "modoPadrao": {
+      "title": "Modo de IA inicial",
+      "type": "string"
+    },
+    "assistenteURL": {
+      "title": "Endereço do assistente institucional (modo assistido)",
+      "description": "Ex.: https://claude.ai/new ou https://gemini.google.com/app.",
+      "type": "string"
+    },
+    "bloquearChavePessoal": {
+      "title": "Impedir chaves de API pessoais",
+      "description": "Se verdadeiro, só vale a chave institucional informada aqui (ou nenhuma).",
+      "type": "boolean"
+    },
+    "claudeChave": {
+      "title": "Chave institucional da API do Claude",
+      "type": "string"
+    },
+    "proxyIA": {
+      "title": "Proxy institucional da API do Claude (https://*.jus.br)",
+      "description": "Se preenchido, os pedidos do modo API vão para <proxy>/v1/messages, com o cookie de login do tribunal, em vez de ir direto à Anthropic.",
+      "type": "string"
+    },
+    "claudeModelo": { "title": "Modelo do Claude", "type": "string" },
+    "claudeEsforco": { "title": "Esforço do Claude (low, medium, high)", "type": "string" },
+    "geminiChave": {
+      "title": "Chave institucional da API do Gemini",
+      "type": "string"
+    },
+    "geminiModelo": { "title": "Modelo do Gemini", "type": "string" },
+    "mascararDados": {
+      "title": "Mascarar dados pessoais no pedido à IA",
+      "description": "CPF, CNPJ, e-mail, telefone e CEP viram marcadores e são restaurados na resposta.",
+      "type": "boolean"
+    },
+    "bloquearSigilososAPI": {
+      "title": "Não enviar processos em segredo de justiça pela API",
+      "type": "boolean"
+    },
+    "exigirRevisao": {
+      "title": "Exigir confirmação de revisão humana antes de inserir no PJe ou salvar",
+      "type": "boolean"
+    },
+    "registroUso": {
+      "title": "Manter registro local de uso da IA",
+      "type": "boolean"
+    },
+    "bibliotecaModelos": {
+      "title": "Endereço (https://*.jus.br) do JSON com os modelos institucionais",
+      "type": "string"
+    },
+    "pasta": {
+      "title": "Subpasta de Downloads",
+      "type": "string"
+    }
+  }
+}

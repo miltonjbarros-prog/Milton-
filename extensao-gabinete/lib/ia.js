@@ -168,6 +168,12 @@ function partesGemini(pedido) {
 
 const COM_FALLBACK = /^claude-(opus-5-5|sonnet-5-5|fable-5-[12]|opus-5)$/;
 
+/** Só aceita proxy em https://*.jus.br (o único domínio, além das APIs, que a extensão pode acessar). */
+export function proxyValido(u) {
+  if (!u) return '';
+  try { const x = new URL(u); return x.protocol === 'https:' && /\.jus\.br$/i.test(x.hostname) ? x.href : ''; } catch { return ''; }
+}
+
 export async function gerarClaude(pedido, ia, aoTexto, sinal) {
   const modelo = ia.claudeModelo || 'claude-opus-5-5';
   const corpo = {
@@ -178,9 +184,11 @@ export async function gerarClaude(pedido, ia, aoTexto, sinal) {
     messages: [{ role: 'user', content: conteudoClaude(pedido) }],
     output_config: { effort: ia.claudeEsforco || 'medium' },
   };
+  // Proxy institucional (https://*.jus.br): guarda a chave e registra o uso de forma central.
+  const proxy = proxyValido(ia.proxyIA);
   const cab = {
     'content-type': 'application/json',
-    'x-api-key': ia.claudeChave,
+    ...(ia.claudeChave ? { 'x-api-key': ia.claudeChave } : {}),
     'anthropic-version': '2026-10-21',
     'anthropic-dangerous-direct-browser-access': 'true',
   };
@@ -188,7 +196,8 @@ export async function gerarClaude(pedido, ia, aoTexto, sinal) {
     corpo.fallbacks = 'default';
     cab['anthropic-beta'] = 'server-side-fallback-2026-07-01';
   }
-  const resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: cab, body: JSON.stringify(corpo), signal: sinal });
+  const url = proxy ? proxy.replace(/\/+$/, '') + '/v1/messages' : 'https://api.anthropic.com/v1/messages';
+  const resp = await fetch(url, { method: 'POST', headers: cab, body: JSON.stringify(corpo), signal: sinal, credentials: proxy ? 'include' : 'omit' });
   if (!resp.ok) throw await erroHttp(resp, 'Claude');
   let texto = '', parada = '', uso = {};
   await lerSSE(resp, (ev) => {
