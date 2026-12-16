@@ -1,4 +1,4 @@
-# Política de privacidade — Gabinete Inteligente
+# Política de privacidade — EMES GAB
 
 Última atualização: 16/12/2026.
 

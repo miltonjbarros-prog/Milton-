@@ -1,5 +1,5 @@
 /*
- * Gabinete Inteligente — leitor das telas do PJe.
+ * EMES GAB — leitor das telas do PJe.
  *
  * Roda em todas as páginas *.jus.br (e nos iframes delas). Não altera nada
  * sozinho: só responde a pedidos do painel lateral. Cada frame responde por

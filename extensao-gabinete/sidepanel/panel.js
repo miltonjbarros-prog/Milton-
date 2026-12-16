@@ -960,7 +960,7 @@ const ACOES = {
   },
   atualizarBiblioteca: () => atualizarBiblioteca(false),
   aplicarUnidade,
-  backupTudo: () => baixarArquivo(JSON.stringify({ config: { ...E.config, ia: { ...E.config.ia, claudeChave: '', geminiChave: '' } }, modelos: E.modelos.filter((m) => !m.institucional), mapa: E.mapa }, null, 1), `${nomeSeguro(E.config.pasta)}/gabinete-inteligente ${hojeISO()}.json`, 'application/json'),
+  backupTudo: () => baixarArquivo(JSON.stringify({ config: { ...E.config, ia: { ...E.config.ia, claudeChave: '', geminiChave: '' } }, modelos: E.modelos.filter((m) => !m.institucional), mapa: E.mapa }, null, 1), `${nomeSeguro(E.config.pasta)}/emes-gab ${hojeISO()}.json`, 'application/json'),
   minutarItem: (el) => {
     const n = el.closest('[data-numero]').dataset.numero;
     abrirAba('minuta');

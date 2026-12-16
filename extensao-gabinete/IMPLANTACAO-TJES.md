@@ -1,4 +1,4 @@
-# Gabinete Inteligente: implantação no TJES
+# EMES GAB: implantação no TJES
 
 Este documento é para a **Secretaria de Tecnologia da Informação (STI)**, o **Comitê/Laboratório de IA** e a **Corregedoria**. Ele explica como implantar a extensão em todos os gabinetes do tribunal, com a configuração travada pela instituição.
 

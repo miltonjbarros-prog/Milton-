@@ -2,7 +2,7 @@
 
 ## Passo a passo
 
-1. Gere o pacote: `python3 empacotar.py --loja`. O arquivo sai em `dist/gabinete-inteligente-loja.zip`, sem o perfil do gabinete.
+1. Gere o pacote: `python3 empacotar.py --loja`. O arquivo sai em `dist/emes-gab-loja.zip`, sem o perfil do gabinete.
 2. Acesse https://chrome.google.com/webstore/devconsole com a conta Google que será a "editora". Pague a taxa única de US$ 5.
 3. Clique em **Novo item** e envie o zip.
 4. Preencha a ficha com os textos abaixo.
@@ -18,7 +18,7 @@
 
 ## Ficha
 
-**Nome:** Gabinete Inteligente
+**Nome:** EMES GAB
 
 **Resumo (até 132 caracteres):**
 Triagem dos conclusos, mapa do gabinete estilo Kanban e pré-minutas com IA para quem trabalha no PJe.

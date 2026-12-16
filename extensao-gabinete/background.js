@@ -1,5 +1,5 @@
 /*
- * Gabinete Inteligente — service worker.
+ * EMES GAB — service worker.
  * - Abre o painel lateral ao clicar no ícone.
  * - Renomeia o PDF dos autos baixado do PJe para a pasta do dia (sincronizável com o Google Drive).
  * - Executa a fila de download automático dos autos (abre cada processo numa aba

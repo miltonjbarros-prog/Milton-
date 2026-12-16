@@ -1,4 +1,4 @@
-# Gabinete Inteligente — extensão para o PJe
+# EMES GAB — extensão para o PJe
 
 Painel lateral do Chrome/Edge com três ferramentas para o gabinete:
 
@@ -11,10 +11,10 @@ Painel lateral do Chrome/Edge com três ferramentas para o gabinete:
 
 ## Instalar (1 minuto)
 
-1. Baixe `instalar/gabinete-inteligente.zip` deste repositório e descompacte.
+1. Baixe `instalar/emes-gab.zip` deste repositório e descompacte.
 2. No Chrome, abra `chrome://extensions` (no Edge, `edge://extensions`).
 3. Ligue o **Modo do desenvolvedor**, no canto superior direito.
-4. Clique em **Carregar sem compactação** e escolha a pasta `gabinete-inteligente`.
+4. Clique em **Carregar sem compactação** e escolha a pasta `emes-gab`.
 5. Fixe o ícone na barra. Clicar nele abre o painel lateral.
 
 **Para atualizar:** substitua a pasta pela nova versão e clique em **Recarregar** (⟳) no cartão da extensão.
