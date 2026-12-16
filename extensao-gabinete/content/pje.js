@@ -241,6 +241,57 @@
     return true;
   }
 
+  // ---------- abrir um processo da lista (para o download em lote) ----------
+  function elementoDoNumero(numero) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA)$/.test(n.parentElement?.tagName || '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue.includes(numero)) continue;
+      const el = node.parentElement;
+      const r = el.getBoundingClientRect();
+      if (r.width || r.height) return el;
+    }
+    return null;
+  }
+
+  // Endereço dos autos capturado do window.open do PJe (gancho instalado pelo painel no "mundo" da página).
+  let reqCaptura = null;
+  window.addEventListener('message', (ev) => {
+    if (ev.source !== window || !ev.data || typeof ev.data.__emesAbrir !== 'string' || !reqCaptura) return;
+    responder('url', { req: reqCaptura, url: ev.data.__emesAbrir });
+    reqCaptura = null;
+    document.dispatchEvent(new CustomEvent('emes-captura', { detail: false }));
+  });
+
+  function abrirProcesso(numero, req) {
+    const el = elementoDoNumero(numero);
+    if (!el) return false;
+    const link = el.closest('a[href]');
+    if (link && /^https?:/i.test(link.href) && !/#$/.test(link.href)) {
+      responder('url', { req, url: link.href }); // link comum: a extensão abre sozinha, em segundo plano
+      return true;
+    }
+    reqCaptura = req;
+    document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
+    setTimeout(() => { if (reqCaptura === req) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); } }, 6000);
+    // O número costuma ser o link que abre os autos; senão, um botão/ícone de "autos" na mesma linha.
+    let alvo = el.closest('a, button, [role="link"], [role="button"], [onclick], [ng-click]');
+    if (!alvo) {
+      const row = linhaDoProcesso(el.firstChild || el, numero);
+      alvo = clicavelPorTexto(/autos|abrir|visualizar|detalhe|fa-folder|fa-eye/i, row) || el;
+    }
+    alvo.scrollIntoView({ block: 'center' });
+    for (const tipo of ['mousedown', 'mouseup', 'click']) alvo.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window }));
+    return true;
+  }
+
+  function numerosVisiveis() {
+    const t = document.body ? document.body.innerText || '' : '';
+    return [...new Set((t.match(CNJ) || []))];
+  }
+
   function listarDocumentos() {
     // Árvore de documentos dos autos digitais: itens no formato "12345678 - Petição Inicial".
     const docs = [];
@@ -356,6 +407,14 @@
             // Só o quadro que abriu a tarefa volta (o histórico é compartilhado entre os quadros).
             if (abriuTarefa) { abriuTarefa = false; history.back(); responder('ok', { req }); }
             break;
+          case 'abrirProcesso':
+            if (abrirProcesso(msg.numero, req)) responder('ok', { req });
+            break;
+          case 'numerosVisiveis': {
+            const nums = numerosVisiveis();
+            if (nums.length) responder('numeros', { req, numeros: nums });
+            break;
+          }
           case 'ping': {
             // Resumo para o painel explicar por que não achou processos (sem dados pessoais).
             const txt = document.body ? document.body.innerText || '' : '';

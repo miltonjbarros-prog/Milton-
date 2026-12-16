@@ -19,6 +19,27 @@
     <button role="tab" data-aba="config" title="Configurações">Config.</button>
   </nav>
   <div id="avisoInst" class="avisoInst" hidden></div>
+  <div class="caixa lote" id="caixaLote" hidden>
+    <h3>Baixar autos em lote <span id="loteQtd" class="dica"></span></h3>
+    <p class="dica">Deixe o PJe aberto no <b>Painel do usuário</b> (ou na lista da tarefa). A extensão abre cada processo, baixa as peças e fecha a aba. Não feche este painel até terminar.</p>
+    <div class="linha">
+      <label class="cresce">O que baixar
+        <select id="loteModo">
+          <option value="principais">Peças principais (inicial, contestação, réplica, laudos, decisões, sentença…)</option>
+          <option value="todos">Todos os documentos</option>
+          <option value="pje">PDF completo pelo botão de download do PJe</option>
+        </select>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" id="lotePular" checked> pular processos já baixados</label>
+    <div class="linha acoes">
+      <button class="primario" data-acao="iniciarLote" id="botaoLote">Iniciar</button>
+      <button data-acao="pararLote" id="pararLote" hidden>Parar</button>
+      <button data-acao="fecharLote">Fechar</button>
+    </div>
+    <div id="loteProgresso" class="dica"></div>
+    <div id="loteResultado" class="loteResultado"></div>
+  </div>
 
   <main>
     <!-- TRIAGEM -->
@@ -56,7 +77,7 @@
       <div id="listaTriagem" class="lista"></div>
       <div class="rodape" id="rodapeTriagem" hidden>
         <button class="primario" data-acao="enviarMapa">Enviar ao mapa</button>
-        <button data-acao="filaDownload" title="Abre cada processo em segundo plano e baixa os autos para a pasta do dia">Baixar autos</button>
+        <button data-acao="abrirLote" data-de="triagem" title="Abre cada processo no PJe e baixa as peças para a pasta do dia">Baixar autos em lote</button>
         <button data-acao="exportarTriagem">CSV</button>
         <button data-acao="limparTriagem" class="perigo" title="Tira da triagem os processos listados (ou só os filtrados)">Limpar triagem</button>
       </div>
@@ -105,6 +126,7 @@
         <button data-acao="exportarMapa">CSV</button>
         <button data-acao="backupMapa">Salvar cópia</button>
         <label class="botao">Restaurar<input type="file" id="arquivoMapa" accept=".json" hidden></label>
+        <button data-acao="abrirLote" data-de="mapa" title="Baixa os autos dos processos em aberto no mapa">Baixar autos em lote</button>
         <button class="perigo" data-acao="limparAssinados">Tirar assinados</button>
       </div>
     </section>

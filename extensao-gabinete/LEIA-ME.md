@@ -51,6 +51,19 @@ Depois clique em **Aplicar padrão da unidade**. Isso ajusta o cargo, as colunas
    - **Entrega:** clique em **Baixar .docx** ou em **Inserir no editor do PJe**.
 5. No mapa, mova o cartão de etapa até **Assinado**.
 
+## Baixar autos em lote
+
+1. Na **Triagem** (ou no **Mapa**), clique em **Baixar autos em lote**.
+2. Escolha o que baixar:
+   - **Peças principais** (padrão);
+   - **Todos os documentos**;
+   - **PDF completo pelo botão do PJe**.
+3. Clique em **Iniciar**.
+
+A extensão abre cada processo a partir da lista da tarefa no PJe, baixa as peças para `Downloads/Gabinete PJe/<data>/<processo>/` e fecha a aba. Ela também guarda uma cópia interna no computador. Depois, ao abrir o processo na aba **Minuta**, as peças já aparecem carregadas, sem precisar do PJe.
+
+Deixe o PJe aberto no Painel do usuário e não feche o painel da extensão até terminar. Processos já baixados são pulados.
+
 ## Documentos digitalizados (escaneados)
 
 O PJe tem muitas peças escaneadas, e a extensão trata cada página de um jeito:

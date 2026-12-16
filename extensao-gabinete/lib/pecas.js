@@ -198,10 +198,14 @@ export async function pecasDoPdf(bytes, aoProgresso, opcoes = {}) {
 }
 
 /** Documento avulso baixado da árvore do PJe (PDF ou HTML). */
-export async function pecaDeDocumento({ id, titulo, data, tipo, base64 }, opcoes = {}) {
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+export async function pecaDeDocumento({ id, titulo, data, tipo, base64, bytes: brutos }, opcoes = {}) {
+  let bytes;
+  if (brutos) bytes = new Uint8Array(brutos.slice ? brutos.slice(0) : brutos);
+  else {
+    const bin = atob(base64);
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  }
   if (/pdf/i.test(tipo) || (bytes[0] === 0x25 && bytes[1] === 0x50)) {
     const { pecas } = await pecasDoPdf(bytes, null, { ...opcoes, titulo, id, data });
     return pecas[0];

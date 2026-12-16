@@ -117,3 +117,8 @@ body.cheia .coluna { flex-basis: 260px; }
 .tarefa { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-bottom: 1px solid #f0f2f5; font-size: 12px; }
 .tarefa span { flex: 1; }
 .tarefa b { color: #1e3a5f; }
+
+.caixa.lote { margin: 8px 10px; border-color: #1e3a5f; }
+.loteResultado { max-height: 180px; overflow: auto; font-size: 12px; }
+.loteResultado div { padding: 2px 0; border-bottom: 1px solid #f0f2f5; }
+.loteResultado .ok { color: #1d6b38; } .loteResultado .falha { color: #a12a2a; }
