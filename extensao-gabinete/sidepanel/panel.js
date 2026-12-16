@@ -288,7 +288,7 @@ function cartaoHTML(it, { triagem = false } = {}) {
         : `<select data-campo="etapa">${opcoes(etapas(), it.etapa)}</select>`}
       <button data-acao="minutarItem" title="${esc(modelo ? 'Modelo sugerido: ' + modelo.nome : 'Abrir na aba Minuta')}">Minutar${modelo ? ' ★' : ''}</button>
       ${it.link ? `<button data-acao="abrirLink" title="Abrir no PJe">↗</button>` : ''}
-      ${triagem ? '' : `<button data-acao="removerItem" title="Tirar do mapa">×</button>`}
+      ${triagem ? `<button data-acao="removerTriado" title="Tirar da triagem">×</button>` : `<button data-acao="removerItem" title="Tirar do mapa">×</button>`}
     </div>
     ${it.regra && triagem ? `<div class="dica">${esc(it.responsavel || 'sem responsável')} · por ${esc(it.regra)}</div>` : ''}
   </div>`;
@@ -329,7 +329,9 @@ function enviarAoMapa() {
     E.mapa[it.numero] = { ...(antigo || {}), ...it, responsavel: it.responsavel || antigo?.responsavel || '', etapa: antigo?.etapa || etapaInicial(), atualizado: Date.now() };
   }
   salvarMapa();
-  aviso(`${novos} novos no mapa (${E.triagem.length - novos} atualizados).`);
+  aviso(`${novos} novos no mapa (${E.triagem.length - novos} atualizados). A triagem foi esvaziada.`);
+  E.triagem = [];
+  renderTriagem();
   abrirAba('mapa');
 }
 
@@ -1085,6 +1087,16 @@ const ACOES = {
     const n = el.closest('[data-numero]').dataset.numero;
     const it = E.mapa[n] || E.triagem.find((i) => i.numero === n);
     if (it?.link) chrome.tabs.create({ url: it.link });
+  },
+  removerTriado: (el) => { const n = el.closest('[data-numero]').dataset.numero; E.triagem = E.triagem.filter((i) => i.numero !== n); renderTriagem(); },
+  limparTriagem: () => {
+    const vis = filtrar(E.triagem, $('#filtroTriagem').value, $('#filtroAto').value);
+    const filtrado = vis.length < E.triagem.length;
+    if (!confirm(filtrado ? `Tirar da triagem os ${vis.length} processos filtrados?` : `Limpar a triagem (${E.triagem.length} processos)? O mapa não é alterado.`)) return;
+    const tirar = new Set(vis.map((i) => i.numero));
+    E.triagem = E.triagem.filter((i) => !tirar.has(i.numero));
+    renderTriagem();
+    aviso('Triagem limpa.');
   },
   removerItem: (el) => { const n = el.closest('[data-numero]').dataset.numero; delete E.mapa[n]; salvarMapa(); renderMapa(); },
 };
