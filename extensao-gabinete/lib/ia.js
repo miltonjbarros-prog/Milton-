@@ -2,7 +2,7 @@
 // No modo "assistido" nada é enviado pela extensão: o texto vai para a área de transferência
 // e a pessoa cola no assistente institucional (Claude ou Gemini) que já usa.
 
-import { encurtar } from './pecas.js';
+import { encurtar, textoDaPeca, digitalizadas } from './pecas.js';
 
 const hoje = () => new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -38,6 +38,7 @@ Regras inegociáveis:
 4. Siga o MODELO quando houver: preserve o texto fixo, preencha os trechos [[IA: ...]] e retire os marcadores. Siga as INSTRUÇÕES DO MODELO e as do gabinete.
 5. Português jurídico claro, impessoal, sem floreios. Parágrafos objetivos.
 6. Antes de enfrentar dano moral ou qualquer preliminar, inclua um parágrafo doutrinário curto explicando o instituto.
+7. Documentos digitalizados: leia-os diretamente das IMAGENS ou do PDF ANEXO indicados, nunca de suposições. Releia com atenção números, datas, valores, nomes, CPFs e IDs extraídos de imagem. Trecho ilegível ou duvidoso não se completa: escreva [CONFERIR: leitura da pág. X – motivo]. Texto marcado como "lido por OCR" pode conter erros: só o use se confirmado no contexto, e sinalize [CONFERIR] o que vier de leitura incerta.
 
 Formato da resposta (texto simples com marcações; a extensão converte para Word no padrão do gabinete):
 - Cabeçalho (processo, classe, partes) em linhas simples antes do título.
@@ -49,12 +50,37 @@ Formato da resposta (texto simples com marcações; a extensão converte para Wo
 - **negrito** só onde o padrão exigir (verbos do dispositivo podem ir em MAIÚSCULAS).
 - Responda SOMENTE com a minuta (ou o relatório pedido), sem comentários antes ou depois.`;
 
-export function montarPedido({ item, modelo, pecas, extras, config }) {
+/**
+ * digitalizadas: como tratar páginas escaneadas
+ *   'imagens' – vão como imagem para a IA (modo API; mais fiel)
+ *   'anexo'   – a pessoa anexa o PDF gerado ao assistente (modo assistido)
+ *   'ocr'     – usa o texto do OCR local, com as marcações de confiança
+ */
+export function montarPedido({ item, modelo, pecas, extras, config, digitalizadas: modoDig = 'ocr', nomeAnexo = '' }) {
   const lim = config.ia?.limitePorPeca || 14000;
-  const material = pecas
-    .filter((p) => p.selecionada && p.texto)
-    .map((p) => `### ${p.id ? `ID ${p.id} – ` : ''}${p.titulo}${p.data ? ` (${p.data})` : ''}\n${encurtar(p.texto, lim)}`)
-    .join('\n\n');
+  const maxImg = config.ia?.maxImagens ?? 30;
+  const imagens = [];
+  let foraDoLimite = 0;
+
+  const blocos = pecas.filter((p) => p.selecionada).map((p) => {
+    const cab = `### ${p.id ? `ID ${p.id} – ` : ''}${p.titulo}${p.data ? ` (${p.data})` : ''}`;
+    if (!p.paginas || !digitalizadas(p).length || modoDig === 'ocr') return `${cab}\n${encurtar(textoDaPeca(p), lim)}`;
+    const partes = p.paginas.map((pg) => {
+      if (pg.tipo === 'texto') return pg.texto;
+      if (modoDig === 'anexo') return `[Pág. ${pg.n} desta peça é digitalizada: leia no PDF anexo "${nomeAnexo}".]`;
+      if (imagens.length < maxImg) {
+        const rotulo = `${p.id ? `ID ${p.id} – ` : ''}${p.titulo} – pág. ${pg.n}`;
+        imagens.push({ peca: p, n: pg.n, rotulo });
+        return `[Pág. ${pg.n} digitalizada: ver a imagem "${rotulo}".]`;
+      }
+      foraDoLimite++;
+      return pg.ocr
+        ? `[Pág. ${pg.n} digitalizada – lida por OCR, confiança ${pg.ocr.confianca}% – CONFERIR]\n${pg.ocr.texto}`
+        : `[Pág. ${pg.n} digitalizada – não enviada (limite de imagens); CONFERIR nos autos.]`;
+    });
+    return `${cab}\n${encurtar(partes.filter(Boolean).join('\n\n'), lim + imagens.length * 120)}`;
+  });
+  const material = blocos.join('\n\n');
 
   const g = config.gabinete || {};
   const dados = [
@@ -73,11 +99,16 @@ export function montarPedido({ item, modelo, pecas, extras, config }) {
   if (modelo?.instrucoes) partes.push(`<instrucoes_do_modelo>\n${modelo.instrucoes}\n</instrucoes_do_modelo>`);
   if (extras?.trim()) partes.push(`<orientacao_do_magistrado>\n${extras.trim()}\n</orientacao_do_magistrado>`);
   partes.push(`<autos>\n${material || '[Nenhuma peça selecionada: trabalhe só com os dados acima e sinalize [CONFERIR].]'}\n</autos>`);
+  if (modoDig === 'anexo' && nomeAnexo) {
+    partes.push(`<anexo>O arquivo "${nomeAnexo}" anexado a esta conversa contém as páginas digitalizadas das peças acima. Leia-as no anexo. Se o anexo NÃO estiver presente nesta conversa, não redija nada: responda apenas "FALTA O ANEXO ${nomeAnexo}".</anexo>`);
+  }
+  if (imagens.length) partes.push(`<imagens>Seguem ${imagens.length} imagens de páginas digitalizadas, cada uma precedida do seu rótulo. Elas são a fonte oficial dessas páginas.</imagens>`);
+  if (foraDoLimite) partes.push(`<aviso>${foraDoLimite} páginas digitalizadas passaram do limite de imagens e foram enviadas como texto de OCR ou omitidas: sinalize [CONFERIR] o que depender delas.</aviso>`);
   const ato = modelo?.ato && modelo.ato !== 'Triagem' ? modelo.ato.toLowerCase() : null;
   partes.push(modelo?.ato === 'Triagem'
     ? 'Faça o relatório de triagem pedido nas instruções.'
     : `Redija a pré-minuta de ${ato || 'ato judicial adequado à fase do processo'}.`);
-  return { sistema: SISTEMA, usuario: partes.join('\n\n') };
+  return { sistema: SISTEMA, usuario: partes.join('\n\n'), imagens, foraDoLimite };
 }
 
 export function textoParaAssistente(pedido) {
@@ -115,6 +146,26 @@ async function erroHttp(resp, quem) {
   return new Error(`${quem}: erro ${resp.status} – ${detalhe}`);
 }
 
+function conteudoClaude(pedido) {
+  const imgs = pedido.imagensB64 || [];
+  if (!imgs.length) return pedido.usuario;
+  const blocos = [{ type: 'text', text: pedido.usuario }];
+  for (const im of imgs) {
+    blocos.push({ type: 'text', text: `Imagem: ${im.rotulo}` });
+    blocos.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: im.data } });
+  }
+  return blocos;
+}
+
+function partesGemini(pedido) {
+  const partes = [{ text: pedido.usuario }];
+  for (const im of pedido.imagensB64 || []) {
+    partes.push({ text: `Imagem: ${im.rotulo}` });
+    partes.push({ inlineData: { mimeType: 'image/jpeg', data: im.data } });
+  }
+  return partes;
+}
+
 const COM_FALLBACK = /^claude-(opus-5-5|sonnet-5-5|fable-5-[12]|opus-5)$/;
 
 export async function gerarClaude(pedido, ia, aoTexto, sinal) {
@@ -124,7 +175,7 @@ export async function gerarClaude(pedido, ia, aoTexto, sinal) {
     max_tokens: 32000,
     stream: true,
     system: pedido.sistema,
-    messages: [{ role: 'user', content: pedido.usuario }],
+    messages: [{ role: 'user', content: conteudoClaude(pedido) }],
     output_config: { effort: ia.claudeEsforco || 'medium' },
   };
   const cab = {
@@ -156,7 +207,7 @@ export async function gerarGemini(pedido, ia, aoTexto, sinal) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:streamGenerateContent?alt=sse`;
   const corpo = {
     systemInstruction: { parts: [{ text: pedido.sistema }] },
-    contents: [{ role: 'user', parts: [{ text: pedido.usuario }] }],
+    contents: [{ role: 'user', parts: partesGemini(pedido) }],
     generationConfig: { maxOutputTokens: 32000 },
   };
   const resp = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': ia.geminiChave }, body: JSON.stringify(corpo), signal: sinal });

@@ -14,6 +14,8 @@ export const CONFIG_PADRAO = {
   regras: [],
   rodizio: true,          // quem não casar com nenhuma regra vai em rodízio...
   rodizioEntre: [],       // ...entre estas pessoas (vazio = toda a equipe)
+  ausentes: [],           // férias, licença etc.: não recebem processos novos
+  etapas: ['A triar', 'Minutando', 'Revisão', 'Pronto p/ assinar', 'Assinado'], // colunas do fluxo (a última = concluído)
   // Tarefa do PJe -> ato (coluna/etapa). Avaliadas em ordem.
   atos: [
     { termo: 'urgência', ato: 'Urgência' },
@@ -36,6 +38,8 @@ export const CONFIG_PADRAO = {
     assistente: 'https://claude.ai/new', // aberto no modo assistido
     limiteCaracteres: 60000,             // teto do material enviado (≈ 15 mil tokens)
     limitePorPeca: 14000,
+    maxImagens: 30,                      // páginas digitalizadas enviadas como imagem à IA
+    confiarCamada: false,                // usar o texto embutido em páginas escaneadas (não recomendado)
   },
   formatacao: {
     fonte: 'Times New Roman',

@@ -42,7 +42,8 @@ Extensão independente, sem vínculo oficial com o CNJ ou com os tribunais. PJe 
 - **storage / unlimitedStorage:** guardar localmente as configurações, os modelos de minuta e o mapa de processos do gabinete. Textos de modelos e minutas podem passar do limite padrão.
 - **sidePanel:** a interface da extensão é um painel lateral usado ao lado do PJe.
 - **downloads:** salvar as pré-minutas (.docx) e os autos baixados numa pasta organizada por dia e processo.
-- **clipboardWrite:** copiar a pré-minuta formatada para colar no editor do PJe e copiar o pedido para o assistente de IA institucional.
+- **clipboardWrite / clipboardRead:** copiar a pré-minuta formatada e o pedido para o assistente de IA institucional, e ler a resposta que o usuário copiou do assistente.
+- **wasm-unsafe-eval (CSP):** necessário para o OCR local (Tesseract, WebAssembly incluído no pacote).
 - **Acesso ao host \*.jus.br:** ler, quando o usuário clica, a lista de processos e os documentos dos autos nas telas do PJe, que fica em domínios .jus.br que variam por tribunal.
 - **Acesso aos hosts api.anthropic.com e generativelanguage.googleapis.com:** gerar a pré-minuta quando o usuário configura a própria chave de API e clica em "Gerar".
 - **Código remoto:** não usa. Todo o código, inclusive o pdf.js, vai dentro do pacote.

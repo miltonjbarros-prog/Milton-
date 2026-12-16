@@ -41,14 +41,51 @@ Painel lateral do Chrome/Edge com três ferramentas para o gabinete:
    - **Entrega:** clique em **Baixar .docx** ou em **Inserir no editor do PJe**.
 5. No mapa, mova o cartão de etapa até **Assinado**.
 
+## Documentos digitalizados (escaneados)
+
+O PJe tem muitas peças escaneadas, e a extensão trata cada página de um jeito:
+- **Página digital:** o texto vem direto do PDF, exato.
+- **Página digitalizada:** é a imagem de um papel, reconhecida pela imagem que cobre a página. Nesse caso:
+  1. **A camada de texto que vem junto é descartada.** O OCR do scanner costuma trocar 0 por O, 1 por l e 8 por B, e isso é inaceitável em valores e datas.
+  2. **O próprio computador faz OCR** em português, a 300 dpi, sem mandar nada para a internet. A tela mostra a confiança da leitura e um **⚠ conferir** quando algum número ou palavra ficou duvidoso. Clique no título da peça (▸) para ver o texto lido.
+  3. **Na geração da minuta, a IA lê o original, não o OCR:**
+     - **Modo API:** as páginas vão como imagem, até 30 por minuta (ajustável em Config.).
+     - **Modo assistido:** a extensão separa as páginas digitalizadas num PDF `... - ANEXAR (paginas digitalizadas).pdf`, salvo na pasta do processo, para você anexar no Claude. Se o anexo faltar, o Claude responde "FALTA O ANEXO" em vez de inventar.
+  4. A IA é instruída a marcar **[CONFERIR]** qualquer número, data, valor, nome ou ID que não estiver nítido. Ela não completa trecho ilegível.
+
+> Nenhuma leitura de máquina é 100%. A extensão não esconde dúvida: tudo que é incerto aparece marcado para conferência humana.
+
+## Organização do gabinete (pode mudar a qualquer hora)
+
+No **Mapa → ⚙ Organização**:
+- **Equipe:** adicionar, renomear (os cartões e as regras acompanham) e tirar pessoas.
+- **Presente:** desmarque para férias ou licença. A pessoa não recebe processo novo, e a coluna dela aparece como "(ausente)".
+- **Rodízio:** quem entra na divisão do que não cai em nenhuma regra.
+- **Regras de distribuição:** campo, termos e responsável. Valem na ordem da lista (↑ para subir).
+- **Colunas do fluxo:** as etapas, uma por linha. Os cartões das colunas renomeadas acompanham.
+- **Salvar e redistribuir:** aplica as regras de novo a todos os processos em aberto. Se "manter os cartões movidos à mão" estiver marcado, os ajustes manuais ficam onde estão.
+
 ## Modos de IA
 
 | Modo | Como funciona | Custo |
 |---|---|---|
-| **Assistido** (padrão) | A extensão monta o pedido, copia e abre o Claude (ou o Gemini) institucional. Você cola (Ctrl+V), copia a resposta e cola de volta no painel. | Nenhum além da assinatura institucional. Nada sai pela extensão. |
+| **Assistido** (padrão) | Veja o passo a passo abaixo. | Nenhum além da assinatura institucional. Nada sai pela extensão. |
 | **API do Claude** | Gera direto no painel, em tempo real. Precisa de chave da API (console da Anthropic). | Pago por uso; a tela mostra os tokens gastos. |
 | **API do Gemini** | Igual, com chave do Google AI Studio ou Vertex. | Pago por uso. Planos gratuitos podem usar os dados para treino. |
 | **Só modelo** | Preenche o modelo sem IA e marca os trechos `[PREENCHER]`. | Zero. |
+
+### Passo a passo do modo assistido
+
+1. No painel, clique em **Gerar pré-minuta**. A extensão monta o pedido completo e já o **copia sozinha** para a área de transferência. Depois abre o Claude numa aba. O pedido junta:
+   - as instruções do gabinete;
+   - o modelo;
+   - os dados do processo;
+   - o texto das peças marcadas.
+2. No Claude, clique na caixa de mensagem e aperte **Ctrl+V**. Não é preciso digitar nada.
+3. Se o painel indicar um **PDF para anexar** (páginas digitalizadas), anexe-o pelo clipe 📎. Ele está na pasta do processo.
+4. Aperte **Enter** e espere a resposta terminar.
+5. Clique no botão **Copiar** que aparece embaixo da resposta do Claude.
+6. Volte ao painel. A resposta **entra sozinha** na caixa; se não entrar, clique em **Colar resposta**. Por fim, clique em **Usar esta resposta**. A pré-minuta aparece formatada, pronta para o .docx ou para o PJe.
 
 Por que gasta menos tokens:
 - A triagem é feita por regras, sem IA.
@@ -81,7 +118,7 @@ O PJe muda de layout entre tribunais e versões. Se o botão **Ler** não achar 
 1. Use **Importar CSV do Painel Gerencial**, que funciona sempre.
 2. Gere o **Diagnóstico da tela** em Config. O arquivo traz só a estrutura da página, sem nomes nem números, e serve para ajustar a leitura na próxima versão.
 
-## Limites desta versão (0.1)
+## Limites desta versão (0.2)
 
 - A leitura das telas foi testada numa simulação do PJe, não no PJe real do TJES. O primeiro uso real pode pedir ajustes, que é para isso que serve o diagnóstico.
 - O mapa fica guardado em cada computador. Para passar o mapa a outra pessoa, use **Salvar cópia** e **Restaurar**. A sincronização da equipe fica para uma próxima versão.
@@ -89,7 +126,10 @@ O PJe muda de layout entre tribunais e versões. Se o botão **Ler** não achar 
 
 ## Desenvolvimento
 
-- Sem etapa de build: é JavaScript puro (Manifest V3) e usa o pdf.js 4.10 (licença Apache 2.0, em `lib/`).
+- Sem etapa de build: é JavaScript puro (Manifest V3). Bibliotecas, todas dentro do pacote, em `lib/`:
+  - pdf.js 4.10 (Apache 2.0);
+  - pdf-lib 1.17 (MIT);
+  - Tesseract.js 7 com o modelo português `best_int` (Apache 2.0).
 - `python3 empacotar.py` gera o zip de instalação.
 - `python3 empacotar.py --loja` gera o pacote da Chrome Web Store, sem o perfil do gabinete.
 - Os textos da loja e as justificativas de permissão estão em `LOJA.md`.

@@ -25,14 +25,15 @@ function campoDe(item, campo) {
 
 /** Distribui um lote. Mantém o responsável de quem já estava no mapa. */
 export function distribuir(itens, config, mapaAtual = {}) {
-  const equipe = config.equipe || [];
+  const ausentes = new Set((config.ausentes || []).map(norm));
+  const equipe = (config.equipe || []).filter((p) => !ausentes.has(norm(p)));
   const carga = Object.fromEntries(equipe.map((p) => [p, 0]));
   for (const it of Object.values(mapaAtual)) if (it.responsavel in carga && it.etapa !== 'Assinado') carga[it.responsavel]++;
 
   return itens.map((it) => {
     const antigo = mapaAtual[it.numero];
     const ato = atoDe(it, config);
-    if (antigo && antigo.responsavel) return { ...it, ato, responsavel: antigo.responsavel, regra: antigo.regra || 'mantido' };
+    if (antigo && antigo.responsavel && !ausentes.has(norm(antigo.responsavel))) return { ...it, ato, responsavel: antigo.responsavel, regra: antigo.regra || 'mantido' };
 
     // 1) etiqueta com nome de alguém da equipe
     const etq = (it.etiquetas || []).map(norm);
@@ -44,12 +45,15 @@ export function distribuir(itens, config, mapaAtual = {}) {
       for (const r of config.regras || []) {
         const termos = Array.isArray(r.contem) ? r.contem : String(r.contem || '').split(',').map((s) => s.trim());
         const fonte = r.campo === 'ato' ? ato : campoDe(it, r.campo || 'texto');
-        if (contem(fonte, termos)) { resp = r.responsavel; regra = r.nome || `${r.campo}: ${termos[0]}`; break; }
+        if (!r.responsavel || ausentes.has(norm(r.responsavel))) continue; // pessoa ausente: segue para a próxima regra
+        const casou = termos.find((t) => contem(fonte, [t]));
+        if (casou) { resp = r.responsavel; regra = r.nome || `${r.campo}: ${casou}`; break; }
       }
     }
 
     // 3) rodízio por menor carga
-    const roda = (config.rodizioEntre || []).filter(Boolean).length ? config.rodizioEntre : equipe;
+    const rodaCfg = (config.rodizioEntre || []).filter((p) => p && !ausentes.has(norm(p)));
+    const roda = rodaCfg.length ? rodaCfg : equipe;
     if (!resp && config.rodizio && roda.length) {
       resp = roda.slice().sort((a, b) => (carga[a] || 0) - (carga[b] || 0))[0];
       regra = 'rodízio';

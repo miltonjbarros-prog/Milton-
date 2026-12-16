@@ -84,9 +84,26 @@ button:disabled { opacity: .5; cursor: wait; }
 .acoes { margin-top: 8px; }
 .aviso { position: fixed; left: 10px; right: 10px; bottom: 10px; background: var(--azul); color: #fff; padding: 9px 12px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.25); z-index: 20; }
 .aviso.erro { background: var(--vermelho); }
-.regra { display: grid; grid-template-columns: 90px 1fr 90px 24px; gap: 4px; margin: 4px 0; }
+.regra { display: grid; grid-template-columns: 82px 1fr 96px 52px; gap: 4px; margin: 4px 0; }
 .regra button { padding: 2px; }
 .modelo-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--borda); border-radius: 6px; padding: 7px 9px; cursor: pointer; }
 .modelo-item small { color: var(--suave); }
 body.cheia main { max-width: none; }
 body.cheia .coluna { flex-basis: 260px; }
+
+.peca details { min-width: 0; }
+.peca summary { cursor: pointer; }
+.peca .leitura { white-space: pre-wrap; font-size: 11px; max-height: 220px; overflow: auto; background: #f7f8fa; border: 1px solid var(--borda); padding: 6px; margin: 4px 0; }
+.peca .m { max-width: 45%; text-align: right; white-space: normal; }
+.dig { color: #8a5a00; }
+.alerta { color: var(--vermelho); }
+.assistido ol { margin: 6px 0 8px 18px; padding: 0; }
+.assistido li { margin: 3px 0; }
+.assistido code { word-break: break-all; font-size: 11px; }
+
+.membro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #eef1f5; }
+.membro .mNome { flex: 1; min-width: 120px; font-weight: 600; }
+.membro button { padding: 2px 8px; }
+.coluna.ausente { opacity: .65; }
+.coluna h4 small { font-weight: 400; color: var(--vermelho); }
+.regra span { display: flex; gap: 2px; }

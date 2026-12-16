@@ -32,7 +32,8 @@ No **modo assistido**, a extensão não envia nada: ela só copia o texto para a
 - `storage`, `unlimitedStorage`: guardar configurações, modelos e o mapa no seu computador.
 - `sidePanel`: exibir o painel lateral.
 - `downloads`: salvar pré-minutas e autos na pasta do dia.
-- `clipboardWrite`: copiar a pré-minuta formatada e o pedido para o assistente.
+- `clipboardWrite` / `clipboardRead`: copiar a pré-minuta e o pedido para o assistente; ler a resposta que você copiou do assistente.
+- OCR: feito inteiramente no computador (Tesseract, incluído no pacote); as imagens das páginas não saem dele, exceto no modo de API, quando você gera a minuta.
 - Acesso a `*.jus.br`: ler as telas do PJe quando você pede.
 - Acesso a `api.anthropic.com` e `generativelanguage.googleapis.com`: usado só no modo de API.
 

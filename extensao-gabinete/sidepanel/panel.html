@@ -49,12 +49,39 @@
     <!-- MAPA -->
     <section id="aba-mapa" class="aba">
       <div class="linha">
+        <button data-acao="abrirOrganizacao" title="Equipe, ausências, regras e colunas">⚙ Organização</button>
         <select id="visaoMapa">
           <option value="responsavel">Por responsável</option>
           <option value="etapa">Por etapa</option>
           <option value="ato">Por ato</option>
         </select>
         <input type="search" id="filtroMapa" placeholder="Filtrar">
+      </div>
+      <div id="organizacao" class="caixa" hidden>
+        <h3>Equipe</h3>
+        <div id="orgEquipe"></div>
+        <div class="linha">
+          <input id="orgNovo" class="cresce" placeholder="Nome de quem entra na equipe">
+          <button data-acao="orgAdicionar">+ pessoa</button>
+        </div>
+        <p class="dica"><b>Presente</b> desmarcado = férias/licença: não recebe processo novo. <b>Rodízio</b> = entra na divisão do que não cair em nenhuma regra. Renomear aqui atualiza os cartões e as regras.</p>
+        <label class="check"><input type="checkbox" id="orgRodizio"> quem não cair em nenhuma regra vai em rodízio</label>
+
+        <h3>Regras de distribuição</h3>
+        <div id="regras"></div>
+        <button data-acao="novaRegra">+ regra</button>
+        <p class="dica">Valem em ordem (use ↑ para subir): a primeira que casar define o responsável. Etiqueta do PJe com o nome de alguém presente sempre vence.</p>
+
+        <h3>Colunas do fluxo</h3>
+        <textarea id="orgEtapas" rows="5"></textarea>
+        <p class="dica">Uma por linha, na ordem do trabalho. A última é a de concluídos (ex.: Assinado).</p>
+
+        <label class="check"><input type="checkbox" id="orgManter" checked> ao redistribuir, manter os cartões que alguém moveu à mão</label>
+        <div class="linha">
+          <button class="primario" data-acao="salvarOrganizacao">Salvar</button>
+          <button data-acao="salvarRedistribuir" title="Aplica as regras de novo a todos os processos em aberto">Salvar e redistribuir</button>
+          <button data-acao="fecharOrganizacao">Fechar</button>
+        </div>
       </div>
       <div id="resumoMapa" class="resumo"></div>
       <div id="quadro" class="quadro"></div>
@@ -84,6 +111,7 @@
           <button data-acao="baixarAutos" title="Aciona o download do PJe e salva na pasta do dia">Baixar autos</button>
         </div>
         <div id="progressoPecas" class="dica"></div>
+        <button id="botaoOCR" data-acao="lerOCR" hidden title="Lê agora as páginas digitalizadas das peças marcadas, no próprio computador">Ler páginas digitalizadas (OCR)</button>
         <div id="listaPecas" class="pecas"></div>
         <div id="totalPecas" class="dica"></div>
       </div>
@@ -106,9 +134,15 @@
           <button data-acao="parar" hidden id="botaoParar">Parar</button>
         </div>
         <div id="assistido" class="assistido" hidden>
-          <p>O pedido foi copiado e o assistente foi aberto numa aba. <b>Cole lá (Ctrl+V)</b>, envie, copie a resposta e cole aqui:</p>
-          <textarea id="respostaAssistente" rows="5" placeholder="Cole aqui a resposta do assistente"></textarea>
-          <div class="linha"><button class="primario" data-acao="usarResposta">Usar esta resposta</button><button data-acao="copiarPedido">Copiar pedido de novo</button></div>
+          <p><b>O pedido já está copiado</b> e o assistente abriu numa aba ao lado.</p>
+          <ol>
+            <li>No assistente, clique na caixa de mensagem e aperte <b>Ctrl+V</b>.</li>
+            <li id="passoAnexo" hidden><b>Anexe o PDF</b> com as páginas digitalizadas (clipe 📎 ou arraste): <code id="nomeAnexo"></code></li>
+            <li>Aperte <b>Enter</b> e espere a resposta terminar.</li>
+            <li>Clique em <b>Copiar</b> (ícone embaixo da resposta) e volte para cá: a resposta entra sozinha na caixa abaixo.</li>
+          </ol>
+          <textarea id="respostaAssistente" rows="5" placeholder="A resposta aparece aqui (ou cole com Ctrl+V)"></textarea>
+          <div class="linha"><button class="primario" data-acao="usarResposta">Usar esta resposta</button><button data-acao="colarResposta">Colar resposta</button><button data-acao="copiarPedido">Copiar pedido de novo</button></div>
         </div>
       </div>
 
@@ -168,12 +202,8 @@
         </div>
 
         <h3>Equipe e distribuição</h3>
-        <label>Equipe (separada por vírgula) <input name="equipe" placeholder="ANA, JOÃO, MARIA"></label>
-        <label class="check"><input type="checkbox" name="rodizio"> quem não cair em nenhuma regra vai em rodízio</label>
-        <label>Rodízio só entre (vazio = toda a equipe) <input name="rodizioEntre"></label>
-        <div id="regras"></div>
-        <button type="button" data-acao="novaRegra">+ regra</button>
-        <p class="dica">As regras valem em ordem: a primeira que casar define o responsável. Etiqueta do PJe com o nome de alguém da equipe sempre vence.</p>
+        <p class="dica">Equipe, ausências, regras de distribuição e colunas do fluxo ficam no <b>Mapa → Organização</b>, onde podem ser mudadas a qualquer momento.</p>
+        <button type="button" data-acao="abrirOrganizacao">Abrir a organização do gabinete</button>
         <label>Tarefa do PJe → ato (uma por linha: termo = ato)
           <textarea name="atos" rows="5"></textarea>
         </label>
@@ -212,7 +242,9 @@
         <div class="linha">
           <label>Máx. caracteres enviados <input name="ia.limiteCaracteres" type="number" step="1000"></label>
           <label>Máx. por peça <input name="ia.limitePorPeca" type="number" step="1000"></label>
+          <label>Máx. páginas como imagem <input name="ia.maxImagens" type="number" min="0" max="100"></label>
         </div>
+        <label class="check"><input type="checkbox" name="ia.confiarCamada"> usar o texto embutido nas páginas escaneadas (não recomendado: costuma ter erros)</label>
         <p class="dica">As chaves ficam só neste computador. No modo assistido nada sai pela extensão. Atenção: planos gratuitos de API podem usar os dados para treino; use chave institucional para processos reais.</p>
 
         <h3>Formatação</h3>

@@ -1,6 +1,12 @@
 import { CONFIG_PADRAO, MODELOS_PADRAO, ETAPAS } from '../lib/padroes.js';
 import { distribuir, modeloSugerido, ordenar, diasDe, importarCSV, exportarCSV, soGabinete, atoDe } from '../lib/triagem.js';
-import { pecasDoPdf, pecaDeDocumento, selecionarPecas, pesoDaPeca, tokensAprox } from '../lib/pecas.js';
+
+const etapas = () => (E.config.etapas?.length ? E.config.etapas : ETAPAS);
+const etapaInicial = () => etapas()[0];
+const etapaFinal = () => etapas()[etapas().length - 1];
+const etapaDepois = (atual, k = 1) => etapas()[Math.min(etapas().length - 1, Math.max(0, etapas().indexOf(atual)) + k)];
+const ausente = (nome) => (E.config.ausentes || []).includes(nome);
+import { pecasDoPdf, pecaDeDocumento, selecionarPecas, pesoDaPeca, tokensAprox, digitalizadas, tamanhoDaPeca, lerDigitalizadas, imagemDaPagina, pdfDasDigitalizadas, limparFontes, TOKENS_POR_IMAGEM } from '../lib/pecas.js';
 import { montarPedido, textoParaAssistente, soModelo, gerarClaude, gerarGemini } from '../lib/ia.js';
 import { paraHTML, paraDocx } from '../lib/formato.js';
 
@@ -170,7 +176,7 @@ function cartaoHTML(it, { triagem = false } = {}) {
       ${triagem
         ? `<select data-campo="ato">${opcoes(atosConhecidos(), it.ato)}</select>
            <select data-campo="responsavel">${opcoes(equipe, it.responsavel, '— responsável —')}</select>`
-        : `<select data-campo="etapa">${opcoes(ETAPAS, it.etapa)}</select>`}
+        : `<select data-campo="etapa">${opcoes(etapas(), it.etapa)}</select>`}
       <button data-acao="minutarItem" title="${esc(modelo ? 'Modelo sugerido: ' + modelo.nome : 'Abrir na aba Minuta')}">Minutar${modelo ? ' ★' : ''}</button>
       ${it.link ? `<button data-acao="abrirLink" title="Abrir no PJe">↗</button>` : ''}
       ${triagem ? '' : `<button data-acao="removerItem" title="Tirar do mapa">×</button>`}
@@ -211,7 +217,7 @@ function enviarAoMapa() {
   for (const it of E.triagem) {
     const antigo = E.mapa[it.numero];
     if (!antigo) novos++;
-    E.mapa[it.numero] = { ...(antigo || {}), ...it, responsavel: it.responsavel || antigo?.responsavel || '', etapa: antigo?.etapa || 'A triar', atualizado: Date.now() };
+    E.mapa[it.numero] = { ...(antigo || {}), ...it, responsavel: it.responsavel || antigo?.responsavel || '', etapa: antigo?.etapa || etapaInicial(), atualizado: Date.now() };
   }
   salvarMapa();
   aviso(`${novos} novos no mapa (${E.triagem.length - novos} atualizados).`);
@@ -229,7 +235,7 @@ async function filaDownload() {
 // ---------------- MAPA ----------------
 
 function colunasDoMapa(visao, itens) {
-  if (visao === 'etapa') return ETAPAS;
+  if (visao === 'etapa') return etapas();
   if (visao === 'ato') return [...new Set([...atosConhecidos().filter((a) => itens.some((i) => i.ato === a)), ...itens.map((i) => i.ato || 'Outros')])];
   const eq = [...(E.config.equipe || [])];
   itens.forEach((i) => { if (i.responsavel && !eq.includes(i.responsavel)) eq.push(i.responsavel); });
@@ -239,12 +245,17 @@ function colunasDoMapa(visao, itens) {
 function renderMapa() {
   const visao = $('#visaoMapa').value;
   const itens = filtrar(Object.values(E.mapa), $('#filtroMapa').value, '');
-  $('#resumoMapa').innerHTML = resumoHTML(itens.filter((i) => i.etapa !== 'Assinado'));
+  $('#resumoMapa').innerHTML = resumoHTML(itens.filter((i) => i.etapa !== etapaFinal()));
   const campo = visao === 'etapa' ? 'etapa' : visao === 'ato' ? 'ato' : 'responsavel';
   const cols = colunasDoMapa(visao, itens);
   $('#quadro').innerHTML = cols.map((c) => {
-    const dela = ordenar(itens.filter((i) => (i[campo] || (campo === 'responsavel' ? 'Sem responsável' : 'Outros')) === c), true);
-    return `<div class="coluna" data-coluna="${esc(c)}"><h4><span>${esc(c)}</span><span>${dela.length}</span></h4>${dela.map((i) => cartaoHTML(i)).join('')}</div>`;
+    const valor = (i) => {
+      if (campo === 'etapa') return etapas().includes(i.etapa) ? i.etapa : etapaInicial();
+      return i[campo] || (campo === 'responsavel' ? 'Sem responsável' : 'Outros');
+    };
+    const dela = ordenar(itens.filter((i) => valor(i) === c), true);
+    const marca = campo === 'responsavel' && ausente(c) ? ' <small>(ausente)</small>' : '';
+    return `<div class="coluna${marca ? ' ausente' : ''}" data-coluna="${esc(c)}"><h4><span>${esc(c)}${marca}</span><span>${dela.length}</span></h4>${dela.map((i) => cartaoHTML(i)).join('')}</div>`;
   }).join('') || '<p class="dica">O mapa está vazio. Leia os conclusos na aba Triagem e clique em "Enviar ao mapa".</p>';
 }
 
@@ -258,6 +269,92 @@ function moverNoMapa(numero, coluna) {
   it.regra = 'manual';
   salvarMapa();
   renderMapa();
+}
+
+// ---------------- ORGANIZAÇÃO (equipe, ausências, regras, colunas) ----------------
+
+const orgAberta = () => !$('#organizacao').hidden;
+function nomesNaTela() {
+  if (orgAberta()) return $$('#orgEquipe .mNome').map((i) => i.value.trim()).filter(Boolean);
+  return E.config.equipe || [];
+}
+
+function linhaMembro(nome, original, presente, rodizio) {
+  const abertos = original ? Object.values(E.mapa).filter((i) => i.responsavel === original && i.etapa !== etapaFinal()).length : 0;
+  return `<div class="membro" data-original="${esc(original)}" data-atual="${esc(nome)}">
+    <input class="mNome" value="${esc(nome)}" title="Clique para renomear">
+    <label class="check"><input type="checkbox" class="mPresente" ${presente ? 'checked' : ''}> presente</label>
+    <label class="check"><input type="checkbox" class="mRodizio" ${rodizio ? 'checked' : ''}> rodízio</label>
+    <span class="dica">${abertos} em aberto</span>
+    <button data-acao="orgRemover" title="Tirar da equipe">×</button></div>`;
+}
+
+function abrirOrganizacao() {
+  const c = E.config;
+  const roda = c.rodizioEntre?.length ? c.rodizioEntre : c.equipe || [];
+  $('#orgEquipe').innerHTML = (c.equipe || []).map((p) => linhaMembro(p, p, !ausente(p), roda.includes(p))).join('');
+  $('#orgRodizio').checked = !!c.rodizio;
+  $('#orgEtapas').value = etapas().join('\n');
+  $('#organizacao').hidden = false;
+  renderRegras();
+  $('#organizacao').scrollIntoView({ behavior: 'smooth' });
+}
+
+function redistribuirAbertos(manter) {
+  const fim = etapaFinal();
+  const equipe = E.config.equipe || [];
+  const abertos = Object.values(E.mapa).filter((i) => i.etapa !== fim);
+  const fixos = abertos.filter((i) => manter && i.regra === 'manual' && equipe.includes(i.responsavel) && !ausente(i.responsavel));
+  const mover = ordenar(abertos.filter((i) => !fixos.includes(i))).map((i) => ({ ...i, responsavel: '' }));
+  const base = Object.fromEntries(fixos.map((i) => [i.numero, i]));
+  let mudou = 0;
+  for (const novo of distribuir(mover, E.config, base)) {
+    if (E.mapa[novo.numero].responsavel !== novo.responsavel) mudou++;
+    E.mapa[novo.numero] = { ...E.mapa[novo.numero], responsavel: novo.responsavel, regra: novo.regra, ato: novo.ato };
+  }
+  return mudou;
+}
+
+function salvarOrganizacao(redistribuir) {
+  const linhas = $$('#orgEquipe .membro').map((d) => ({
+    original: d.dataset.original,
+    nome: d.querySelector('.mNome').value.trim(),
+    presente: d.querySelector('.mPresente').checked,
+    rodizio: d.querySelector('.mRodizio').checked,
+  }));
+  if (linhas.some((l) => !l.nome)) return aviso('Há um nome em branco na equipe.', true);
+  const nomes = linhas.map((l) => l.nome);
+  if (new Set(nomes).size !== nomes.length) return aviso('Há nomes repetidos na equipe.', true);
+  const novasEtapas = [...new Set($('#orgEtapas').value.split('\n').map((s) => s.trim()).filter(Boolean))];
+  if (novasEtapas.length < 2) return aviso('O fluxo precisa de pelo menos duas colunas.', true);
+
+  const renomear = new Map(linhas.filter((l) => l.original && l.original !== l.nome).map((l) => [l.original, l.nome]));
+  const saiu = new Set((E.config.equipe || []).filter((p) => !linhas.some((l) => l.original === p)));
+  const etapasAntigas = etapas();
+
+  for (const it of Object.values(E.mapa)) {
+    if (renomear.has(it.responsavel)) it.responsavel = renomear.get(it.responsavel);
+    else if (saiu.has(it.responsavel)) { it.responsavel = ''; it.regra = 'saiu da equipe'; }
+    if (!novasEtapas.includes(it.etapa)) {
+      const k = etapasAntigas.indexOf(it.etapa);
+      it.etapa = k >= 0 && novasEtapas[k] ? novasEtapas[k] : novasEtapas[0];
+    }
+  }
+
+  E.config.equipe = nomes;
+  E.config.ausentes = linhas.filter((l) => !l.presente).map((l) => l.nome);
+  const roda = linhas.filter((l) => l.rodizio).map((l) => l.nome);
+  E.config.rodizioEntre = roda.length === nomes.length ? [] : roda;
+  E.config.rodizio = $('#orgRodizio').checked;
+  E.config.regras = lerRegrasDaTela().map((r) => ({ ...r, responsavel: saiu.has(r.responsavel) ? '' : r.responsavel }));
+  E.config.etapas = novasEtapas;
+
+  const mudou = redistribuir ? redistribuirAbertos($('#orgManter').checked) : 0;
+  salvarConfig();
+  salvarMapa();
+  $('#organizacao').hidden = true;
+  renderMapa();
+  aviso(redistribuir ? `Organização salva. ${mudou} processos mudaram de responsável.` : 'Organização salva.', false, 6000);
 }
 
 // ---------------- MINUTA ----------------
@@ -280,10 +377,11 @@ function prepararMinuta() {
   renderPecas();
 }
 
-function trocarProcesso(numero) {
+function trocarProcesso(numero, { manterFontes = false } = {}) {
   numero = (numero || '').trim();
   if (numero === E.minuta.numero) return;
   E.minuta = { numero, pecas: [], pedido: null, texto: '', controle: null };
+  if (!manterFontes) limparFontes();
   $('#minutaModelo').value = '';
   $('#minutaExtras').value = '';
   $('#assistido').hidden = true;
@@ -292,28 +390,79 @@ function trocarProcesso(numero) {
   prepararMinuta();
 }
 
+function infoPeca(x) {
+  if (x.carregando) return 'baixando...';
+  if (!x.paginas) return x.href ? 'não baixada' : '—';
+  const dig = digitalizadas(x);
+  const pags = `${x.paginas.length} pág.`;
+  if (!dig.length) return `${pags} · ${Math.round(tamanhoDaPeca(x) / 1000)} mil car.`;
+  const lidas = dig.filter((p) => p.ocr);
+  const conf = lidas.length ? Math.min(...lidas.map((p) => p.ocr.confianca)) : null;
+  const alerta = conf !== null && (conf < 80 || lidas.some((p) => p.ocr.duvidas.length));
+  return `${pags} · <b class="dig">${dig.length} digitalizada${dig.length > 1 ? 's' : ''}</b>` +
+    (lidas.length < dig.length ? ' · OCR pendente' : ` · OCR ${conf}%${alerta ? ' <b class="alerta">⚠ conferir</b>' : ''}`);
+}
+
 function renderPecas() {
   const p = E.minuta.pecas;
-  $('#listaPecas').innerHTML = p.map((x, i) => `<label class="peca"><input type="checkbox" data-peca="${i}" ${x.selecionada ? 'checked' : ''}>
-    <span class="t">${esc(x.titulo)}${x.id ? ` <span class="m">ID ${esc(x.id)}</span>` : ''}</span>
-    <span class="m">${x.texto ? `${Math.round(x.texto.length / 1000)} mil car.` : x.carregando ? '...' : '—'}</span></label>`).join('');
+  $('#listaPecas').innerHTML = p.map((x, i) => `<div class="peca"><input type="checkbox" data-peca="${i}" ${x.selecionada ? 'checked' : ''} title="Enviar esta peça">
+    <details class="t"><summary>${esc(x.titulo)}${x.id ? ` <span class="m">ID ${esc(x.id)}</span>` : ''}</summary>
+      <pre class="leitura">${esc((x.texto || '').slice(0, 6000)) || 'Ainda não lida.'}</pre></details>
+    <span class="m">${infoPeca(x)}</span></div>`).join('');
   const lim = E.config.ia.limitePorPeca;
-  const total = p.filter((x) => x.selecionada && x.texto).reduce((s, x) => s + Math.min(x.texto.length, lim), 0);
-  $('#totalPecas').textContent = p.length ? `${p.filter((x) => x.selecionada).length} de ${p.length} peças marcadas · ≈ ${tokensAprox(total).toLocaleString('pt-BR')} tokens de entrada` : '';
+  const marcadas = p.filter((x) => x.selecionada);
+  const chars = marcadas.reduce((s, x) => s + Math.min((x.paginas || []).filter((pg) => pg.tipo === 'texto').reduce((a, pg) => a + pg.texto.length, 0) || (x.texto || '').length, lim), 0);
+  const imgs = marcadas.reduce((s, x) => s + digitalizadas(x).length, 0);
+  const maxImg = E.config.ia.maxImagens ?? 30;
+  const tokens = tokensAprox(chars) + Math.min(imgs, maxImg) * TOKENS_POR_IMAGEM;
+  $('#totalPecas').innerHTML = p.length
+    ? `${marcadas.length} de ${p.length} peças marcadas${imgs ? ` · <b>${imgs} páginas digitalizadas</b>` : ''} · ≈ ${tokens.toLocaleString('pt-BR')} tokens de entrada` +
+      (imgs > maxImg ? `<br><b class="alerta">Mais de ${maxImg} páginas digitalizadas: as excedentes irão como texto de OCR, marcadas para conferência.</b>` : '')
+    : '';
+  $('#botaoOCR').hidden = !marcadas.some((x) => digitalizadas(x).some((pg) => !pg.ocr));
+}
+
+let ocrRodando = false;
+/** OCR local das páginas digitalizadas das peças marcadas (para conferência e para o modo sem imagem). */
+async function lerDigitalizadasMarcadas(automatico = false) {
+  if (ocrRodando) return;
+  const alvo = E.minuta.pecas.filter((x) => x.selecionada && digitalizadas(x).some((pg) => !pg.ocr));
+  const total = alvo.reduce((s, x) => s + digitalizadas(x).filter((pg) => !pg.ocr).length, 0);
+  if (!total || (automatico && total > 40)) return;
+  ocrRodando = true;
+  const numero = E.minuta.numero;
+  try {
+    for (const x of alvo) {
+      await lerDigitalizadas(x, (msg) => { $('#progressoPecas').textContent = msg; });
+      if (E.minuta.numero !== numero) return;
+      renderPecas();
+    }
+    $('#progressoPecas').textContent = 'Páginas digitalizadas lidas. Abra a peça (▸) para conferir a leitura.';
+  } catch (e) {
+    $('#progressoPecas').textContent = '';
+    aviso('OCR falhou: ' + e.message, true);
+  } finally {
+    ocrRodando = false;
+  }
+}
+
+function aposCarregarPecas(msg) {
+  $('#progressoPecas').textContent = msg;
+  renderPecas();
+  lerDigitalizadasMarcadas(true);
 }
 
 async function abrirPDF(arquivo) {
   $('#progressoPecas').textContent = 'Lendo o PDF...';
   try {
     const buf = await arquivo.arrayBuffer();
-    const { pecas, paginas } = await pecasDoPdf(buf, (i, n) => { $('#progressoPecas').textContent = `Lendo página ${i} de ${n}...`; });
-    E.minuta.pecas = selecionarPecas(pecas, E.config.ia.limiteCaracteres, E.config.ia.limitePorPeca);
-    $('#progressoPecas').textContent = `${paginas} páginas, ${pecas.length} peças. As principais já estão marcadas.`;
+    const { pecas, paginas, digitalizadas: nDig } = await pecasDoPdf(buf, (m) => { $('#progressoPecas').textContent = m; }, { confiarCamada: E.config.ia.confiarCamada });
     if (!E.minuta.numero) {
       const m = (pecas.map((p) => p.texto).join(' ').match(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/) || [])[0];
-      if (m) { $('#minutaNumero').value = m; trocarProcesso(m); E.minuta.pecas = selecionarPecas(pecas, E.config.ia.limiteCaracteres, E.config.ia.limitePorPeca); }
+      if (m) { $('#minutaNumero').value = m; trocarProcesso(m, { manterFontes: true }); }
     }
-    renderPecas();
+    E.minuta.pecas = selecionarPecas(pecas, E.config.ia.limiteCaracteres, E.config.ia.limitePorPeca);
+    aposCarregarPecas(`${paginas} páginas, ${pecas.length} peças${nDig ? `, ${nDig} páginas digitalizadas` : ''}. As principais já estão marcadas.`);
   } catch (e) {
     $('#progressoPecas').textContent = '';
     aviso('Não consegui ler o PDF: ' + e.message, true);
@@ -322,13 +471,18 @@ async function abrirPDF(arquivo) {
 
 async function carregarTextoPeca(i) {
   const p = E.minuta.pecas[i];
-  if (!p || p.texto || !p.href) return;
+  if (!p || p.paginas || !p.href) return;
   p.carregando = true;
   renderPecas();
   const r = await pedirAoPJe('baixarDocumento', { href: p.href }, { primeira: true, ms: 30000 });
   const doc = r.find((x) => x.tipo === 'documento');
   p.carregando = false;
-  if (doc) Object.assign(p, await pecaDeDocumento({ ...p, tipo: doc.contentType, base64: doc.base64 }));
+  if (doc) {
+    const nova = await pecaDeDocumento({ ...p, tipo: doc.contentType, base64: doc.base64 }, { confiarCamada: E.config.ia.confiarCamada });
+    Object.assign(p, nova, { selecionada: p.selecionada, href: p.href });
+  } else {
+    aviso(`Não consegui baixar "${p.titulo}".`, true);
+  }
   renderPecas();
 }
 
@@ -342,7 +496,7 @@ async function lerDocumentos() {
     const docs = resp.docs.map((d) => ({ ...d, texto: '' }));
     // pré-seleção pelo título (peso) e pelas mais recentes
     const n = docs.length;
-    docs.forEach((d, i) => { d.selecionada = d.href && (pesoDaPeca(d) >= 55 || (i >= n - 5 && pesoDaPeca(d) >= 25)); });
+    docs.forEach((d, i) => { d.selecionada = !!d.href && (pesoDaPeca(d) >= 55 || (i >= n - 5 && pesoDaPeca(d) >= 25)); });
     E.minuta.pecas = docs;
     renderPecas();
     const marcadas = docs.map((d, i) => (d.selecionada ? i : -1)).filter((i) => i >= 0);
@@ -350,7 +504,7 @@ async function lerDocumentos() {
       $('#progressoPecas').textContent = `Baixando peças ${k + 1} de ${marcadas.length}...`;
       await carregarTextoPeca(marcadas[k]);
     }
-    $('#progressoPecas').textContent = `${docs.length} documentos; ${marcadas.length} peças principais carregadas.`;
+    aposCarregarPecas(`${docs.length} documentos; ${marcadas.length} peças principais carregadas.`);
   } catch (e) {
     $('#progressoPecas').textContent = '';
     aviso(e.message, true);
@@ -371,6 +525,8 @@ function mostrarMinuta(texto) {
   $('#previa').innerHTML = texto ? paraHTML(texto, E.config.formatacao) : '';
 }
 
+const temDigitalizadas = () => E.minuta.pecas.some((x) => x.selecionada && digitalizadas(x).length);
+
 async function gerar() {
   const it = itemAtual() || { numero: '' };
   const modelo = E.modelos.find((m) => m.id === $('#minutaModelo').value) || null;
@@ -380,17 +536,31 @@ async function gerar() {
     mostrarMinuta(soModelo(modelo, it, E.config));
     return;
   }
-  const pendentes = E.minuta.pecas.map((p, i) => (p.selecionada && !p.texto && p.href ? i : -1)).filter((i) => i >= 0);
+  const pendentes = E.minuta.pecas.map((p, i) => (p.selecionada && !p.paginas && p.href ? i : -1)).filter((i) => i >= 0);
   for (const i of pendentes) await carregarTextoPeca(i);
-
-  E.minuta.pedido = montarPedido({ item: it, modelo, pecas: E.minuta.pecas, extras: $('#minutaExtras').value, config: E.config });
-  const est = tokensAprox(E.minuta.pedido.sistema.length + E.minuta.pedido.usuario.length);
+  const base = { item: it, modelo, pecas: E.minuta.pecas, extras: $('#minutaExtras').value, config: E.config };
 
   if (modo === 'assistido') {
+    let nomeAnexo = '';
+    if (temDigitalizadas()) {
+      $('#progressoPecas').textContent = 'Separando as páginas digitalizadas num PDF para anexar...';
+      const pdf = await pdfDasDigitalizadas(E.minuta.pecas.filter((x) => x.selecionada));
+      if (pdf) {
+        nomeAnexo = `${nomeSeguro(E.minuta.numero || 'processo')} - ANEXAR (paginas digitalizadas).pdf`;
+        await baixarArquivo(new Blob([pdf], { type: 'application/pdf' }), `${pastaDoProcesso(E.minuta.numero)}/${nomeAnexo}`);
+      }
+      $('#progressoPecas').textContent = '';
+    }
+    E.minuta.pedido = montarPedido({ ...base, digitalizadas: nomeAnexo ? 'anexo' : 'ocr', nomeAnexo });
+    E.minuta.anexo = nomeAnexo;
     await copiarPedido();
     chrome.tabs.create({ url: E.config.ia.assistente || 'https://claude.ai/new', active: true });
+    $('#passoAnexo').hidden = !nomeAnexo;
+    $('#nomeAnexo').textContent = nomeAnexo ? `Downloads/${pastaDoProcesso(E.minuta.numero)}/${nomeAnexo}` : '';
     $('#assistido').hidden = false;
     $('#respostaAssistente').value = '';
+    E.minuta.aguardando = true;
+    const est = tokensAprox(E.minuta.pedido.sistema.length + E.minuta.pedido.usuario.length);
     $('#usoTokens').textContent = `(pedido com ≈ ${est.toLocaleString('pt-BR')} tokens)`;
     return;
   }
@@ -402,10 +572,20 @@ async function gerar() {
   botao.disabled = true;
   $('#botaoParar').hidden = false;
   E.minuta.controle = new AbortController();
-  $('#usoTokens').textContent = `(gerando... ≈ ${est.toLocaleString('pt-BR')} tokens de entrada)`;
-  let ultimo = 0;
-  const aoTexto = (t) => { if (Date.now() - ultimo > 250) { ultimo = Date.now(); mostrarMinuta(t); } };
   try {
+    E.minuta.pedido = montarPedido({ ...base, digitalizadas: 'imagens' });
+    const imgs = E.minuta.pedido.imagens;
+    if (imgs.length) {
+      E.minuta.pedido.imagensB64 = [];
+      for (let k = 0; k < imgs.length; k++) {
+        $('#usoTokens').textContent = `(preparando imagem ${k + 1} de ${imgs.length}...)`;
+        E.minuta.pedido.imagensB64.push({ rotulo: imgs[k].rotulo, data: await imagemDaPagina(imgs[k].peca, imgs[k].n) });
+      }
+    }
+    const est = tokensAprox(E.minuta.pedido.sistema.length + E.minuta.pedido.usuario.length) + imgs.length * TOKENS_POR_IMAGEM;
+    $('#usoTokens').textContent = `(gerando... ≈ ${est.toLocaleString('pt-BR')} tokens de entrada${imgs.length ? `, ${imgs.length} páginas como imagem` : ''})`;
+    let ultimo = 0;
+    const aoTexto = (t) => { if (Date.now() - ultimo > 250) { ultimo = Date.now(); mostrarMinuta(t); } };
     const fn = modo === 'gemini' ? gerarGemini : gerarClaude;
     const { texto, uso } = await fn(E.minuta.pedido, ia, aoTexto, E.minuta.controle.signal);
     mostrarMinuta(texto);
@@ -421,6 +601,22 @@ async function gerar() {
   }
 }
 
+/** Lê a resposta do assistente direto da área de transferência. */
+async function colarResposta(silencioso = false) {
+  try {
+    const t = (await navigator.clipboard.readText()).trim();
+    const pedido = E.minuta.pedido ? textoParaAssistente(E.minuta.pedido).trim() : '';
+    if (!t || t === pedido) { if (!silencioso) aviso('A área de transferência ainda tem o pedido. No Claude, clique em "Copiar" embaixo da resposta.', true, 7000); return false; }
+    if (/^FALTA O ANEXO/i.test(t)) { aviso('O assistente avisou que falta o PDF anexo. Anexe o arquivo indicado e envie de novo.', true, 9000); return false; }
+    $('#respostaAssistente').value = t;
+    if (silencioso) aviso('Resposta do assistente detectada. Confira e clique em "Usar esta resposta".', false, 6000);
+    return true;
+  } catch (e) {
+    if (!silencioso) aviso('Não consegui ler a área de transferência. Cole com Ctrl+V na caixa.', true);
+    return false;
+  }
+}
+
 async function copiarPedido() {
   if (!E.minuta.pedido) return;
   await navigator.clipboard.writeText(textoParaAssistente(E.minuta.pedido));
@@ -431,7 +627,7 @@ function guardarNoItem(texto) {
   const n = E.minuta.numero;
   if (n && E.mapa[n]) {
     E.mapa[n].minuta = texto;
-    if (E.mapa[n].etapa === 'A triar') E.mapa[n].etapa = 'Minutando';
+    if (E.mapa[n].etapa === etapaInicial()) E.mapa[n].etapa = etapaDepois(etapaInicial());
     salvarMapa();
   }
 }
@@ -500,8 +696,8 @@ function renderRegras() {
   $('#regras').innerHTML = (E.config.regras || []).map((r, i) => `<div class="regra" data-regra="${i}">
     <select data-r="campo">${campos.map((c) => `<option ${c === r.campo ? 'selected' : ''}>${c}</option>`).join('')}</select>
     <input data-r="contem" value="${esc((Array.isArray(r.contem) ? r.contem : [r.contem]).join(', '))}" placeholder="contém (vírgula)">
-    <select data-r="responsavel">${opcoes(E.config.equipe || [], r.responsavel, '—')}</select>
-    <button type="button" data-acao="apagarRegra" title="Apagar">×</button></div>`).join('');
+    <select data-r="responsavel">${opcoes(nomesNaTela(), r.responsavel, '—')}</select>
+    <span><button type="button" data-acao="subirRegra" title="Subir (vale antes)">↑</button><button type="button" data-acao="apagarRegra" title="Apagar">×</button></span></div>`).join('');
 }
 
 function preencherConfig() {
@@ -509,11 +705,9 @@ function preencherConfig() {
   for (const el of f.elements) {
     if (!el.name) continue;
     let v = lerCaminho(E.config, el.name);
-    if (el.name === 'equipe' || el.name === 'rodizioEntre') v = (v || []).join(', ');
     if (el.name === 'atos') v = (v || []).map((a) => `${a.termo} = ${a.ato}`).join('\n');
     if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
   }
-  renderRegras();
 }
 
 function lerRegrasDaTela() {
@@ -532,13 +726,10 @@ function salvarFormConfig(ev) {
     if (!el.name) continue;
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.type === 'number') v = Number(v);
-    if (el.name === 'equipe' || el.name === 'rodizioEntre') v = lista(v);
     if (el.name === 'atos') v = v.split('\n').map((l) => l.split('=').map((s) => s.trim())).filter(([t, a]) => t && a).map(([termo, ato]) => ({ termo, ato }));
     gravarCaminho(E.config, el.name, v);
   }
-  E.config.regras = lerRegrasDaTela();
   salvarConfig();
-  renderRegras();
   aviso('Configurações salvas.');
 }
 
@@ -569,10 +760,10 @@ const ACOES = {
   exportarMapa: () => baixarArquivo(exportarCSV(ordenar(Object.values(E.mapa))), `${nomeSeguro(E.config.pasta)}/mapa ${hojeISO()}.csv`, 'text/csv'),
   backupMapa: () => baixarArquivo(JSON.stringify({ mapa: E.mapa }, null, 1), `${nomeSeguro(E.config.pasta)}/mapa ${hojeISO()}.json`, 'application/json'),
   limparAssinados: () => {
-    const n = Object.values(E.mapa).filter((i) => i.etapa === 'Assinado').length;
-    if (!n) return aviso('Nenhum processo na etapa "Assinado".');
-    if (!confirm(`Tirar ${n} processos assinados do mapa?`)) return;
-    for (const [k, v] of Object.entries(E.mapa)) if (v.etapa === 'Assinado') delete E.mapa[k];
+    const n = Object.values(E.mapa).filter((i) => i.etapa === etapaFinal()).length;
+    if (!n) return aviso(`Nenhum processo na etapa "${etapaFinal()}".`);
+    if (!confirm(`Tirar do mapa ${n} processos em "${etapaFinal()}"?`)) return;
+    for (const [k, v] of Object.entries(E.mapa)) if (v.etapa === etapaFinal()) delete E.mapa[k];
     salvarMapa(); renderMapa();
   },
   lerDocumentos,
@@ -580,10 +771,12 @@ const ACOES = {
   gerar,
   parar: () => E.minuta.controle?.abort(),
   copiarPedido,
+  lerOCR: () => lerDigitalizadasMarcadas(false),
+  colarResposta: () => colarResposta(false),
   usarResposta: () => {
     const t = $('#respostaAssistente').value.trim();
     if (!t) return aviso('Cole a resposta do assistente primeiro.', true);
-    mostrarMinuta(t); guardarNoItem(t); $('#assistido').hidden = true;
+    mostrarMinuta(t); guardarNoItem(t); $('#assistido').hidden = true; E.minuta.aguardando = false;
   },
   baixarDocx: async () => {
     if (!E.minuta.texto) return aviso('Gere a pré-minuta primeiro.', true);
@@ -604,7 +797,7 @@ const ACOES = {
   marcarMinutado: () => {
     const n = E.minuta.numero;
     if (!n) return aviso('Informe o processo.', true);
-    E.mapa[n] = { ...(itemAtual() || { numero: n }), minuta: E.minuta.texto, etapa: 'Revisão', atualizado: Date.now() };
+    E.mapa[n] = { ...(itemAtual() || { numero: n }), minuta: E.minuta.texto, etapa: etapas().find((e) => /revis/i.test(e)) || etapaDepois(etapaInicial(), 2), atualizado: Date.now() };
     salvarMapa();
     aviso('Marcado como minutado (etapa Revisão).');
   },
@@ -618,6 +811,26 @@ const ACOES = {
   },
   exportarModelos: () => baixarArquivo(JSON.stringify({ modelos: E.modelos }, null, 1), `${nomeSeguro(E.config.pasta)}/modelos ${hojeISO()}.json`, 'application/json'),
   novaRegra: () => { E.config.regras = [...lerRegrasDaTela(), { campo: 'assunto', contem: [], responsavel: '' }]; renderRegras(); },
+  subirRegra: (el) => { const i = Number(el.closest('.regra').dataset.regra); const r = lerRegrasDaTela(); if (i > 0) [r[i - 1], r[i]] = [r[i], r[i - 1]]; E.config.regras = r; renderRegras(); },
+  abrirOrganizacao: () => { abrirAba('mapa'); abrirOrganizacao(); },
+  fecharOrganizacao: () => { $('#organizacao').hidden = true; },
+  orgAdicionar: () => {
+    const nome = $('#orgNovo').value.trim().toLocaleUpperCase('pt-BR');
+    if (!nome) return;
+    $('#orgEquipe').insertAdjacentHTML('beforeend', linhaMembro(nome, '', true, false));
+    $('#orgNovo').value = '';
+    renderRegras();
+  },
+  orgRemover: (el) => {
+    const linha = el.closest('.membro');
+    const nome = linha.dataset.original;
+    const n = Object.values(E.mapa).filter((i) => i.responsavel === nome && i.etapa !== etapaFinal()).length;
+    if (nome && n && !confirm(`${nome} tem ${n} processos em aberto. Eles ficarão sem responsável (ou serão redistribuídos se você clicar em "Salvar e redistribuir"). Continuar?`)) return;
+    linha.remove();
+    renderRegras();
+  },
+  salvarOrganizacao: () => salvarOrganizacao(false),
+  salvarRedistribuir: () => salvarOrganizacao(true),
   apagarRegra: (el) => { const i = Number(el.closest('.regra').dataset.regra); const r = lerRegrasDaTela(); r.splice(i, 1); E.config.regras = r; renderRegras(); },
   diagnostico: async () => {
     try {
@@ -673,10 +886,21 @@ document.addEventListener('change', (ev) => {
     const i = Number(t.dataset.peca);
     E.minuta.pecas[i].selecionada = t.checked;
     renderPecas();
-    if (t.checked) carregarTextoPeca(i);
+    if (t.checked) carregarTextoPeca(i).then(() => lerDigitalizadasMarcadas(true));
   }
 });
 
+// Renomear alguém na Organização já atualiza as regras na tela.
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (!t.classList?.contains('mNome')) return;
+  const linha = t.closest('.membro');
+  const antes = linha.dataset.atual, depois = t.value.trim();
+  if (!depois || antes === depois) return;
+  E.config.regras = lerRegrasDaTela().map((r) => (r.responsavel === antes ? { ...r, responsavel: depois } : r));
+  linha.dataset.atual = depois;
+  renderRegras();
+}, true);
 $('#filtroTriagem').addEventListener('input', renderTriagem);
 $('#filtroAto').addEventListener('change', renderTriagem);
 $('#prioridadesPrimeiro').addEventListener('change', () => { E.triagem = ordenar(E.triagem, $('#prioridadesPrimeiro').checked); renderTriagem(); });
@@ -733,6 +957,11 @@ chrome.storage.onChanged.addListener((mud) => {
   if (mud.mapa) { E.mapa = mud.mapa.newValue || {}; if ($('#aba-mapa').classList.contains('ativa')) renderMapa(); }
   if (mud.modelos) E.modelos = mud.modelos.newValue || E.modelos;
   if (mud.config) E.config = mesclar(structuredClone(CONFIG_PADRAO), mud.config.newValue || {});
+});
+
+// Ao voltar do assistente, pega a resposta copiada sozinho.
+window.addEventListener('focus', () => {
+  if (E.minuta.aguardando && !$('#respostaAssistente').value.trim()) colarResposta(true);
 });
 
 if (new URLSearchParams(location.search).has('cheia')) document.body.classList.add('cheia');
