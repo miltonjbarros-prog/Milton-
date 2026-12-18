@@ -163,7 +163,7 @@ async function lerPaginas(botao, prefixo = '', todos = new Map(), tarefa = '') {
     for (const r of resp.filter((x) => x.tipo === 'lista')) {
       for (const it of r.itens) {
         if (todos.has(it.numero)) continue;
-        if (tarefa && !it.tarefa) it.tarefa = tarefa;
+        if (tarefa) it.tarefa = tarefa; // a tarefa que o EMES abriu vale mais que o texto da tela
         todos.set(it.numero, it); novos++;
       }
     }
@@ -378,29 +378,70 @@ async function esperarCarregar(tabId, ms = 45000) {
 const extDe = (ct, titulo) => (/pdf/i.test(ct) ? '.pdf' : /html/i.test(ct) ? '.html' : /jpe?g/i.test(ct) ? '.jpg' : /png/i.test(ct) ? '.png' : /\.\w{2,4}$/.test(titulo) ? '' : '.pdf');
 const b64ParaBytes = (b64) => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 
-/** Na aba dos autos: lê a árvore de documentos e baixa as peças. */
-async function processarAutos(tabId, it, modo) {
+async function injetarNaAba(tabId) {
   try { await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content/pje.js'] }); } catch (e) { /* já injetado */ }
-  if (modo === 'pje') return baixarPeloPJe(tabId, it);
-  let resp = null;
-  for (let k = 0; k < 8 && !resp; k++) {
+  await instalarGancho(tabId);
+}
+
+async function lerArvore(tabId, tentativas = 8) {
+  for (let k = 0; k < tentativas; k++) {
+    if (k) await injetarNaAba(tabId); // quadros que carregaram depois
     const r = await pedirAoPJe('listarDocumentos', {}, { tabId, ms: 1500 });
-    resp = r.find((x) => x.tipo === 'documentos');
-    if (!resp) await espera(1500);
+    const comDocs = r.filter((x) => x.tipo === 'documentos');
+    if (comDocs.length) return comDocs.sort((x, y) => y.docs.length - x.docs.length)[0];
+    await espera(1500);
   }
-  if (!resp) return baixarPeloPJe(tabId, it); // sem árvore de documentos legível: tenta o PDF do PJe
+  return null;
+}
+
+/** Na aba dos autos: lê a árvore de documentos e baixa as peças. */
+async function processarAutos(tabId, it, modo, profundidade = 0) {
+  await injetarNaAba(tabId);
+  if (modo === 'pje') return baixarPeloPJe(tabId, it);
+  const resp = await lerArvore(tabId, profundidade ? 10 : 6);
+  if (!resp) {
+    // Talvez seja a tela da tarefa/detalhes, e não os autos: procura o ícone dos autos e entra.
+    if (!profundidade) {
+      progLote(`${E.lote.rotulo} · procurando o ícone dos autos...`);
+      const novaAba = esperarNovaAba(9000);
+      const r = await pedirAoPJe('abrirAutos', {}, { tabId, ms: 3500 });
+      const url = r.find((x) => x.tipo === 'url')?.url;
+      if (url || r.some((x) => x.tipo === 'ok')) {
+        let alvo = null;
+        if (url) { alvo = await chrome.tabs.create({ url, active: false }); novaAba.then((x) => x && x.id !== alvo.id && chrome.tabs.remove(x.id).catch(() => {})); }
+        else alvo = await novaAba;
+        if (alvo) {
+          try { await esperarCarregar(alvo.id); return await processarAutos(alvo.id, it, modo, 1); }
+          finally { chrome.tabs.remove(alvo.id).catch(() => {}); }
+        }
+        await esperarCarregar(tabId);
+        return processarAutos(tabId, it, modo, 1);
+      }
+    }
+    const res = await baixarPeloPJe(tabId, it);
+    if (!res.ok) res.msg += await salvarDiagnosticoDaFalha(tabId, it);
+    return res;
+  }
   const docs = resp.docs;
   const n = docs.length;
-  const escolhidos = docs.filter((d, i) => d.href && (modo === 'todos' || pesoDaPeca(d) >= 55 || (i >= n - 5 && pesoDaPeca(d) >= 25)));
+  const escolhidos = docs.filter((d, i) => modo === 'todos' || pesoDaPeca(d) >= 55 || (i >= n - 5 && pesoDaPeca(d) >= 25));
   const reg = { numero: it.numero, baixadoEm: new Date().toISOString(), docs: docs.map((d) => ({ id: d.id, titulo: d.titulo, data: d.data, href: d.href, guardado: false })) };
-  let baixados = 0;
+  let baixados = 0, semEndereco = 0;
   for (let k = 0; k < escolhidos.length; k++) {
     if (E.lote.parar) break;
     const d = escolhidos[k];
     progLote(`${E.lote.rotulo} · peça ${k + 1}/${escolhidos.length}: ${d.titulo}`);
-    const r = await pedirAoPJe('baixarDocumento', { href: d.href }, { tabId, primeira: true, ms: 90000 });
+    let href = d.href;
+    if (!href) {
+      // Sem link: clica na peça e pega o arquivo que o visualizador do PJe carregou.
+      const r = await pedirAoPJe('urlDoDocumento', { id: d.id }, { tabId, primeira: true, ms: 15000 });
+      href = r.find((x) => x.tipo === 'url')?.url || '';
+      if (!href) { semEndereco++; continue; }
+      reg.docs.find((x) => x.id === d.id).href = href;
+    }
+    const r = await pedirAoPJe('baixarDocumento', { href }, { tabId, primeira: true, ms: 90000 });
     const doc = r.find((x) => x.tipo === 'documento');
-    if (!doc) continue;
+    if (!doc || !doc.tamanho) continue;
     const bytes = b64ParaBytes(doc.base64);
     await baixarArquivo(new Blob([bytes], { type: doc.contentType || 'application/octet-stream' }), `${pastaDoProcesso(it.numero)}/${nomeSeguro(d.id + ' - ' + d.titulo).slice(0, 110)}${extDe(doc.contentType, d.titulo)}`);
     if (bytes.length < 40e6) {
@@ -411,7 +452,22 @@ async function processarAutos(tabId, it, modo) {
     baixados++;
   }
   await salvarAutos(reg);
-  return baixados ? { ok: true, msg: `${baixados} peças de ${n} documentos` } : { ok: false, msg: `nenhuma peça baixada (${n} documentos na árvore)` };
+  if (baixados) return { ok: true, msg: `${baixados} peças de ${n} documentos${semEndereco ? ` (${semEndereco} não abriram)` : ''}` };
+  const pdf = await baixarPeloPJe(tabId, it);
+  if (pdf.ok) return pdf;
+  return { ok: false, msg: `achei ${n} documentos, mas nenhum abriu para download` + (await salvarDiagnosticoDaFalha(tabId, it)) };
+}
+
+/** Guarda a estrutura da tela que falhou (sem nomes nem números) para calibrar o leitor. */
+async function salvarDiagnosticoDaFalha(tabId, it) {
+  try {
+    const r = await pedirAoPJe('diagnostico', {}, { tabId, ms: 2500 });
+    if (!r.length) return '';
+    const txt = r.map((x) => `===== ${x.frame ? 'IFRAME' : 'PÁGINA'} ${x.url}\n${x.estrutura}`).join('\n\n');
+    const nome = `diagnostico-autos ${hojeISO()} ${String(Date.now()).slice(-5)}.txt`;
+    await baixarArquivo(txt, `${nomeSeguro(E.config.pasta)}/${nome}`);
+    return ` · diagnóstico salvo em Downloads/${nomeSeguro(E.config.pasta)}/${nome}`;
+  } catch (e) { return ''; }
 }
 
 async function baixarPeloPJe(tabId, it) {
@@ -421,12 +477,14 @@ async function baixarPeloPJe(tabId, it) {
     function f() { clearTimeout(t); chrome.downloads.onCreated.removeListener(f); ok(true); }
     chrome.downloads.onCreated.addListener(f);
   });
-  for (let k = 0; k < 4; k++) {
+  let clicou = false;
+  for (let k = 0; k < 4 && !clicou; k++) {
     const r = await pedirAoPJe('downloadAutos', {}, { tabId, primeira: true, ms: 2000 });
-    if (r.some((x) => x.tipo === 'ok')) break;
-    await espera(2500);
+    clicou = r.some((x) => x.tipo === 'ok');
+    if (!clicou) await espera(2500);
   }
-  return (await iniciou) ? { ok: true, msg: 'PDF dos autos pelo PJe' } : { ok: false, msg: 'não achei a árvore de documentos nem o botão de download nos autos' };
+  if (!clicou) return { ok: false, msg: 'não reconheci a lista de documentos nem o botão de download nesta tela' };
+  return (await iniciou) ? { ok: true, msg: 'PDF dos autos pelo PJe' } : { ok: false, msg: 'cliquei em download no PJe, mas nenhum arquivo começou a baixar' };
 }
 
 /** Gancho no window.open do PJe: durante a captura, guarda o endereço em vez de abrir a janela
@@ -452,6 +510,7 @@ async function instalarGancho(tabId) {
 /** Abre os autos de um processo visível na lista do PJe e processa. */
 async function capturarEProcessar(it, modo, abaPJeId) {
   await instalarGancho(abaPJeId);
+  const urlAntes = (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url;
   const novaAba = esperarNovaAba(9000);
   const r = await pedirAoPJe('abrirProcesso', { numero: it.numero }, { ms: 3500 });
   if (!r.some((x) => x.tipo === 'ok' || x.tipo === 'url')) { novaAba.then((t) => t && chrome.tabs.remove(t.id).catch(() => {})); return { ok: false, msg: 'não achei o processo na lista' }; }
@@ -474,9 +533,10 @@ async function capturarEProcessar(it, modo, abaPJeId) {
   }
   // O PJe abriu os autos na mesma aba: processa e volta.
   await esperarCarregar(abaPJeId);
+  const mudou = (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes;
   const res = await processarAutos(abaPJeId, it, modo);
-  await chrome.tabs.goBack(abaPJeId).catch(() => {});
-  await espera(3500);
+  // Só volta se a página realmente mudou (senão sairia da lista de processos).
+  if (mudou || (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes) { await chrome.tabs.goBack(abaPJeId).catch(() => {}); await espera(3500); }
   return res;
 }
 
@@ -515,16 +575,17 @@ async function iniciarLote() {
       const abaId = (await abaPJe()).id;
       const porTarefa = new Map();
       for (const it of semLink) { const k = it.tarefa || ''; if (!porTarefa.has(k)) porTarefa.set(k, []); porTarefa.get(k).push(it); }
-      for (const [tarefa, grupo] of porTarefa) {
-        if (E.lote.parar) break;
-        const falta = new Map(grupo.map((i) => [i.numero, i]));
-        const visiveis = async () => (await pedirAoPJe('numerosVisiveis', {}, { ms: 1200 })).flatMap((x) => x.numeros || []);
+      const visiveis = async () => (await pedirAoPJe('numerosVisiveis', {}, { ms: 1200 })).flatMap((x) => x.numeros || []);
+      const naoAchados = new Map();
+      // Abre a tarefa (se preciso), percorre as páginas e baixa os processos de "falta" que aparecerem.
+      const varrerTarefa = async (tarefa, falta) => {
         let abriuTarefa = false;
         if (!(await visiveis()).some((n) => falta.has(n)) && tarefa) {
           progLote(`Abrindo a tarefa ${tarefa}...`);
           let r = await pedirAoPJe('abrirTarefa', { nome: tarefa }, { primeira: true, ms: 2000 });
           if (!r.some((x) => x.tipo === 'ok')) { await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 }); await espera(3000); r = await pedirAoPJe('abrirTarefa', { nome: tarefa }, { primeira: true, ms: 2000 }); }
           abriuTarefa = r.some((x) => x.tipo === 'ok');
+          if (!abriuTarefa) return;
           for (let i = 0; i < 8; i++) { await espera(1500); if ((await visiveis()).some((n) => falta.has(n))) break; }
         }
         for (let pagina = 1; pagina <= 40 && falta.size && !E.lote.parar; pagina++) {
@@ -532,6 +593,7 @@ async function iniciarLote() {
           for (const n of nums) {
             if (E.lote.parar) break;
             const it = falta.get(n);
+            if (tarefa) it.tarefa = tarefa; // corrige a tarefa registrada
             E.lote.rotulo = `${conta()} ${n}`;
             progLote(E.lote.rotulo + ' · abrindo os autos...');
             try { registrar(it, await capturarEProcessar(it, modo, abaId)); } catch (e) { registrar(it, { ok: false, msg: e.message }); }
@@ -543,9 +605,26 @@ async function iniciarLote() {
           if (!prox.some((x) => x.tipo === 'ok')) break;
           await espera(2500);
         }
-        for (const it of falta.values()) registrar(it, { ok: false, msg: tarefa ? `não apareceu na tarefa "${tarefa}"` : 'não está na tela do PJe' });
         if (abriuTarefa) { await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 }); await espera(3000); }
+      };
+      for (const [tarefa, grupo] of porTarefa) {
+        if (E.lote.parar) break;
+        const falta = new Map(grupo.map((i) => [i.numero, i]));
+        await varrerTarefa(tarefa, falta);
+        for (const [n, it] of falta) naoAchados.set(n, it);
       }
+      // Não estavam na tarefa registrada: procura nas outras tarefas do gabinete.
+      if (naoAchados.size && !E.lote.parar) {
+        const jaVistas = new Set(porTarefa.keys());
+        const outras = (E.tarefas || []).map((t) => t.nome.replace(/\s+/g, ' ')).filter((nome) => !jaVistas.has(nome) && RE_TAREFA_GAB.test(nome));
+        for (const nome of outras) {
+          if (!naoAchados.size || E.lote.parar) break;
+          progLote(`Procurando ${naoAchados.size} processo(s) na tarefa ${nome}...`);
+          await varrerTarefa(nome, naoAchados);
+        }
+      }
+      for (const it of naoAchados.values()) registrar(it, { ok: false, msg: it.tarefa ? `não apareceu na tarefa "${it.tarefa}" nem nas outras tarefas do gabinete` : 'não está na tela do PJe' });
+      salvarMapa();
     }
   } finally {
     botao.disabled = false;

@@ -292,29 +292,122 @@
     return [...new Set((t.match(CNJ) || []))];
   }
 
+  // ---------- autos digitais ----------
+  // Documento na árvore/linha do tempo: "12345678 - Petição Inicial", "ID 12345678 - ...", "12345678 | ...".
+  const RE_DOC = /^(?:id\.?:?\s*)?(\d{6,12})\s*[-–—|:]\s*(\S.{2,220})$/i;
+  // Documento com o id no fim: "Petição Inicial (12345678)" ou "Petição Inicial - ID 12345678".
+  const RE_DOC_FIM = /^(\S.{2,200}?)\s*(?:\(\s*(?:id\.?:?\s*)?(\d{6,12})\s*\)|[-–]\s*id\.?:?\s*(\d{6,12}))$/i;
+  const docsPorId = new Map();
+
+  function urlUtil(href) {
+    if (!href) return '';
+    if (/^(javascript|#|mailto)/i.test(href.trim())) return '';
+    try { const u = new URL(href, location.href); return /^https?:$/.test(u.protocol) && !/#$/.test(u.href) && u.href !== location.href ? u.href : ''; } catch { return ''; }
+  }
+
   function listarDocumentos() {
-    // Árvore de documentos dos autos digitais: itens no formato "12345678 - Petição Inicial".
     const docs = [];
     const vistos = new Set();
-    const els = document.querySelectorAll('a, li, span, div, td');
+    const els = document.querySelectorAll('a, li, span, div, td, label, p, strong, b');
     for (const el of els) {
-      if (el.children.length > 3) continue;
-      const t = limpa(txt(el));
-      const m = t.match(/^(\d{5,12})\s*[-–]\s*(.{3,140})$/);
-      if (!m || vistos.has(m[1])) continue;
-      vistos.add(m[1]);
-      const a = el.closest('a') || el.querySelector('a');
-      const dm = t.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-      docs.push({ id: m[1], titulo: m[2].replace(/\d{2}\/\d{2}\/\d{4}.*$/, '').trim(), data: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : '', href: a && a.href && !a.href.startsWith('javascript') ? a.href : '' });
+      if (el.children.length > 6) continue;
+      const bruto = txt(el);
+      if (bruto.length > 400) continue;
+      const linhas = bruto.split('\n').map(limpa).filter(Boolean);
+      if (linhas.length > 4) continue; // contêiner de vários documentos: fica para os filhos
+      let id = '', titulo = '';
+      for (const l of linhas) {
+        let m = l.match(RE_DOC);
+        if (m && !CNJ1.test(l)) { id = m[1]; titulo = m[2]; break; }
+        m = l.match(RE_DOC_FIM);
+        if (m && !CNJ1.test(l)) { id = m[2] || m[3]; titulo = m[1]; break; }
+      }
+      if (!id || vistos.has(id)) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height && !el.closest('[class*="tree"], [class*="timeline"], [id*="TimeLine"], [id*="arvore"]')) continue;
+      vistos.add(id);
+      const clicavel = el.closest('a, button, [onclick], [ng-click], [role="link"], [role="button"]') || el.querySelector('a, [onclick], [ng-click]') || el;
+      docsPorId.set(id, clicavel);
+      const a = el.closest('a[href]') || el.querySelector('a[href]');
+      const dm = bruto.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      docs.push({ id, titulo: titulo.replace(/\s*\d{2}\/\d{2}\/\d{4}.*$/, '').trim() || 'Documento', data: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : '', href: urlUtil(a && a.getAttribute('href') && a.href) });
     }
     const numero = (limpa(txt(document.body)).match(CNJ1) || [])[1] || '';
     return { numero, docs, url: location.href };
   }
 
-  async function baixarDocumento(href) {
+  /** Endereços de documento visíveis agora (visualizador do PJe: iframe/object/embed/link de download). */
+  function fontesDeDocumento() {
+    const s = new Set();
+    document.querySelectorAll('iframe[src], frame[src], object[data], embed[src]').forEach((e) => {
+      const u = urlUtil(e.getAttribute('src') || e.getAttribute('data'));
+      if (u && /download|binario|documento|arquivo|\.pdf|visualiz|conteudo|idBin|idProcessoDoc/i.test(u)) s.add(u);
+    });
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const u = urlUtil(a.getAttribute('href') && a.href);
+      if (u && /download|binario|\.pdf/i.test(u + ' ' + a.title + ' ' + txt(a))) s.add(u);
+    });
+    return s;
+  }
+
+  /** Clica no documento da árvore e devolve o endereço que o visualizador carregou. */
+  async function urlDoDocumento(id, req) {
+    if (!docsPorId.has(id)) listarDocumentos();
+    const el = docsPorId.get(id);
+    if (!el) return false;
+    const antes = fontesDeDocumento();
+    reqCaptura = req; // se o PJe abrir o documento numa janela, o gancho entrega o endereço
+    document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
+    el.scrollIntoView({ block: 'center' });
+    for (const tipo of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window }));
+    for (let k = 0; k < 24; k++) {
+      await new Promise((ok) => setTimeout(ok, 500));
+      if (reqCaptura !== req) return true; // o gancho já respondeu com 'url'
+      const novas = [...fontesDeDocumento()].filter((u) => !antes.has(u));
+      const comId = novas.find((u) => u.includes(id)) || novas[0];
+      if (comId) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); responder('url', { req, url: comId }); return true; }
+    }
+    reqCaptura = null;
+    document.dispatchEvent(new CustomEvent('emes-captura', { detail: false }));
+    return false;
+  }
+
+  /** Fora dos autos (ex.: tela da tarefa): acha o ícone/link que abre os autos digitais. */
+  function abrirAutos(req) {
+    let alvo = null;
+    for (const a of document.querySelectorAll('a[href], [onclick]')) {
+      const h = (a.getAttribute('href') || '') + ' ' + (a.getAttribute('onclick') || '');
+      if (/listAutosDigitais|autosDigitais|autos-digitais|Detalhe\/list/i.test(h)) { alvo = a; break; }
+    }
+    if (!alvo) alvo = clicavelPorTexto(/autos digitais|autos do processo|abrir (os )?autos|visualizar (os )?autos|ver autos|^\s*autos\s*$|icone-autos|fa-folder-open/i);
+    if (!alvo) return false;
+    const url = alvo.tagName === 'A' ? urlUtil(alvo.getAttribute('href') && alvo.href) : '';
+    if (url) { responder('url', { req, url }); return true; }
+    reqCaptura = req;
+    document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
+    setTimeout(() => { if (reqCaptura === req) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); } }, 6000);
+    for (const tipo of ['mousedown', 'mouseup', 'click']) alvo.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window }));
+    return true;
+  }
+
+  async function buscar(href) {
     const r = await fetch(href, { credentials: 'include' });
-    const tipo = r.headers.get('content-type') || '';
-    const buf = await r.arrayBuffer();
+    return { tipo: r.headers.get('content-type') || '', buf: await r.arrayBuffer() };
+  }
+
+  async function baixarDocumento(href) {
+    let { tipo, buf } = await buscar(href);
+    // O PJe às vezes devolve uma página HTML que só embute o PDF: segue o arquivo de verdade.
+    if (/html/i.test(tipo) && buf.byteLength < 400000) {
+      const html = new TextDecoder().decode(buf);
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const fonte = doc.querySelector('object[data], embed[src], iframe[src]');
+      const alvo = fonte && (fonte.getAttribute('data') || fonte.getAttribute('src'));
+      if (alvo && !/^(javascript|about)/i.test(alvo)) {
+        const u = new URL(alvo, href).href;
+        if (new URL(u).origin === location.origin) { const r2 = await buscar(u); if (!/html/i.test(r2.tipo)) ({ tipo, buf } = r2); }
+      }
+    }
     let bin = '';
     const bytes = new Uint8Array(buf);
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -322,7 +415,7 @@
   }
 
   function clicarDownloadAutos() {
-    const el = clicavelPorTexto(/download|baixar (os )?autos|baixar processo|fa-download|icon-download/i);
+    const el = clicavelPorTexto(/download (dos |de )?autos|baixar (os )?autos|baixar processo|gerar pdf|fa-download|icon-download|\bdownload\b/i);
     if (el) { el.click(); return true; }
     return false;
   }
@@ -389,6 +482,12 @@
             responder('documento', { req, ...r });
             break;
           }
+          case 'urlDoDocumento':
+            await urlDoDocumento(msg.id, req);
+            break;
+          case 'abrirAutos':
+            if (abrirAutos(req)) responder('ok', { req });
+            break;
           case 'downloadAutos':
             if (clicarDownloadAutos()) responder('ok', { req });
             break;
