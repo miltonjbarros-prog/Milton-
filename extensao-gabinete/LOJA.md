@@ -46,6 +46,8 @@ Extensão independente, sem vínculo oficial com o CNJ ou com os tribunais. PJe 
 - **wasm-unsafe-eval (CSP):** necessário para o OCR local (Tesseract, WebAssembly incluído no pacote).
 - **Acesso ao host \*.jus.br:** ler, quando o usuário clica, a lista de processos e os documentos dos autos nas telas do PJe, que fica em domínios .jus.br que variam por tribunal.
 - **Acesso aos hosts api.anthropic.com e generativelanguage.googleapis.com:** gerar a pré-minuta quando o usuário configura a própria chave de API e clica em "Gerar".
+- **scripting:** ler as telas do PJe (inclusive em abas abertas pelo download em lote) e obter o PDF exibido no visualizador de documentos do PJe.
+- **contentSettings:** liberar janelas (pop-ups) apenas em \*.jus.br e \*.cnj.cloud, para que o PJe abra a janela dos autos durante o download em lote; nenhuma outra configuração do navegador é alterada.
 - **Código remoto:** não usa. Todo o código, inclusive o pdf.js, vai dentro do pacote.
 
 ## Antes de publicar para todos

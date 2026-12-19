@@ -38,6 +38,8 @@ No **modo assistido**, a extensão não envia nada: ela só copia o texto para a
 - `downloads`: salvar pré-minutas e autos na pasta do dia.
 - `clipboardWrite` / `clipboardRead`: copiar a pré-minuta e o pedido para o assistente; ler a resposta que você copiou do assistente.
 - OCR: feito inteiramente no computador (Tesseract, incluído no pacote); as imagens das páginas não saem dele, exceto no modo de API, quando você gera a minuta.
+- `scripting`: ler as telas do PJe e as peças abertas no visualizador de PDF do PJe quando você pede.
+- `contentSettings`: permitir janelas (pop-ups) só nos sites `*.jus.br` e `*.cnj.cloud`, para que o PJe abra a janela dos autos durante o download em lote, como já ocorre no uso normal do PJe.
 - Acesso a `*.jus.br`: ler as telas do PJe quando você pede.
 - Acesso a `api.anthropic.com` e `generativelanguage.googleapis.com`: usado só no modo de API.
 

@@ -37,6 +37,8 @@
       <button data-acao="pararLote" id="pararLote" hidden>Parar</button>
       <button data-acao="fecharLote">Fechar</button>
     </div>
+    <p class="dica">Ou abra no PJe, você mesmo, os autos de vários processos (um em cada aba ou janela) e clique em <b>Baixar das abas abertas</b>: a extensão baixa as peças de todos de uma vez.</p>
+    <div class="linha acoes"><button data-acao="loteAbas" id="botaoLoteAbas">Baixar das abas abertas</button></div>
     <div id="loteProgresso" class="dica"></div>
     <div id="loteResultado" class="loteResultado"></div>
   </div>
@@ -52,6 +54,10 @@
         <div class="linha">
           <label class="botao secundario">Importar CSV do Painel Gerencial<input type="file" id="arquivoCSV" accept=".csv,.txt" hidden></label>
           <label class="check"><input type="checkbox" id="prioridadesPrimeiro"> prioridades legais primeiro</label>
+        </div>
+        <div class="linha">
+          <button data-acao="abrirLote" data-de="triagem">Baixar autos em lote</button>
+          <button data-acao="abrirLote" data-de="abas">Baixar das abas abertas</button>
         </div>
         <p class="dica">Abra no PJe o <b>Painel do usuário</b> (ou uma tarefa) e clique em <b>Ler</b>. Os mais antigos vêm primeiro.</p>
       </div>

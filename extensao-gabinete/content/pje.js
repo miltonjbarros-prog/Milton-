@@ -265,17 +265,19 @@
     document.dispatchEvent(new CustomEvent('emes-captura', { detail: false }));
   });
 
-  function abrirProcesso(numero, req) {
+  function abrirProcesso(numero, req, capturar = true) {
     const el = elementoDoNumero(numero);
     if (!el) return false;
     const link = el.closest('a[href]');
-    if (link && /^https?:/i.test(link.href) && !/#$/.test(link.href)) {
+    if (capturar && link && /^https?:/i.test(link.href) && !/#$/.test(link.href)) {
       responder('url', { req, url: link.href }); // link comum: a extensão abre sozinha, em segundo plano
       return true;
     }
-    reqCaptura = req;
-    document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
-    setTimeout(() => { if (reqCaptura === req) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); } }, 6000);
+    if (capturar) {
+      reqCaptura = req;
+      document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
+      setTimeout(() => { if (reqCaptura === req) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); } }, 6000);
+    }
     // O número costuma ser o link que abre os autos; senão, um botão/ícone de "autos" na mesma linha.
     let alvo = el.closest('a, button, [role="link"], [role="button"], [onclick], [ng-click]');
     if (!alvo) {
@@ -333,8 +335,12 @@
       const dm = bruto.match(/(\d{2})\/(\d{2})\/(\d{4})/);
       docs.push({ id, titulo: titulo.replace(/\s*\d{2}\/\d{2}\/\d{4}.*$/, '').trim() || 'Documento', data: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : '', href: urlUtil(a && a.getAttribute('href') && a.href) });
     }
-    const numero = (limpa(txt(document.body)).match(CNJ1) || [])[1] || '';
-    return { numero, docs, url: location.href };
+    const corpo = limpa(txt(document.body));
+    const numero = (corpo.match(CNJ1) || [])[1] || '';
+    let numeros = [...new Set(corpo.match(CNJ) || [])];
+    // o número do processo pode estar no quadro/página de cima
+    try { if (window !== window.top) numeros = [...new Set([...numeros, ...(limpa(txt(window.top.document.body)).match(CNJ) || [])])]; } catch (e) { /* outro domínio */ }
+    return { numero, numeros, docs, url: location.href };
   }
 
   /** Endereços de documento visíveis agora (visualizador do PJe: iframe/object/embed/link de download). */
@@ -380,7 +386,7 @@
   }
 
   /** Fora dos autos (ex.: tela da tarefa): acha o ícone/link que abre os autos digitais. */
-  function abrirAutos(req) {
+  function abrirAutos(req, capturar = true) {
     let alvo = null;
     for (const a of document.querySelectorAll('a[href], [onclick]')) {
       const h = (a.getAttribute('href') || '') + ' ' + (a.getAttribute('onclick') || '');
@@ -389,10 +395,13 @@
     if (!alvo) alvo = clicavelPorTexto(/autos digitais|autos do processo|abrir (os )?autos|visualizar (os )?autos|ver autos|^\s*autos\s*$|icone-autos|fa-folder-open/i);
     if (!alvo) return false;
     const url = alvo.tagName === 'A' ? urlUtil(alvo.getAttribute('href') && alvo.href) : '';
-    if (url) { responder('url', { req, url }); return true; }
-    reqCaptura = req;
-    document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
-    setTimeout(() => { if (reqCaptura === req) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); } }, 6000);
+    if (capturar && url) { responder('url', { req, url }); return true; }
+    if (capturar) {
+      reqCaptura = req;
+      document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
+      setTimeout(() => { if (reqCaptura === req) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); } }, 6000);
+    }
+    alvo.scrollIntoView({ block: 'center' });
     for (const tipo of ['mousedown', 'mouseup', 'click']) alvo.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window }));
     return true;
   }
@@ -427,7 +436,7 @@
       const alvo = fonte && (fonte.getAttribute('data') || fonte.getAttribute('src'));
       if (alvo && !/^(javascript|about)/i.test(alvo)) {
         const u = new URL(alvo, href).href;
-        if (new URL(u).origin === location.origin) { const r2 = await buscar(u); if (!/html/i.test(r2.tipo)) ({ tipo, buf } = r2); }
+        if (new URL(u).origin === location.origin) { const r2 = await buscar(u); if (!/html/i.test(r2.tipo) || r2.buf.byteLength > buf.byteLength) ({ tipo, buf } = r2); }
       }
     }
     let bin = '';
@@ -520,7 +529,7 @@
             await urlDoDocumento(msg.id, req);
             break;
           case 'abrirAutos':
-            if (abrirAutos(req)) responder('ok', { req });
+            if (abrirAutos(req, msg.capturar !== false)) responder('ok', { req });
             break;
           case 'downloadAutos':
             if (clicarDownloadAutos()) responder('ok', { req });
@@ -541,7 +550,7 @@
             if (abriuTarefa) { abriuTarefa = false; history.back(); responder('ok', { req }); }
             break;
           case 'abrirProcesso':
-            if (abrirProcesso(msg.numero, req)) responder('ok', { req });
+            if (abrirProcesso(msg.numero, req, msg.capturar !== false)) responder('ok', { req });
             break;
           case 'numerosVisiveis': {
             const nums = numerosVisiveis();
@@ -552,7 +561,8 @@
             // Resumo para o painel explicar por que não achou processos (sem dados pessoais).
             const txt = document.body ? document.body.innerText || '' : '';
             const quadros = [...document.querySelectorAll('iframe, frame')].map((f) => { try { return new URL(f.src, location.href).host; } catch { return ''; } }).filter(Boolean);
-            responder('pong', { req, host: location.host, numeros: (txt.match(CNJ) || []).length, quadros, top: window === window.top });
+            const masc = (u) => { try { const x = new URL(u, location.href); return x.host + x.pathname.replace(/\d+/g, '9') + (x.search ? '?' + [...x.searchParams.keys()].join('&') : '') + (x.hash ? x.hash.replace(/\d+/g, '9').replace(/\?.*$/, '?…').slice(0, 120) : ''); } catch { return ''; } };
+            responder('pong', { req, host: location.host, numeros: (txt.match(CNJ) || []).length, quadros, top: window === window.top, texto: txt.length, caminho: masc(location.href), quadrosCaminho: [...document.querySelectorAll('iframe, frame')].map((f) => masc(f.src)).filter(Boolean) });
             break;
           }
           case 'diagnostico':

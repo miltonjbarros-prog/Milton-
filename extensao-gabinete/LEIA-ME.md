@@ -64,6 +64,12 @@ A extensão abre cada processo a partir da lista da tarefa no PJe, baixa as peç
 
 Deixe o PJe aberto no Painel do usuário e não feche o painel da extensão até terminar. Processos já baixados são pulados.
 
+A extensão clica no processo como você faria, e o próprio PJe abre a janela dos autos com o seu login. Para isso, ela libera janelas (pop-ups) só nos sites do PJe. Por segurança, ela só grava as peças se o número do processo aparecer na tela dos autos.
+
+**Baixar das abas abertas:** se a abertura automática não funcionar no seu PJe, abra você mesmo os autos de vários processos, cada um numa aba ou janela. Depois clique em **Baixar das abas abertas** (na Triagem ou na caixa do lote). A extensão baixa as peças de todos de uma vez.
+
+Quando algum processo falha, a extensão salva na pasta um `registro-lote ….txt` com os passos, sem nomes e com os números mascarados. Envie esse arquivo para o suporte calibrar a leitura.
+
 ## Documentos digitalizados (escaneados)
 
 O PJe tem muitas peças escaneadas, e a extensão trata cada página de um jeito:

@@ -342,9 +342,10 @@ function abrirLote(de) {
   const itens = de === 'mapa'
     ? ordenar(Object.values(E.mapa).filter((i) => i.etapa !== etapaFinal()))
     : filtrar(E.triagem, $('#filtroTriagem').value, $('#filtroAto').value);
-  if (!itens.length) return aviso(de === 'mapa' ? 'Não há processos em aberto no mapa.' : 'Leia os processos primeiro (Ler conclusos desta tela).', true);
-  E.loteItens = itens;
-  $('#loteQtd').textContent = `(${itens.length} processos)`;
+  E.loteItens = de === 'abas' ? [] : itens;
+  $('#botaoLote').hidden = !E.loteItens.length;
+  $('#loteQtd').textContent = E.loteItens.length ? `(${itens.length} processos)` : '';
+  if (!E.loteItens.length && de !== 'abas') aviso(de === 'mapa' ? 'Não há processos em aberto no mapa: use "Baixar das abas abertas".' : 'A triagem está vazia: leia os processos (Ler conclusos desta tela) ou use "Baixar das abas abertas".', true, 8000);
   $('#loteResultado').innerHTML = '';
   $('#loteProgresso').textContent = '';
   $('#caixaLote').hidden = false;
@@ -447,16 +448,26 @@ async function pdfDoVisualizador(tabId, evitarFp) {
 /** Abre os autos a partir da tela atual (ex.: tela da tarefa). Devolve a aba dos autos ou null. */
 async function entrarNosAutos(tabId) {
   progLote(`${E.lote.rotulo} · procurando o ícone dos autos...`);
+  const nums = new Set((await pedirAoPJe('numerosVisiveis', {}, { tabId, ms: 1200 })).flatMap((x) => x.numeros || []));
+  if (nums.size > 1) { logLote(`entrarNosAutos: tela com ${nums.size} processos (lista), não clico`); return null; }
+  // 1) como um clique seu: o próprio PJe abre a janela dos autos (com o login dela)
+  const nat = await abrirNatural(tabId, 'abrirAutos', {});
+  logLote(`entrarNosAutos natural: ${nat.achou ? (nat.aba ? 'nova aba' : nat.mesmaAba ? 'mesma aba' : 'nada abriu') : 'ícone dos autos não encontrado'}`);
+  if (!nat.achou) return null;
+  if (nat.aba) { await prepararAbaAberta(nat.aba.id); return { id: nat.aba.id, nova: true }; }
+  if (nat.mesmaAba) { await prepararAbaAberta(tabId); return { id: tabId, nova: false }; }
+  // 2) janela bloqueada: captura o endereço e abre numa aba
+  await instalarGancho(tabId);
   const novaAba = esperarNovaAba(9000);
   const r = await pedirAoPJe('abrirAutos', {}, { tabId, ms: 3500 });
   const url = r.find((x) => x.tipo === 'url')?.url;
+  logLote(`entrarNosAutos captura: ${url ? 'endereço ' + mascUrl(url) : r.map((x) => x.tipo).join(',') || 'sem resposta'}`);
   if (!url && !r.some((x) => x.tipo === 'ok')) return null;
   let alvo = null;
   if (url) { alvo = await chrome.tabs.create({ url, active: false }); novaAba.then((x) => x && x.id !== alvo.id && chrome.tabs.remove(x.id).catch(() => {})); }
   else alvo = await novaAba;
-  if (alvo) { await esperarCarregar(alvo.id); if (url) await copiarSessao(tabId, alvo.id, url); await injetarNaAba(alvo.id); return { id: alvo.id, nova: true }; }
-  await esperarCarregar(tabId); // abriu na mesma aba
-  await injetarNaAba(tabId);
+  if (alvo) { await esperarCarregar(alvo.id); if (url) await copiarSessao(tabId, alvo.id, url); await prepararAbaAberta(alvo.id); return { id: alvo.id, nova: true }; }
+  await prepararAbaAberta(tabId);
   return { id: tabId, nova: false };
 }
 
@@ -472,7 +483,7 @@ async function lerArvore(tabId, tentativas = 8) {
 }
 
 /** Na aba dos autos: lê a árvore de documentos e baixa as peças. */
-async function processarAutos(tabId, it, modo, profundidade = 0) {
+async function processarAutos(tabId, it, modo, profundidade = 0, silencioso = false) {
   await injetarNaAba(tabId);
   if (modo === 'pje') {
     let res = await baixarPeloPJe(tabId, it);
@@ -483,10 +494,21 @@ async function processarAutos(tabId, it, modo, profundidade = 0) {
         finally { if (autos.nova) chrome.tabs.remove(autos.id).catch(() => {}); }
       }
     }
-    if (!res.ok) res.msg += await salvarDiagnosticoDaFalha(tabId, it);
+    if (!res.ok && !silencioso) res.msg += await salvarDiagnosticoDaFalha(tabId, it);
+    logLote(`modo PDF: ${res.ok ? 'ok' : res.msg}`);
     return res;
   }
-  const resp = await lerArvore(tabId, profundidade ? 10 : 6);
+  const resp = await lerArvore(tabId, silencioso || !profundidade ? 3 : 10);
+  logLote(`lista de documentos: ${resp ? resp.docs.length + ' documentos' : 'não encontrada'}`);
+  if (resp && it.numero && /^\d{7}-/.test(it.numero)) {
+    // Segurança: só aceita os autos se o número do processo aparece na tela (nunca grava peças no processo errado).
+    const tela = await pedirAoPJe('numerosVisiveis', {}, { tabId, ms: 1200 });
+    const todos = new Set([...(resp.numeros || []), ...tela.flatMap((x) => x.numeros || [])]);
+    if (todos.size && !todos.has(it.numero)) {
+      logLote(`outro processo na tela (${todos.size} números, nenhum é ${mascNum(it.numero)})`);
+      return { ok: false, msg: 'abriu outro processo; nada foi gravado' };
+    }
+  }
   if (!resp) {
     // Talvez seja a tela da tarefa/detalhes, e não os autos: procura o ícone dos autos e entra.
     if (!profundidade) {
@@ -497,7 +519,8 @@ async function processarAutos(tabId, it, modo, profundidade = 0) {
       }
     }
     const res = await baixarPeloPJe(tabId, it);
-    if (!res.ok) res.msg += await salvarDiagnosticoDaFalha(tabId, it);
+    logLote(`botão de download: ${res.ok ? 'ok' : res.msg}`);
+    if (!res.ok && !silencioso) { await resumoAba(tabId, 'falha'); res.msg += await salvarDiagnosticoDaFalha(tabId, it); }
     return res;
   }
   const docs = resp.docs;
@@ -533,6 +556,7 @@ async function processarAutos(tabId, it, modo, profundidade = 0) {
       if (v) { ultimoFp = v.fp; doc = v; }
       else doc = null;
     }
+    logLote(`peça ${mascNum(d.id)}: ${href ? mascUrl(href) : 'sem link'} → ${doc ? (doc.contentType || '?') + ' ' + (doc.tamanho || 0) + ' bytes' : 'não abriu'}`);
     if (!doc || !doc.tamanho) { semEndereco++; continue; }
     const bytes = b64ParaBytes(doc.base64);
     await baixarArquivo(new Blob([bytes], { type: doc.contentType || 'application/octet-stream' }), `${pastaDoProcesso(it.numero)}/${nomeSeguro(d.id + ' - ' + d.titulo).slice(0, 110)}${extDe(doc.contentType, d.titulo)}`);
@@ -611,33 +635,112 @@ async function instalarGancho(tabId) {
 async function capturarEProcessar(it, modo, abaPJeId) {
   await instalarGancho(abaPJeId);
   const urlAntes = (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url;
+  logLote(`— ${mascNum(it.numero)} · aba do PJe: ${mascUrl(urlAntes)}`);
+  // 1) como um clique seu: o PJe abre os autos do jeito dele (janela nova com o login, ou na mesma aba)
+  const nat = await abrirNatural(abaPJeId, 'abrirProcesso', { numero: it.numero });
+  logLote(`abrirProcesso natural: ${nat.achou ? (nat.aba ? 'nova aba' : nat.mesmaAba ? 'mesma aba' : 'nada abriu') : 'número não encontrado na tela'}`);
+  if (!nat.achou) return { ok: false, msg: 'não achei o processo na lista' };
+  if (nat.aba) {
+    try { await prepararAbaAberta(nat.aba.id); return await processarAutos(nat.aba.id, it, modo); }
+    finally { chrome.tabs.remove(nat.aba.id).catch(() => {}); }
+  }
+  if (nat.mesmaAba) {
+    await prepararAbaAberta(abaPJeId);
+    const res = await processarAutos(abaPJeId, it, modo);
+    await voltarParaLista(abaPJeId, urlAntes);
+    return res;
+  }
+  // Nada abriu em aba nova nem mudou o endereço: pode ter aberto dentro da própria tela (quadro).
+  await espera(2500);
+  await resumoAba(abaPJeId, 'após clique');
+  const naTela = new Set((await pedirAoPJe('numerosVisiveis', {}, { ms: 1200 })).flatMap((x) => x.numeros || []));
+  if (naTela.size <= 1) { // a lista sumiu: o processo abriu dentro da própria tela
+    const local = await processarAutos(abaPJeId, it, modo, 0, true);
+    logLote(`na própria tela: ${local.ok ? 'ok' : local.msg}`);
+    if (local.ok) { await voltarParaLista(abaPJeId, urlAntes); return local; }
+  } else logLote(`a lista continua na tela (${naTela.size} processos): a janela deve ter sido bloqueada`);
+  if ((await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes) await voltarParaLista(abaPJeId, urlAntes);
+  // 2) janela bloqueada pelo navegador: captura o endereço e abre numa aba
   const novaAba = esperarNovaAba(9000);
   const r = await pedirAoPJe('abrirProcesso', { numero: it.numero }, { ms: 3500 });
   if (!r.some((x) => x.tipo === 'ok' || x.tipo === 'url')) { novaAba.then((t) => t && chrome.tabs.remove(t.id).catch(() => {})); return { ok: false, msg: 'não achei o processo na lista' }; }
   const url = r.find((x) => x.tipo === 'url')?.url;
+  logLote(`abrirProcesso captura: ${url ? 'endereço ' + mascUrl(url) : 'sem endereço'}`);
   if (url) {
-    // endereço capturado: abre em segundo plano, sem tirar o foco
     const t = await chrome.tabs.create({ url, active: false });
     novaAba.then((x) => x && x.id !== t.id && chrome.tabs.remove(x.id).catch(() => {}));
-    try { await esperarCarregar(t.id); await copiarSessao(abaPJeId, t.id, url); return await processarAutos(t.id, it, modo); }
+    try { await esperarCarregar(t.id); await copiarSessao(abaPJeId, t.id, url); await prepararAbaAberta(t.id); return await processarAutos(t.id, it, modo); }
     finally { chrome.tabs.remove(t.id).catch(() => {}); }
   }
   const tab = await novaAba;
   if (tab) {
-    try {
-      await esperarCarregar(tab.id);
-      return await processarAutos(tab.id, it, modo);
-    } finally {
-      chrome.tabs.remove(tab.id).catch(() => {});
-    }
+    try { await prepararAbaAberta(tab.id); return await processarAutos(tab.id, it, modo); }
+    finally { chrome.tabs.remove(tab.id).catch(() => {}); }
   }
-  // O PJe abriu os autos na mesma aba: processa e volta.
-  await esperarCarregar(abaPJeId);
-  const mudou = (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes;
+  await prepararAbaAberta(abaPJeId);
   const res = await processarAutos(abaPJeId, it, modo);
-  // Só volta se a página realmente mudou (senão sairia da lista de processos).
-  if (mudou || (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes) await voltarParaLista(abaPJeId, urlAntes);
+  if ((await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes) await voltarParaLista(abaPJeId, urlAntes);
   return res;
+}
+
+/** Clica como o usuário (sem interceptar a janela) e vê o que o PJe fez: aba nova, mesma aba ou nada. */
+async function abrirNatural(tabId, acao, extra) {
+  const urlAntes = (await chrome.tabs.get(tabId).catch(() => ({}))).url;
+  const novaAba = esperarNovaAba(12000);
+  const r = await pedirAoPJe(acao, { ...extra, capturar: false }, { tabId, primeira: true, ms: 3500 });
+  if (!r.some((x) => x.tipo === 'ok')) { novaAba.then((t) => t && chrome.tabs.remove(t.id).catch(() => {})); return { achou: false }; }
+  const fim = Date.now() + 12000;
+  let aba = null;
+  novaAba.then((t) => { aba = t; });
+  while (Date.now() < fim && !aba) {
+    await espera(400);
+    const u = (await chrome.tabs.get(tabId).catch(() => ({}))).url;
+    if (u && u !== urlAntes) { await espera(1500); if (aba) break; novaAba.then((t) => t && chrome.tabs.remove(t.id).catch(() => {})); return { achou: true, mesmaAba: true }; }
+  }
+  if (aba) return { achou: true, aba };
+  return { achou: true };
+}
+
+/** Espera a aba carregar e o PJe novo (aplicativo) desenhar a tela. */
+async function prepararAbaAberta(tabId) {
+  await esperarCarregar(tabId);
+  await injetarNaAba(tabId);
+  const fim = Date.now() + 30000;
+  while (Date.now() < fim && !(E.lote && E.lote.parar)) {
+    const r = await pedirAoPJe('ping', {}, { tabId, ms: 1200 });
+    const texto = r.reduce((n, x) => n + (x.texto || 0), 0);
+    if (texto > 400 || r.some((x) => x.numeros > 0)) break;
+    await espera(1500);
+    await injetarNaAba(tabId);
+  }
+  await resumoAba(tabId, 'aberta');
+}
+
+// ---------- registro do lote (sem dados pessoais) ----------
+const mascNum = (n) => String(n || '').replace(/^(\d{3})\d{4}-\d{2}/, '$1****-**');
+function mascUrl(u) {
+  try { const x = new URL(u); return x.host + x.pathname.replace(/\d+/g, '9') + (x.search ? '?' + [...x.searchParams.keys()].join('&') : '') + (x.hash ? x.hash.replace(/\d+/g, '9').replace(/\?.*$/, '?…').slice(0, 120) : ''); } catch { return String(u || '').slice(0, 30); }
+}
+function logLote(t) { if (E.lote && E.lote.log) (globalThis.registroLote = E.lote.log).push(`${new Date().toLocaleTimeString('pt-BR')} ${t}`); }
+async function resumoAba(tabId, rotulo) {
+  if (!E.lote || !E.lote.log) return;
+  const r = await pedirAoPJe('ping', {}, { tabId, ms: 1500 });
+  if (!r.length) return logLote(`[${rotulo}] a tela não respondeu`);
+  for (const x of r) logLote(`[${rotulo}] ${x.top ? 'PÁGINA' : 'quadro'} ${x.caminho || x.host} · texto ${x.texto || 0} · processos ${x.numeros} · quadros: ${(x.quadrosCaminho || []).join(' | ') || '—'}`);
+}
+async function salvarRegistroLote() {
+  if (!E.lote || !E.lote.log || !E.lote.log.length) return '';
+  const nome = `registro-lote ${hojeISO()} ${new Date().toTimeString().slice(0, 5).replace(':', 'h')}.txt`;
+  await baixarArquivo(`EMES GAB ${chrome.runtime.getManifest().version} · registro do lote (sem nomes; números mascarados)\n\n` + E.lote.log.join('\n'), `${nomeSeguro(E.config.pasta)}/${nome}`);
+  return ` Registro: Downloads/${nomeSeguro(E.config.pasta)}/${nome}`;
+}
+
+/** Permite janelas do PJe (como você já faz para usar o PJe): sem isso o navegador bloqueia a janela dos autos. */
+async function liberarJanelasDoPJe() {
+  if (!chrome.contentSettings || !chrome.contentSettings.popups) return logLote('contentSettings indisponível');
+  for (const primaryPattern of ['https://*.jus.br/*', 'https://*.cnj.cloud/*']) {
+    try { await chrome.contentSettings.popups.set({ primaryPattern, setting: 'allow' }); } catch (e) { logLote('popups: ' + e.message); }
+  }
 }
 
 /** Devolve a aba do PJe à lista de onde saiu (sem travar se o histórico não responder). */
@@ -653,10 +756,48 @@ async function voltarParaLista(tabId, urlAntes) {
   await injetarNaAba(tabId);
 }
 
+/** Baixa as peças de todos os autos que o usuário deixou abertos em abas/janelas do PJe. */
+async function loteDasAbas() {
+  const modo = $('#loteModo').value;
+  const pular = $('#lotePular').checked;
+  E.lote = { parar: false, rotulo: '', log: [] };
+  logLote(`abas abertas · modo ${modo}`);
+  const botoes = [$('#botaoLote'), $('#botaoLoteAbas')];
+  botoes.forEach((b) => { b.disabled = true; });
+  $('#pararLote').hidden = false;
+  $('#loteResultado').innerHTML = '';
+  let ok = 0, falhas = 0, semAutos = 0;
+  try {
+    const abas = await chrome.tabs.query({ url: ['https://*.jus.br/*', 'https://*.cnj.cloud/*'] });
+    for (let i = 0; i < abas.length && !E.lote.parar; i++) {
+      const tab = abas[i];
+      E.lote.rotulo = `Aba ${i + 1}/${abas.length}`;
+      progLote(`${E.lote.rotulo} · lendo...`);
+      await injetarNaAba(tab.id);
+      const arv = await lerArvore(tab.id, 2);
+      const numero = (arv && (arv.numero || (arv.numeros || [])[0])) || ((tab.title || '').match(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/) || [])[0];
+      if (!numero || (!arv && modo !== 'pje')) { semAutos++; await resumoAba(tab.id, 'aba sem autos'); continue; }
+      if (pular && (await lerAutos(numero))) { resultadoLote(numero, true, 'já baixado'); continue; }
+      E.lote.rotulo = `${E.lote.rotulo} ${numero}`;
+      const r = await comLimite(processarAutos(tab.id, { numero }, modo, 1), 300000, { ok: false, msg: E.lote.parar ? 'interrompido' : 'o PJe não respondeu em 5 minutos' });
+      r.ok ? ok++ : falhas++;
+      resultadoLote(numero, r.ok, r.msg);
+    }
+  } finally {
+    botoes.forEach((b) => { b.disabled = false; });
+    $('#pararLote').hidden = true;
+  }
+  const reg = falhas || (!ok && semAutos) ? await salvarRegistroLote() : '';
+  progLote(`Concluído: ${ok} baixados, ${falhas} com falha${semAutos ? `, ${semAutos} abas sem autos (ignoradas)` : ''}. Pasta: Downloads/${nomeSeguro(E.config.pasta)}/${hojeISO()}.${reg}`);
+  if (!ok && !falhas) aviso('Não encontrei autos abertos. Abra no PJe os autos dos processos (cada um numa aba ou janela) e clique de novo.', true, 10000);
+}
+
 async function iniciarLote() {
   const modo = $('#loteModo').value;
   const pular = $('#lotePular').checked;
-  E.lote = { parar: false, rotulo: '' };
+  E.lote = { parar: false, rotulo: '', log: [] };
+  logLote(`modo ${modo} · ${E.loteItens.length} processos · ${navigator.userAgent.match(/Chrome\/[\d.]+/)}`);
+  await liberarJanelasDoPJe();
   const botao = $('#botaoLote');
   botao.disabled = true;
   $('#pararLote').hidden = false;
@@ -745,7 +886,8 @@ async function iniciarLote() {
     botao.disabled = false;
     $('#pararLote').hidden = true;
   }
-  progLote(`${E.lote.parar ? 'Interrompido' : 'Concluído'}: ${ok} baixados, ${falhas} com falha. Pasta: Downloads/${nomeSeguro(E.config.pasta)}/${hojeISO()}.`);
+  const reg = falhas ? await salvarRegistroLote() : '';
+  progLote(`${E.lote.parar ? 'Interrompido' : 'Concluído'}: ${ok} baixados, ${falhas} com falha. Pasta: Downloads/${nomeSeguro(E.config.pasta)}/${hojeISO()}.${reg}`);
   aviso(`Lote concluído: ${ok} processos baixados${falhas ? `, ${falhas} com falha` : ''}.`, !!falhas, 10000);
 }
 
@@ -1421,6 +1563,7 @@ const ACOES = {
   filaDownload,
   abrirLote: (el) => abrirLote(el.dataset.de),
   iniciarLote,
+  loteAbas: () => loteDasAbas(),
   pararLote: () => { if (E.lote) E.lote.parar = true; progLote('Parando depois do processo atual...'); },
   fecharLote: () => { if ($('#botaoLote').disabled) return aviso('Clique em Parar antes de fechar.', true); $('#caixaLote').hidden = true; },
   exportarTriagem: () => baixarArquivo(exportarCSV(E.triagem), `${nomeSeguro(E.config.pasta)}/${hojeISO()}/triagem ${hojeISO()}.csv`, 'text/csv'),
