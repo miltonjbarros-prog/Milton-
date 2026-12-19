@@ -378,9 +378,86 @@ async function esperarCarregar(tabId, ms = 45000) {
 const extDe = (ct, titulo) => (/pdf/i.test(ct) ? '.pdf' : /html/i.test(ct) ? '.html' : /jpe?g/i.test(ct) ? '.jpg' : /png/i.test(ct) ? '.png' : /\.\w{2,4}$/.test(titulo) ? '' : '.pdf');
 const b64ParaBytes = (b64) => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 
+/** Resolve com o resultado, ou com `valor` se passar do tempo (ou se o usuário clicar em Parar). */
+function comLimite(promessa, ms, valor) {
+  return new Promise((ok) => {
+    let fim = false;
+    const acabar = (v) => { if (!fim) { fim = true; clearTimeout(t); clearInterval(p); ok(v); } };
+    const t = setTimeout(() => acabar(valor), ms);
+    const p = setInterval(() => E.lote && E.lote.parar && acabar(valor), 500);
+    Promise.resolve(promessa).then(acabar, () => acabar(valor));
+  });
+}
+
 async function injetarNaAba(tabId) {
-  try { await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content/pje.js'] }); } catch (e) { /* já injetado */ }
+  await comLimite(chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content/pje.js'] }).catch(() => {}), 6000);
   await instalarGancho(tabId);
+}
+
+/** O PJe novo guarda o login na sessionStorage da aba: copia para a aba nova e recarrega. */
+async function copiarSessao(deTab, paraTab, url = '') {
+  try {
+    const [o] = await comLimite(chrome.scripting.executeScript({ target: { tabId: deTab }, func: () => ({ origem: location.origin, itens: Object.entries(sessionStorage) }) }), 5000, []) || [];
+    if (!o || !o.result || !o.result.itens.length) return false;
+    const [d] = await comLimite(chrome.scripting.executeScript({
+      target: { tabId: paraTab },
+      args: [o.result, url],
+      func: (sess, url) => {
+        if (location.origin !== sess.origem) return false;
+        let mudou = false;
+        for (const [k, v] of sess.itens) if (sessionStorage.getItem(k) !== v) { sessionStorage.setItem(k, v); mudou = true; }
+        // recarrega já no endereço pedido (o app pode ter ido para a tela inicial sem o login)
+        if (mudou) setTimeout(() => { if (url && location.href !== url) location.href = url; location.reload(); }, 50);
+        return mudou;
+      },
+    }), 5000, []) || [];
+    if (!d || !d.result) return false;
+    await espera(1500);
+    await esperarCarregar(paraTab);
+    return true;
+  } catch (e) { return false; }
+}
+
+/** PDF aberto no visualizador PDF.js do PJe (pega os bytes do próprio visualizador). */
+async function pdfDoVisualizador(tabId, evitarFp) {
+  const res = await comLimite(chrome.scripting.executeScript({
+    target: { tabId, allFrames: true },
+    world: 'MAIN',
+    args: [evitarFp || ''],
+    func: async (evitar) => {
+      const app = window.PDFViewerApplication;
+      if (!app) return null;
+      for (let i = 0; i < 40; i++) {
+        const d = app.pdfDocument;
+        const fp = d && ((d.fingerprints && d.fingerprints[0]) || d.fingerprint);
+        if (d && fp && fp !== evitar) {
+          const data = await d.getData();
+          let bin = '';
+          for (let k = 0; k < data.length; k += 0x8000) bin += String.fromCharCode.apply(null, data.subarray(k, k + 0x8000));
+          return { fp, base64: btoa(bin), tamanho: data.length, contentType: 'application/pdf' };
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      return null;
+    },
+  }).catch(() => []), 30000, []);
+  return (res || []).map((x) => x.result).find(Boolean) || null;
+}
+
+/** Abre os autos a partir da tela atual (ex.: tela da tarefa). Devolve a aba dos autos ou null. */
+async function entrarNosAutos(tabId) {
+  progLote(`${E.lote.rotulo} · procurando o ícone dos autos...`);
+  const novaAba = esperarNovaAba(9000);
+  const r = await pedirAoPJe('abrirAutos', {}, { tabId, ms: 3500 });
+  const url = r.find((x) => x.tipo === 'url')?.url;
+  if (!url && !r.some((x) => x.tipo === 'ok')) return null;
+  let alvo = null;
+  if (url) { alvo = await chrome.tabs.create({ url, active: false }); novaAba.then((x) => x && x.id !== alvo.id && chrome.tabs.remove(x.id).catch(() => {})); }
+  else alvo = await novaAba;
+  if (alvo) { await esperarCarregar(alvo.id); if (url) await copiarSessao(tabId, alvo.id, url); await injetarNaAba(alvo.id); return { id: alvo.id, nova: true }; }
+  await esperarCarregar(tabId); // abriu na mesma aba
+  await injetarNaAba(tabId);
+  return { id: tabId, nova: false };
 }
 
 async function lerArvore(tabId, tentativas = 8) {
@@ -397,25 +474,26 @@ async function lerArvore(tabId, tentativas = 8) {
 /** Na aba dos autos: lê a árvore de documentos e baixa as peças. */
 async function processarAutos(tabId, it, modo, profundidade = 0) {
   await injetarNaAba(tabId);
-  if (modo === 'pje') return baixarPeloPJe(tabId, it);
+  if (modo === 'pje') {
+    let res = await baixarPeloPJe(tabId, it);
+    if (!res.ok && !res.clicou && !profundidade) {
+      const autos = await entrarNosAutos(tabId);
+      if (autos) {
+        try { return await processarAutos(autos.id, it, modo, 1); }
+        finally { if (autos.nova) chrome.tabs.remove(autos.id).catch(() => {}); }
+      }
+    }
+    if (!res.ok) res.msg += await salvarDiagnosticoDaFalha(tabId, it);
+    return res;
+  }
   const resp = await lerArvore(tabId, profundidade ? 10 : 6);
   if (!resp) {
     // Talvez seja a tela da tarefa/detalhes, e não os autos: procura o ícone dos autos e entra.
     if (!profundidade) {
-      progLote(`${E.lote.rotulo} · procurando o ícone dos autos...`);
-      const novaAba = esperarNovaAba(9000);
-      const r = await pedirAoPJe('abrirAutos', {}, { tabId, ms: 3500 });
-      const url = r.find((x) => x.tipo === 'url')?.url;
-      if (url || r.some((x) => x.tipo === 'ok')) {
-        let alvo = null;
-        if (url) { alvo = await chrome.tabs.create({ url, active: false }); novaAba.then((x) => x && x.id !== alvo.id && chrome.tabs.remove(x.id).catch(() => {})); }
-        else alvo = await novaAba;
-        if (alvo) {
-          try { await esperarCarregar(alvo.id); return await processarAutos(alvo.id, it, modo, 1); }
-          finally { chrome.tabs.remove(alvo.id).catch(() => {}); }
-        }
-        await esperarCarregar(tabId);
-        return processarAutos(tabId, it, modo, 1);
+      const autos = await entrarNosAutos(tabId);
+      if (autos) {
+        try { return await processarAutos(autos.id, it, modo, 1); }
+        finally { if (autos.nova) chrome.tabs.remove(autos.id).catch(() => {}); }
       }
     }
     const res = await baixarPeloPJe(tabId, it);
@@ -426,22 +504,36 @@ async function processarAutos(tabId, it, modo, profundidade = 0) {
   const n = docs.length;
   const escolhidos = docs.filter((d, i) => modo === 'todos' || pesoDaPeca(d) >= 55 || (i >= n - 5 && pesoDaPeca(d) >= 25));
   const reg = { numero: it.numero, baixadoEm: new Date().toISOString(), docs: docs.map((d) => ({ id: d.id, titulo: d.titulo, data: d.data, href: d.href, guardado: false })) };
-  let baixados = 0, semEndereco = 0;
+  let baixados = 0, semEndereco = 0, ultimoFp = '';
   for (let k = 0; k < escolhidos.length; k++) {
     if (E.lote.parar) break;
     const d = escolhidos[k];
     progLote(`${E.lote.rotulo} · peça ${k + 1}/${escolhidos.length}: ${d.titulo}`);
-    let href = d.href;
+    let href = d.href, clicou = false;
     if (!href) {
       // Sem link: clica na peça e pega o arquivo que o visualizador do PJe carregou.
       const r = await pedirAoPJe('urlDoDocumento', { id: d.id }, { tabId, primeira: true, ms: 15000 });
+      clicou = true;
       href = r.find((x) => x.tipo === 'url')?.url || '';
-      if (!href) { semEndereco++; continue; }
-      reg.docs.find((x) => x.id === d.id).href = href;
+      if (href) reg.docs.find((x) => x.id === d.id).href = href;
     }
-    const r = await pedirAoPJe('baixarDocumento', { href }, { tabId, primeira: true, ms: 90000 });
-    const doc = r.find((x) => x.tipo === 'documento');
-    if (!doc || !doc.tamanho) continue;
+    let doc = null;
+    if (href) {
+      const r = await pedirAoPJe('baixarDocumento', { href }, { tabId, primeira: true, ms: 90000 });
+      doc = r.find((x) => x.tipo === 'documento') || null;
+    }
+    // Visualizador PDF.js (autos digitais novos): o PDF está dentro do visualizador.
+    if (!doc || doc.visualizador || !doc.tamanho || (/html/i.test(doc.contentType || '') && /viewer|pdfjs/i.test(href))) {
+      if (!clicou) await pedirAoPJe('urlDoDocumento', { id: d.id }, { tabId, primeira: true, ms: 8000 });
+      let v = await pdfDoVisualizador(tabId, ultimoFp);
+      if (!v) { // o visualizador pode não estar pronto no 1º clique: clica de novo
+        await pedirAoPJe('urlDoDocumento', { id: d.id }, { tabId, primeira: true, ms: 8000 });
+        v = await pdfDoVisualizador(tabId, ultimoFp);
+      }
+      if (v) { ultimoFp = v.fp; doc = v; }
+      else doc = null;
+    }
+    if (!doc || !doc.tamanho) { semEndereco++; continue; }
     const bytes = b64ParaBytes(doc.base64);
     await baixarArquivo(new Blob([bytes], { type: doc.contentType || 'application/octet-stream' }), `${pastaDoProcesso(it.numero)}/${nomeSeguro(d.id + ' - ' + d.titulo).slice(0, 110)}${extDe(doc.contentType, d.titulo)}`);
     if (bytes.length < 40e6) {
@@ -484,7 +576,15 @@ async function baixarPeloPJe(tabId, it) {
     if (!clicou) await espera(2500);
   }
   if (!clicou) return { ok: false, msg: 'não reconheci a lista de documentos nem o botão de download nesta tela' };
-  return (await iniciou) ? { ok: true, msg: 'PDF dos autos pelo PJe' } : { ok: false, msg: 'cliquei em download no PJe, mas nenhum arquivo começou a baixar' };
+  // O 1º clique costuma só abrir o painel de download: clica também no botão "Download" dele.
+  let comecou = false;
+  iniciou.then((v) => { comecou = v; });
+  for (let k = 0; k < 3 && !comecou && !E.lote.parar; k++) {
+    await espera(3000);
+    if (comecou) break;
+    await pedirAoPJe('downloadAutos', {}, { tabId, primeira: true, ms: 2000 });
+  }
+  return (await comLimite(iniciou, 65000, false)) ? { ok: true, msg: 'PDF dos autos pelo PJe' } : { ok: false, clicou: true, msg: 'cliquei em download no PJe, mas nenhum arquivo começou a baixar' };
 }
 
 /** Gancho no window.open do PJe: durante a captura, guarda o endereço em vez de abrir a janela
@@ -504,7 +604,7 @@ function ganchoWindowOpen() {
 }
 
 async function instalarGancho(tabId) {
-  try { await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, world: 'MAIN', func: ganchoWindowOpen }); } catch (e) { /* quadro sem permissão */ }
+  await comLimite(chrome.scripting.executeScript({ target: { tabId, allFrames: true }, world: 'MAIN', func: ganchoWindowOpen }).catch(() => {}), 5000);
 }
 
 /** Abre os autos de um processo visível na lista do PJe e processa. */
@@ -519,7 +619,7 @@ async function capturarEProcessar(it, modo, abaPJeId) {
     // endereço capturado: abre em segundo plano, sem tirar o foco
     const t = await chrome.tabs.create({ url, active: false });
     novaAba.then((x) => x && x.id !== t.id && chrome.tabs.remove(x.id).catch(() => {}));
-    try { await esperarCarregar(t.id); return await processarAutos(t.id, it, modo); }
+    try { await esperarCarregar(t.id); await copiarSessao(abaPJeId, t.id, url); return await processarAutos(t.id, it, modo); }
     finally { chrome.tabs.remove(t.id).catch(() => {}); }
   }
   const tab = await novaAba;
@@ -536,8 +636,21 @@ async function capturarEProcessar(it, modo, abaPJeId) {
   const mudou = (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes;
   const res = await processarAutos(abaPJeId, it, modo);
   // Só volta se a página realmente mudou (senão sairia da lista de processos).
-  if (mudou || (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes) { await chrome.tabs.goBack(abaPJeId).catch(() => {}); await espera(3500); }
+  if (mudou || (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlAntes) await voltarParaLista(abaPJeId, urlAntes);
   return res;
+}
+
+/** Devolve a aba do PJe à lista de onde saiu (sem travar se o histórico não responder). */
+async function voltarParaLista(tabId, urlAntes) {
+  await comLimite(chrome.scripting.executeScript({ target: { tabId }, func: () => history.back() }).catch(() => {}), 4000);
+  await espera(3500);
+  const agora = (await chrome.tabs.get(tabId).catch(() => ({}))).url;
+  if (urlAntes && agora !== urlAntes) {
+    await comLimite(chrome.tabs.update(tabId, { url: urlAntes }).catch(() => {}), 5000);
+    await esperarCarregar(tabId, 30000);
+    await espera(2500);
+  }
+  await injetarNaAba(tabId);
 }
 
 async function iniciarLote() {
@@ -564,7 +677,7 @@ async function iniciarLote() {
       E.lote.rotulo = `${conta()} ${it.numero}`;
       progLote(E.lote.rotulo + ' · abrindo os autos...');
       const tab = await chrome.tabs.create({ url: it.link, active: false });
-      try { await esperarCarregar(tab.id); registrar(it, await processarAutos(tab.id, it, modo)); }
+      try { await esperarCarregar(tab.id); const pje = await abaPJe().catch(() => null); if (pje) await copiarSessao(pje.id, tab.id, it.link); registrar(it, await comLimite(processarAutos(tab.id, it, modo), 300000, { ok: false, msg: E.lote.parar ? 'interrompido' : 'o PJe não respondeu em 5 minutos' })); }
       catch (e) { registrar(it, { ok: false, msg: e.message }); }
       finally { chrome.tabs.remove(tab.id).catch(() => {}); }
     }
@@ -596,8 +709,10 @@ async function iniciarLote() {
             if (tarefa) it.tarefa = tarefa; // corrige a tarefa registrada
             E.lote.rotulo = `${conta()} ${n}`;
             progLote(E.lote.rotulo + ' · abrindo os autos...');
-            try { registrar(it, await capturarEProcessar(it, modo, abaId)); } catch (e) { registrar(it, { ok: false, msg: e.message }); }
+            const urlLista = (await chrome.tabs.get(abaId).catch(() => ({}))).url;
+            try { registrar(it, await comLimite(capturarEProcessar(it, modo, abaId), 300000, { ok: false, msg: E.lote.parar ? 'interrompido' : 'o PJe não respondeu em 5 minutos' })); } catch (e) { registrar(it, { ok: false, msg: e.message }); }
             falta.delete(n);
+            if (urlLista && (await chrome.tabs.get(abaId).catch(() => ({}))).url !== urlLista) await voltarParaLista(abaId, urlLista);
             await espera(800);
           }
           if (!falta.size) break;

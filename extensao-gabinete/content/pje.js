@@ -315,6 +315,7 @@
       if (bruto.length > 400) continue;
       const linhas = bruto.split('\n').map(limpa).filter(Boolean);
       if (linhas.length > 4) continue; // contêiner de vários documentos: fica para os filhos
+      if (linhas.filter((l) => RE_DOC.test(l) || RE_DOC_FIM.test(l)).length > 1) continue; // idem
       let id = '', titulo = '';
       for (const l of linhas) {
         let m = l.match(RE_DOC);
@@ -360,9 +361,15 @@
     document.dispatchEvent(new CustomEvent('emes-captura', { detail: true }));
     el.scrollIntoView({ block: 'center' });
     for (const tipo of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window }));
+    // Visualizador PDF.js na página: o arquivo fica dentro dele (o painel pega os bytes de lá).
+    const temVisualizador = [...document.querySelectorAll('iframe, frame')].some((f) => /viewer\.html|pdfjs|pdf\.js/i.test(f.getAttribute('src') || ''));
     for (let k = 0; k < 24; k++) {
       await new Promise((ok) => setTimeout(ok, 500));
       if (reqCaptura !== req) return true; // o gancho já respondeu com 'url'
+      if (temVisualizador && k >= 2 && ![...fontesDeDocumento()].some((u) => !antes.has(u))) {
+        reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false }));
+        responder('clicado', { req }); return true;
+      }
       const novas = [...fontesDeDocumento()].filter((u) => !antes.has(u));
       const comId = novas.find((u) => u.includes(id)) || novas[0];
       if (comId) { reqCaptura = null; document.dispatchEvent(new CustomEvent('emes-captura', { detail: false })); responder('url', { req, url: comId }); return true; }
@@ -395,8 +402,23 @@
     return { tipo: r.headers.get('content-type') || '', buf: await r.arrayBuffer() };
   }
 
+  const ehVisualizador = (html) => /PDF\.js viewer|pdfjs-dist|id="viewerContainer"/i.test(html);
+
   async function baixarDocumento(href) {
     let { tipo, buf } = await buscar(href);
+    // Visualizador PDF.js (autos digitais do TJES): baixa o arquivo do parâmetro "file", se houver.
+    if (/html/i.test(tipo) && buf.byteLength < 400000 && ehVisualizador(new TextDecoder().decode(buf))) {
+      let arquivo = '';
+      try { arquivo = new URL(href).searchParams.get('file') || decodeURIComponent((new URL(href).hash.match(/file=([^&]+)/) || [])[1] || ''); } catch { /* ignora */ }
+      if (arquivo && !/^blob:/i.test(arquivo)) {
+        const u = new URL(arquivo, href).href;
+        if (new URL(u).origin === location.origin) {
+          const r2 = await buscar(u).catch(() => null);
+          if (r2 && !/html/i.test(r2.tipo) && r2.buf.byteLength) ({ tipo, buf } = r2);
+        }
+      }
+      if (/html/i.test(tipo)) return { visualizador: true, contentType: tipo, base64: '', tamanho: 0 };
+    }
     // O PJe às vezes devolve uma página HTML que só embute o PDF: segue o arquivo de verdade.
     if (/html/i.test(tipo) && buf.byteLength < 400000) {
       const html = new TextDecoder().decode(buf);
@@ -414,9 +436,21 @@
     return { contentType: tipo, base64: btoa(bin), tamanho: bytes.length };
   }
 
+  // No PJe o ícone de download abre um painel; o botão "Download" desse painel gera o PDF.
+  // Cada pedido clica no próximo botão de download ainda não clicado.
   function clicarDownloadAutos() {
-    const el = clicavelPorTexto(/download (dos |de )?autos|baixar (os )?autos|baixar processo|gerar pdf|fa-download|icon-download|\bdownload\b/i);
-    if (el) { el.click(); return true; }
+    const re = /download (dos |de )?autos|baixar (os )?autos|baixar processo|gerar pdf|fa-download|icon-download|\bdownload\b/i;
+    const els = document.querySelectorAll('a, button, input[type=button], input[type=submit], [role=button], span[onclick], i[onclick], img[onclick]');
+    for (const el of els) {
+      if (el.dataset.emesClicado) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const rotulo = [txt(el), el.title, el.getAttribute('aria-label'), el.value, el.alt, el.className, el.querySelector('i') ? el.querySelector('i').className : ''].join(' ');
+      if (!re.test(rotulo) || el.disabled) continue;
+      el.dataset.emesClicado = '1';
+      el.click();
+      return true;
+    }
     return false;
   }
 
