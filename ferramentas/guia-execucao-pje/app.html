@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Guia de Execução – peças do PJe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Peças para a guia de execução</h1>
+  <p>Escolha o PDF completo do processo, baixado do PJe. A extensão separa as peças, avisa o que não encontrou e gera um PDF único, com sumário, para o juízo da execução. Tudo acontece neste computador, sem IA e sem internet.</p>
+</header>
+
+<main>
+  <section class="cartao" id="passo1">
+    <h2>1. Processo e tipo de guia</h2>
+    <label id="soltar" class="soltar">
+      <input type="file" id="arquivo" accept="application/pdf,.pdf">
+      <span id="soltarTexto">Clique para escolher o PDF ou arraste-o para cá</span>
+    </label>
+    <fieldset class="tipos">
+      <legend>Tipo de guia</legend>
+      <label><input type="radio" name="tipo" value="definitiva" checked> <b>Definitiva</b> – com trânsito em julgado</label>
+      <label><input type="radio" name="tipo" value="provisoria"> <b>Provisória</b> – após a sentença, sem trânsito</label>
+    </fieldset>
+    <div id="progresso" class="progresso" hidden>
+      <div class="barra"><div id="barra"></div></div>
+      <span id="progressoTexto"></span>
+    </div>
+  </section>
+
+  <section class="cartao" id="resultado" hidden>
+    <h2>2. Conferência</h2>
+    <div class="dados">
+      <label>Processo nº <input id="processo" type="text"></label>
+      <label>Executado(a) <input id="executado" type="text"></label>
+      <label>Juízo de origem <input id="origem" type="text" placeholder="ex.: Vara Única de ..."></label>
+    </div>
+    <div id="alertas"></div>
+    <table class="checklist">
+      <thead><tr><th></th><th>Peça</th><th>Documentos localizados</th></tr></thead>
+      <tbody id="checklist"></tbody>
+    </table>
+
+    <details id="todos">
+      <summary>Todos os documentos do processo (para corrigir ou incluir à mão)</summary>
+      <p class="ajuda">Mude a coluna "Incluir como" para pôr um documento em outra peça ou tirá-lo do PDF.</p>
+      <table class="documentos">
+        <thead><tr><th>Págs.</th><th>Documento</th><th>Incluir como</th><th></th></tr></thead>
+        <tbody id="documentos"></tbody>
+      </table>
+    </details>
+
+    <details id="manual">
+      <summary>Incluir páginas à mão (PDF sem carimbo, peça escaneada etc.)</summary>
+      <div class="linhaManual">
+        <label>Peça <select id="manualItem"></select></label>
+        <label>Páginas do PDF <input id="manualPaginas" type="text" placeholder="ex.: 120-125, 130"></label>
+        <label>Descrição <input id="manualDescricao" type="text" placeholder="ex.: Certidão de trânsito (carimbo)"></label>
+        <button type="button" id="manualIncluir">Incluir</button>
+      </div>
+      <ul id="manuais"></ul>
+    </details>
+  </section>
+
+  <section class="cartao" id="passo3" hidden>
+    <h2>3. Gerar o PDF</h2>
+    <label class="opcao"><input type="checkbox" id="listarFaltantes"> Listar no sumário as peças não localizadas</label>
+    <label class="opcao"><input type="checkbox" id="numerarPaginas" checked> Numerar as páginas ("Pág. X de N")</label>
+    <div class="acoes">
+      <button type="button" id="gerar" class="principal">Gerar PDF para o juízo da execução</button>
+      <span id="gerarStatus"></span>
+    </div>
+  </section>
+</main>
+
+<dialog id="previa">
+  <div class="previaTopo"><b id="previaTitulo"></b><button type="button" id="previaFechar">Fechar</button></div>
+  <div id="previaPaginas"></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "guia-execucao-pje",
+  "private": true,
+  "type": "module",
+  "description": "Extensão do Chrome. Este arquivo só existe para os testes em Node lerem os módulos."
+}

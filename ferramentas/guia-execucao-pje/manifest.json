@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Guia de Execução – peças do PJe",
+  "short_name": "Guia de Execução",
+  "version": "1.0.0",
+  "description": "Recebe o PDF completo do processo baixado do PJe, separa as peças da guia de execução e gera um PDF único com sumário. Sem IA e sem internet.",
+  "action": {
+    "default_title": "Montar peças da guia de execução"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icones/16.png",
+    "48": "icones/48.png",
+    "128": "icones/128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
