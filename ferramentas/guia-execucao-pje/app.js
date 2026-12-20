@@ -1,9 +1,9 @@
 import * as pdfjsLib from './lib/pdf.min.mjs';
 import {
-  lerPaginas, lerMarcadores, montarDocumentos, dividirBlocos, classificarTodos, montarChecklist,
-  numeroDoProcesso, nomeDoReu, faixas, lerFaixas, rotuloDoc, ITENS, OUTRAS,
+  lerPaginas, lerMarcadores, prepararPaginas, identificar, montarUnidades, analisar, montarChecklist,
+  rotuloUnidade, faixas, lerFaixas, formatarProcesso,
 } from './motor.js';
-import { itensDoModo } from './regras.js';
+import { secoesDoModo, tituloSecao } from './regras.js';
 import { gerarPdf } from './gerar.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./lib/pdf.worker.min.mjs', import.meta.url).href;
@@ -15,14 +15,16 @@ const estado = {
   pdf: null,
   paginas: [],
   base: null,
-  docs: [],
+  identidade: null,
+  unidades: [],
   modo: 'definitiva',
   ajustes: new Map(),
   manuais: [],
   lista: [],
+  avisos: [],
 };
 
-// ---------------------------------------------------------------- arquivo
+// ---------------------------------------------------------------- arquivo e campos
 
 const soltar = $('soltar');
 $('arquivo').addEventListener('change', (e) => e.target.files[0] && abrir(e.target.files[0]));
@@ -31,15 +33,16 @@ soltar.addEventListener('dragleave', () => soltar.classList.remove('sobre'));
 soltar.addEventListener('drop', (e) => {
   e.preventDefault();
   soltar.classList.remove('sobre');
-  const f = e.dataTransfer.files[0];
-  if (f) abrir(f);
+  if (e.dataTransfer.files[0]) abrir(e.dataTransfer.files[0]);
 });
 document.querySelectorAll('input[name=tipo]').forEach((r) => r.addEventListener('change', () => {
   estado.modo = document.querySelector('input[name=tipo]:checked').value;
-  if (estado.base) reprocessar();
+  if (estado.base) reanalisar();
 }));
 $('origem').value = localStorage.getItem('guiaExecucao.origem') || '';
 $('origem').addEventListener('change', () => localStorage.setItem('guiaExecucao.origem', $('origem').value.trim()));
+$('processo').addEventListener('change', () => estado.base && reanalisar());
+$('reu').addEventListener('change', () => estado.base && reanalisar());
 
 async function abrir(arquivo) {
   if (!/\.pdf$/i.test(arquivo.name) && arquivo.type !== 'application/pdf') {
@@ -57,16 +60,18 @@ async function abrir(arquivo) {
     estado.bytes = new Uint8Array(await arquivo.arrayBuffer());
     if (estado.pdf) await estado.pdf.destroy();
     estado.pdf = await pdfjsLib.getDocument({ data: estado.bytes.slice(), isEvalSupported: false }).promise;
-    estado.paginas = await lerPaginas(estado.pdf, (i, n) => mostrarProgresso(i, n, `Lendo página ${i} de ${n}…`));
-    const marcadores = await lerMarcadores(estado.pdf);
-    estado.base = montarDocumentos(estado.paginas, marcadores);
-    $('processo').value = numeroDoProcesso(estado.paginas);
-    $('executado').value = nomeDoReu(estado.paginas);
+    estado.paginas = prepararPaginas(await lerPaginas(estado.pdf, (i, n) => mostrarProgresso(i, n, `Lendo página ${i} de ${n}…`)));
+    estado.base = montarUnidades(estado.paginas, await lerMarcadores(estado.pdf));
+    estado.identidade = identificar(estado.paginas, arquivo.name);
+    $('processo').value = formatarProcesso(estado.identidade.processo);
+    $('reu').value = estado.identidade.reus[0]?.nome || '';
+    const dl = $('reusEncontrados');
+    dl.innerHTML = '';
+    for (const r of estado.identidade.reus) dl.append(new Option(`${r.contagem} menção(ões)`, r.nome));
     $('progresso').hidden = true;
-    reprocessar();
+    reanalisar();
   } catch (err) {
     console.error(err);
-    mostrarProgresso(0, 1, '');
     $('progresso').hidden = true;
     alert(`Não consegui ler este PDF.\n\n${err.message || err}`);
   }
@@ -78,44 +83,53 @@ function mostrarProgresso(i, n, texto) {
   $('progressoTexto').textContent = texto;
 }
 
-// ---------------------------------------------------------------- classificação
+// ---------------------------------------------------------------- análise
 
-function reprocessar() {
-  estado.docs = dividirBlocos(estado.base.docs, estado.paginas, estado.modo);
-  classificarTodos(estado.docs, estado.modo);
+function reanalisar() {
+  estado.unidades = analisar(estado.paginas, estado.base.unidades, {
+    modo: estado.modo,
+    processo: $('processo').value,
+    reu: $('reu').value.trim(),
+  });
   $('resultado').hidden = false;
   $('passo3').hidden = false;
+  const reu = $('reu').value.trim();
+  const outros = estado.identidade.reus.filter((r) => r.nome !== reu);
+  $('outrosNomes').textContent = outros.length
+    ? `Outras pessoas citadas como réu, conduzido ou condenado nos autos: ${outros.map((r) => `${r.nome} (${r.contagem})`).join('; ')}. Os documentos delas são descartados.`
+    : '';
   preencherSelectManual();
   desenhar();
 }
 
-function chavesValidas() {
-  return new Set([...itensDoModo(estado.modo).map((i) => i.chave), OUTRAS.chave]);
+function secoesValidas() {
+  return new Set(secoesDoModo(estado.modo).map((s) => s.chave));
 }
 
 function atribuicao() {
-  const validas = chavesValidas();
+  const validas = secoesValidas();
   const mapa = new Map();
-  for (const d of estado.docs) {
-    let a = estado.ajustes.has(d.chave) ? estado.ajustes.get(d.chave) : d.sugestao;
-    if (a && !validas.has(a)) a = OUTRAS.chave;
-    mapa.set(d.chave, a || '');
+  for (const u of estado.unidades) {
+    let a = estado.ajustes.has(u.chave) ? estado.ajustes.get(u.chave) : u.descartado ? '' : u.secao || '';
+    if (a && !validas.has(a)) a = 'outras';
+    mapa.set(u.chave, a);
   }
-  for (const m of estado.manuais) mapa.set(m.chave, validas.has(m.item) ? m.item : OUTRAS.chave);
+  for (const m of estado.manuais) mapa.set(m.chave, validas.has(m.secao) ? m.secao : 'outras');
   return mapa;
 }
 
-function todosOsDocs() {
-  return [...estado.docs, ...estado.manuais];
-}
+const todas = () => [...estado.unidades, ...estado.manuais];
 
 // ---------------------------------------------------------------- tela
 
 function desenhar() {
   const atr = atribuicao();
-  estado.lista = montarChecklist(todosOsDocs(), atr, estado.modo);
+  const r = montarChecklist(todas(), atr, estado.paginas, estado.modo);
+  estado.lista = r.lista;
+  estado.avisos = r.avisos;
   desenharAlertas();
   desenharChecklist();
+  desenharDescartados(atr);
   desenharDocumentos(atr);
   desenharManuais();
 }
@@ -124,23 +138,18 @@ function desenharAlertas() {
   const caixa = $('alertas');
   caixa.innerHTML = '';
   const faltam = estado.lista.filter((l) => l.situacao === 'falta');
-  if (faltam.length) {
-    caixa.append(alerta('erro', `Peças obrigatórias não localizadas (${faltam.length})`, faltam.map((l) => l.item.nome)));
-  } else {
-    caixa.append(alerta('ok', 'Todas as peças obrigatórias foram localizadas.', []));
-  }
-  const avisos = [];
-  if (estado.base.metodo !== 'pje') {
-    avisos.push(estado.base.metodo === 'marcadores'
-      ? 'O PDF não tem o carimbo "Num. … - Pág. …" do PJe; os documentos foram separados pelos marcadores do PDF.'
-      : 'O PDF não tem o carimbo do PJe nem marcadores; os documentos foram separados pelos títulos das páginas. Confira com atenção.');
-  }
-  const semTexto = estado.base.paginasSemTexto;
-  if (semTexto.length) {
-    avisos.push(`${semTexto.length} página(s) sem texto legível, provavelmente digitalizadas: ${faixas(semTexto)}. A extensão não consegue ler essas páginas. Se alguma for peça da guia (ex.: certidão em carimbo), inclua-a à mão.`);
-  }
-  const duvidosos = estado.lista.flatMap((l) => l.docs.filter((d) => d.confianca === 'baixa').map((d) => `${rotuloDoc(d)} → ${l.item.nome}`));
-  if (duvidosos.length) avisos.push(...duvidosos.map((t) => `Conferir: ${t}`));
+  caixa.append(faltam.length
+    ? alerta('erro', `Peças obrigatórias não localizadas (${faltam.length})`, faltam.map((l) => l.nomeFalta))
+    : alerta('ok', 'Todas as peças obrigatórias foram localizadas.', []));
+  const avisos = [...estado.avisos];
+  if (estado.base.metodo === 'digitalizado') avisos.unshift('PDF sem o carimbo do PJe: tratado como autos digitalizados, separados página a página pelos títulos. Confira com atenção.');
+  if (estado.base.metodo === 'marcadores') avisos.unshift('PDF sem o carimbo do PJe: documentos separados pelos marcadores do PDF.');
+  const semTexto = estado.paginas.filter((p) => p.semTexto).map((p) => p.indice);
+  if (semTexto.length) avisos.push(`${semTexto.length} página(s) sem texto legível (imagem sem OCR): ${faixas(semTexto)}. A extensão não lê essas páginas; se alguma for peça da guia, inclua-a à mão.`);
+  if (!$('reu').value.trim()) avisos.push('Informe o nome do réu: sem ele, a extensão não consegue descartar documentos de outras pessoas.');
+  if (!$('processo').value.trim()) avisos.push('Informe o número do processo: sem ele, a extensão não consegue descartar documentos de outros processos.');
+  const duvidosos = estado.lista.flatMap((l) => l.docs.filter((d) => d.confianca === 'baixa').map((d) => `${rotuloUnidade(d)} (${textoPags(d.paginas)}) → ${l.titulo}`));
+  avisos.push(...duvidosos.map((x) => `Conferir: ${x}`));
   if (avisos.length) caixa.append(alerta('aviso', 'Atenção', avisos));
 }
 
@@ -168,31 +177,28 @@ function desenharChecklist() {
   const tbody = $('checklist');
   tbody.innerHTML = '';
   for (const l of estado.lista) {
-    if (l.item.chave === OUTRAS.chave && !l.docs.length) continue;
+    if (l.secao.chave === 'outras' && !l.docs.length) continue;
     const tr = document.createElement('tr');
     const td0 = document.createElement('td');
     td0.className = `sit-${l.situacao}`;
     td0.textContent = ICONE[l.situacao];
     const td1 = document.createElement('td');
-    td1.innerHTML = `<div class="nome"></div><div class="norma"></div>`;
-    td1.querySelector('.nome').textContent = l.item.nome;
-    td1.querySelector('.norma').textContent = `${l.item.norma}${l.exige === 'obrigatorio' ? ' · obrigatória' : ' · se houver'}`;
+    td1.innerHTML = '<div class="nome"></div><div class="norma"></div>';
+    td1.querySelector('.nome').textContent = l.docs.length ? l.titulo : l.nomeFalta;
+    td1.querySelector('.norma').textContent = [l.norma, l.exige === 'obrigatorio' ? 'obrigatória' : 'se houver'].filter(Boolean).join(' · ');
     const td2 = document.createElement('td');
-    if (l.docs.length) {
-      for (const d of [...l.docs].sort((a, b) => a.paginas[0] - b.paginas[0])) td2.append(linhaDoc(d));
-    } else if (l.situacao === 'contido') {
-      td2.textContent = l.contidoEm ? `Dentro de: ${rotuloDoc(l.contidoEm)}` : `Suprido por: ${l.supridoPor.nome}`;
-      td2.className = 'semPeca';
-    } else if (l.situacao === 'falta') {
-      td2.textContent = 'Não localizado';
-      td2.className = 'falta';
-    } else {
-      td2.textContent = 'Não localizado (conferir se houve)';
-      td2.className = 'semPeca';
-    }
+    if (l.docs.length) for (const d of l.docs) td2.append(linhaDoc(d));
+    else if (l.situacao === 'contido') { td2.textContent = 'Suprido pelo auto de prisão em flagrante'; td2.className = 'semPeca'; }
+    else if (l.situacao === 'falta') { td2.textContent = 'Não localizado'; td2.className = 'falta'; }
+    else { td2.textContent = 'Não localizado (conferir se houve)'; td2.className = 'semPeca'; }
     tr.append(td0, td1, td2);
     tbody.append(tr);
   }
+}
+
+function textoPags(paginas) {
+  const f = faixas(paginas);
+  return `${/[–,]/.test(f) ? 'págs.' : 'pág.'} ${f}`;
 }
 
 function linhaDoc(d) {
@@ -208,13 +214,16 @@ function linhaDoc(d) {
     desenhar();
   });
   const nome = document.createElement('span');
-  nome.textContent = rotuloDoc(d) + (d.id && d.fonte !== 'manual' ? ` (ID ${d.id})` : '');
+  nome.textContent = rotuloUnidade(d) + (d.id && d.fonte === 'pje' ? ` (ID ${d.id})` : '');
   const pags = document.createElement('span');
   pags.className = 'pags';
-  const f = faixas(d.paginas);
-  pags.textContent = `${/[–,]/.test(f) ? 'págs.' : 'pág.'} ${f} do PDF`;
+  pags.textContent = `${textoPags(d.paginas)} do PDF`;
   div.append(cb, nome, pags);
-  if (d.confianca === 'baixa') div.append(selo('conferir'));
+  if (d.confianca === 'baixa') {
+    const sl = selo(d.semNome ? 'conferir: nome do réu não lido' : 'conferir');
+    if (d.semNome) sl.title = 'O nome do réu não foi encontrado no texto (OCR ruim ou peça sem nome). Abra em "ver" e confirme.';
+    div.append(sl);
+  }
   if (d.fonte === 'manual') div.append(selo('à mão', 'manual'));
   div.append(botaoVer(d));
   return div;
@@ -236,34 +245,54 @@ function botaoVer(d) {
   return b;
 }
 
-function opcoesDeItem(selecionado, comVazio) {
-  const frag = document.createDocumentFragment();
-  if (comVazio) frag.append(new Option('— não incluir —', ''));
-  for (const it of [...itensDoModo(estado.modo), OUTRAS]) frag.append(new Option(it.nome, it.chave, false, it.chave === selecionado));
-  return frag;
+function nomeGrupo(chave) {
+  const info = { tipos: new Set(), carimbo: false, dataTransito: '', datasAudiencia: [], outrosProcessos: [] };
+  const l = estado.lista.find((x) => x.secao.chave === chave);
+  return l && l.docs.length ? l.titulo : tituloSecao(chave, info, estado.modo);
+}
+
+function selectGrupo(valor, aoMudar) {
+  const sel = document.createElement('select');
+  sel.append(new Option('— não incluir —', ''));
+  for (const s of secoesDoModo(estado.modo)) sel.append(new Option(nomeGrupo(s.chave), s.chave));
+  sel.value = valor || '';
+  sel.addEventListener('change', () => aoMudar(sel.value));
+  return sel;
+}
+
+function desenharDescartados(atr) {
+  const lista = estado.unidades.filter((u) => u.descartado);
+  $('descartados').hidden = !lista.length;
+  $('descartados').open = lista.length > 0;
+  $('descartadosTitulo').textContent = `Descartados por serem de outro processo ou de outra pessoa (${lista.length})`;
+  const tbody = $('listaDescartados');
+  tbody.innerHTML = '';
+  for (const u of lista) {
+    const tr = document.createElement('tr');
+    const c = (t) => { const td = document.createElement('td'); td.textContent = t; return td; };
+    const td3 = document.createElement('td');
+    td3.append(selectGrupo(atr.get(u.chave), (v) => { estado.ajustes.set(u.chave, v); desenhar(); }));
+    const td4 = document.createElement('td');
+    td4.append(botaoVer(u));
+    tr.append(c(faixas(u.paginas)), c(rotuloUnidade(u)), c(u.descartado), td3, td4);
+    tbody.append(tr);
+  }
 }
 
 function desenharDocumentos(atr) {
   const tbody = $('documentos');
   tbody.innerHTML = '';
-  for (const d of estado.docs) {
+  for (const u of estado.unidades) {
     const tr = document.createElement('tr');
     const td0 = document.createElement('td');
-    td0.textContent = faixas(d.paginas);
+    td0.textContent = faixas(u.paginas);
     const td1 = document.createElement('td');
-    td1.textContent = rotuloDoc(d) + (d.id ? ` (ID ${d.id})` : '');
-    if (d.fonte === 'trecho') td1.className = 'trecho';
+    td1.textContent = rotuloUnidade(u) + (u.descartado ? ` — descartado: ${u.descartado}` : '');
+    if (u.fonte === 'extra') td1.className = 'trecho';
     const td2 = document.createElement('td');
-    const sel = document.createElement('select');
-    sel.append(opcoesDeItem(atr.get(d.chave), true));
-    sel.value = atr.get(d.chave) || '';
-    sel.addEventListener('change', () => {
-      estado.ajustes.set(d.chave, sel.value);
-      desenhar();
-    });
-    td2.append(sel);
+    td2.append(selectGrupo(atr.get(u.chave), (v) => { estado.ajustes.set(u.chave, v); desenhar(); }));
     const td3 = document.createElement('td');
-    td3.append(botaoVer(d));
+    td3.append(botaoVer(u));
     tr.append(td0, td1, td2, td3);
     tbody.append(tr);
   }
@@ -273,22 +302,18 @@ function preencherSelectManual() {
   const sel = $('manualItem');
   const atual = sel.value;
   sel.innerHTML = '';
-  sel.append(opcoesDeItem(atual || 'transito', false));
+  for (const s of secoesDoModo(estado.modo)) sel.append(new Option(nomeGrupo(s.chave), s.chave));
+  sel.value = atual && [...sel.options].some((o) => o.value === atual) ? atual : (estado.modo === 'definitiva' ? 'transito' : 'outras');
 }
 
 $('manualIncluir').addEventListener('click', () => {
   try {
     const paginas = lerFaixas($('manualPaginas').value, estado.paginas.length);
     if (!paginas.length) throw new Error('Informe as páginas.');
-    const item = $('manualItem').value;
-    const nomeItem = [...ITENS, OUTRAS].find((i) => i.chave === item).nome;
+    const secao = $('manualItem').value;
     estado.manuais.push({
-      chave: `manual${Date.now()}`,
-      item,
-      paginas,
-      fonte: 'manual',
-      rotuloFixo: $('manualDescricao').value.trim() || nomeItem,
-      pontuacao: [],
+      chave: `manual${Date.now()}`, secao, paginas, fonte: 'manual', ordem: 1e9,
+      rotuloFixo: $('manualDescricao').value.trim() || 'Páginas incluídas à mão',
     });
     $('manualPaginas').value = '';
     $('manualDescricao').value = '';
@@ -303,16 +328,12 @@ function desenharManuais() {
   ul.innerHTML = '';
   for (const m of estado.manuais) {
     const li = document.createElement('li');
-    const nomeItem = [...ITENS, OUTRAS].find((i) => i.chave === m.item).nome;
-    li.textContent = `${m.rotuloFixo} — ${nomeItem} — págs. ${faixas(m.paginas)} `;
+    li.textContent = `${m.rotuloFixo} — ${nomeGrupo(m.secao)} — ${textoPags(m.paginas)} `;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'link';
     b.textContent = 'remover';
-    b.addEventListener('click', () => {
-      estado.manuais = estado.manuais.filter((x) => x !== m);
-      desenhar();
-    });
+    b.addEventListener('click', () => { estado.manuais = estado.manuais.filter((x) => x !== m); desenhar(); });
     li.append(b);
     ul.append(li);
   }
@@ -322,7 +343,7 @@ function desenharManuais() {
 
 async function previa(d) {
   const dlg = $('previa');
-  $('previaTitulo').textContent = `${rotuloDoc(d)} — págs. ${faixas(d.paginas)}`;
+  $('previaTitulo').textContent = `${rotuloUnidade(d)} — ${textoPags(d.paginas)}`;
   const caixa = $('previaPaginas');
   caixa.innerHTML = '';
   dlg.showModal();
@@ -348,16 +369,8 @@ $('previaFechar').addEventListener('click', () => $('previa').close());
 
 $('gerar').addEventListener('click', async () => {
   const faltam = estado.lista.filter((l) => l.situacao === 'falta');
-  if (faltam.length && !confirm(`Faltam ${faltam.length} peça(s) obrigatória(s):\n\n• ${faltam.map((l) => l.item.nome).join('\n• ')}\n\nGerar o PDF assim mesmo?`)) return;
-
-  const secoes = estado.lista
-    .filter((l) => l.docs.length)
-    .map((l) => ({
-      titulo: l.item.nome,
-      docs: [...l.docs]
-        .sort((a, b) => a.paginas[0] - b.paginas[0])
-        .map((d) => ({ rotulo: rotuloDoc(d), id: d.fonte === 'manual' ? '' : d.id, data: d.data || '', paginas: d.paginas })),
-    }));
+  if (faltam.length && !confirm(`Faltam ${faltam.length} peça(s) obrigatória(s):\n\n• ${faltam.map((l) => l.nomeFalta).join('\n• ')}\n\nGerar o PDF assim mesmo?`)) return;
+  const secoes = estado.lista.filter((l) => l.docs.length).map((l) => ({ titulo: l.titulo, paginas: l.docs.flatMap((d) => d.paginas) }));
   if (!secoes.length) {
     alert('Nenhuma peça selecionada.');
     return;
@@ -366,15 +379,18 @@ $('gerar').addEventListener('click', async () => {
   botao.disabled = true;
   $('gerarStatus').textContent = 'Gerando o PDF…';
   try {
-    const bytes = await gerarPdf(estado.bytes, { secoes, faltando: faltam.map((l) => l.item.nome) }, {
-      processo: $('processo').value.trim(),
-      executado: $('executado').value.trim(),
+    const processo = $('processo').value.trim();
+    const bytes = await gerarPdf(estado.bytes, { secoes }, {
+      processo,
+      reu: $('reu').value.trim(),
       origem: $('origem').value.trim(),
+      classe: estado.identidade.classe,
       tipoGuia: estado.modo,
-      listarFaltantes: $('listarFaltantes').checked,
+      separadores: $('separadores').checked,
       numerarPaginas: $('numerarPaginas').checked,
     });
-    const nome = `Pecas_execucao_${estado.modo}_${($('processo').value.trim() || estado.nomeArquivo.replace(/\.pdf$/i, '')).replace(/[^\w.-]+/g, '_')}.pdf`;
+    const curto = (processo.match(/\d{7}-\d{2}\.\d{4}/) || [estado.nomeArquivo.replace(/\.pdf$/i, '')])[0];
+    const nome = `Pecas_Execucao_${curto.replace(/[^\w.-]+/g, '_')}.pdf`;
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = document.createElement('a');
     a.href = url;
