@@ -122,3 +122,9 @@ body.cheia .coluna { flex-basis: 260px; }
 .loteResultado { max-height: 180px; overflow: auto; font-size: 12px; }
 .loteResultado div { padding: 2px 0; border-bottom: 1px solid #f0f2f5; }
 .loteResultado .ok { color: #1d6b38; } .loteResultado .falha { color: #a12a2a; }
+
+.caminho { border: 1px dashed #9fb3c8; border-radius: 8px; padding: 6px 10px; margin: 6px 0 8px; background: #f7fafc; }
+.caminho p { margin: 4px 0; }
+.passos { margin: 4px 0; padding-left: 20px; font-size: 12px; }
+.passos li { margin: 2px 0; }
+button.mini { padding: 0 6px; font-size: 11px; line-height: 16px; }

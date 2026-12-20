@@ -26,8 +26,13 @@ function caminhoAutos(e, extensao) {
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
   try {
-    const host = new URL(item.finalUrl || item.url).hostname;
-    if (esperado && Date.now() < esperado.ate && /\.jus\.br$/.test(host) && !item.byExtensionId) {
+    // blob:/data: (PJe novo gera o PDF no navegador): vale a origem de dentro do endereço ou o "referrer".
+    const u = String(item.finalUrl || item.url || '');
+    let host = '';
+    try { host = new URL(u.replace(/^blob:/, '')).hostname; } catch (e) { /* data: */ }
+    if (!host && item.referrer) try { host = new URL(item.referrer).hostname; } catch (e) { /* ignora */ }
+    const doPJe = /\.jus\.br$|\.cnj\.cloud$/.test(host) || (/^(blob|data):/.test(u) && !host);
+    if (esperado && Date.now() < esperado.ate && doPJe && !item.byExtensionId) {
       const ext = (item.filename.match(/\.[a-z0-9]{2,5}$/i) || ['.pdf'])[0];
       suggest({ filename: caminhoAutos(esperado, ext), conflictAction: 'uniquify' });
       const e = esperado;

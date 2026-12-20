@@ -53,6 +53,21 @@ Depois clique em **Aplicar padrão da unidade**. Isso ajusta o cargo, as colunas
 
 ## Baixar autos em lote
 
+### Primeiro, ensine o caminho (uma vez)
+
+Cada PJe abre os autos de um jeito: janela nova, mesma tela, ícone de pasta, número do processo. Por isso, a extensão aprende com você:
+
+1. No PJe, abra a tarefa com os processos.
+2. No painel, clique em **Baixar autos em lote** e depois em **Ensinar o caminho**.
+3. No PJe, com **um** processo, faça o que você faz à mão:
+   - clique no ícone ou no link que abre os autos;
+   - se quiser o PDF completo, clique no download até o arquivo começar a baixar.
+4. Volte ao painel e clique em **Concluir**. Os passos gravados aparecem na tela. Dá para tirar um passo com ×.
+5. Clique em **Iniciar**. A extensão repete os seus cliques em cada processo do lote.
+
+O caminho fica guardado. Se o PJe mudar, clique em **Apagar caminho** e ensine de novo. Ao concluir, a extensão salva na pasta um `caminho-ensinado ….txt`, sem nomes, que ajuda o suporte a calibrar a leitura.
+
+
 1. Na **Triagem** (ou no **Mapa**), clique em **Baixar autos em lote**.
 2. Escolha o que baixar:
    - **Peças principais** (padrão);

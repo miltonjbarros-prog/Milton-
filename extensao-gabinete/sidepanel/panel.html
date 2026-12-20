@@ -21,7 +21,17 @@
   <div id="avisoInst" class="avisoInst" hidden></div>
   <div class="caixa lote" id="caixaLote" hidden>
     <h3>Baixar autos em lote <span id="loteQtd" class="dica"></span></h3>
-    <p class="dica">Deixe o PJe aberto no <b>Painel do usuário</b> (ou na lista da tarefa). A extensão abre cada processo, baixa as peças e fecha a aba. Não feche este painel até terminar.</p>
+    <div class="caminho">
+      <p><b>1. Ensine o caminho (uma vez):</b> <span id="caminhoStatus" class="dica"></span></p>
+      <p class="dica">Clique em <b>Ensinar o caminho</b> e, no PJe, faça você mesmo com <b>um</b> processo da lista: abra os autos (e, para o PDF completo, clique no download até o arquivo começar a baixar). Depois clique em <b>Concluir</b>. A extensão repete os seus cliques em todos os processos.</p>
+      <ol id="caminhoPassos" class="passos"></ol>
+      <div class="linha acoes">
+        <button class="primario" data-acao="gravarCaminho" id="botaoGravar">Ensinar o caminho</button>
+        <button class="primario" data-acao="concluirCaminho" id="botaoConcluirCaminho" hidden>Concluir</button>
+        <button data-acao="apagarCaminho" id="botaoApagarCaminho" hidden>Apagar caminho</button>
+      </div>
+    </div>
+    <p class="dica"><b>2. Baixe:</b> deixe o PJe aberto na lista (Painel do usuário ou tarefa) e clique em <b>Iniciar</b>. Não feche este painel até terminar.</p>
     <div class="linha">
       <label class="cresce">O que baixar
         <select id="loteModo">

@@ -495,6 +495,112 @@
     return { url: location.href.replace(/[?#].*$/, ''), frame: window !== window.top, estrutura: linhas.join('\n') };
   }
 
+  // ---------- Caminho ensinado: grava os cliques reais do usuário e repete em outros processos ----------
+  const SEL_ACAO = 'a, button, [role="button"], [role="menuitem"], [role="link"], [role="tab"], input[type="button"], input[type="submit"], [onclick], [ng-click]';
+  const iconeDe = (el) => {
+    const i = el.matches && el.matches('i, mat-icon, img, svg, span[class*="icon" i], span[class*="fa-"]') ? el : el.querySelector('i, mat-icon, img, svg, span[class*="icon" i], span[class*="fa-"]');
+    if (!i) return '';
+    return limpa([i.tagName === 'MAT-ICON' ? txt(i) : '', typeof i.className === 'string' ? i.className : (i.getAttribute('class') || ''), i.getAttribute('alt') || '', i.getAttribute('src') ? i.getAttribute('src').split('/').pop() : ''].join(' ')).slice(0, 120);
+  };
+  const textoAcao = (el) => limpa(txt(el)).replace(CNJ, '<CNJ>').slice(0, 80);
+  const classesDe = (el) => (typeof el.className === 'string' ? el.className : (el.getAttribute('class') || '')).split(/\s+/).filter((c) => c && !/^(ng-|cdk-|mat-focus|mat-ripple|ativo|active|hover|focus|selected)/.test(c)).slice(0, 6);
+  const quadroAtual = () => location.host + location.pathname;
+
+  function descrever(alvo) {
+    const el = alvo.closest(SEL_ACAO) || alvo.closest('mat-icon, i, img, svg, span, td, div') || alvo;
+    const d = {
+      tag: el.tagName, id: el.id && !/\d{3,}/.test(el.id) ? el.id : '', title: el.getAttribute('title') || '', aria: el.getAttribute('aria-label') || '',
+      texto: textoAcao(el), icone: iconeDe(el), classes: classesDe(el), href: (el.getAttribute('href') || '').replace(/\d+/g, '9').slice(0, 80),
+      quadro: quadroAtual(), topo: window === window.top,
+    };
+    // Clique dentro da linha de um processo: guarda o caminho a partir da linha.
+    const nums = [...new Set((txt(el.closest('tr, li, mat-row, [role="row"]') || el.parentElement || el).match(CNJ) || []))];
+    let numero = '';
+    for (const m of (txt(el).match(CNJ) || [])) numero = m;
+    if (!numero && nums.length === 1) numero = nums[0];
+    if (!numero) {
+      // sobe até achar uma linha com um único processo
+      let a = el;
+      for (let k = 0; k < 12 && a && a !== document.body; k++, a = a.parentElement) {
+        const ns = [...new Set(txt(a).match(CNJ) || [])];
+        if (ns.length > 1) break;
+        if (ns.length === 1) { numero = ns[0]; break; }
+      }
+    }
+    if (numero) {
+      const no = elementoDoNumero(numero);
+      const linha = no ? linhaDoProcesso(no.firstChild || no, numero) : null;
+      if (linha && linha.contains(el)) {
+        const caminho = [];
+        for (let a = el; a && a !== linha; a = a.parentElement) caminho.unshift({ i: [...a.parentElement.children].indexOf(a), tag: a.tagName });
+        d.naLinha = true; d.caminho = caminho; d.noNumero = (txt(el).match(CNJ) || []).includes(numero);
+      }
+    }
+    return { d, numero };
+  }
+
+  let gravando = false;
+  try { chrome.storage.local.get('gravandoCaminho', (r) => { gravando = !!(r && r.gravandoCaminho); }); chrome.storage.onChanged.addListener((m) => { if (m.gravandoCaminho) gravando = !!m.gravandoCaminho.newValue; }); } catch (e) { /* sem storage */ }
+  document.addEventListener('click', (ev) => {
+    if (!gravando || !ev.isTrusted || !(ev.target instanceof Element)) return;
+    try { const r = descrever(ev.target); responder('clique', { req: 'gravacao', ...r, momento: Date.now() }); } catch (e) { /* ignora */ }
+  }, true);
+
+  function pontuar(el, d) {
+    let p = 0;
+    if (d.id && el.id === d.id) p += 6;
+    if (d.title && el.getAttribute('title') === d.title) p += 4;
+    if (d.aria && el.getAttribute('aria-label') === d.aria) p += 4;
+    if (d.texto && textoAcao(el) === d.texto) p += 3;
+    if (d.icone && iconeDe(el) === d.icone) p += 3;
+    if (d.href && (el.getAttribute('href') || '').replace(/\d+/g, '9').slice(0, 80) === d.href) p += 2;
+    const cs = classesDe(el);
+    p += Math.min(3, d.classes.filter((c) => cs.includes(c)).length);
+    if (el.tagName === d.tag) p += 1;
+    return p;
+  }
+  const visivel = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+
+  function acharAlvo(d, numero) {
+    if (d.naLinha) {
+      const no = elementoDoNumero(numero);
+      if (!no) return null;
+      const linha = linhaDoProcesso(no.firstChild || no, numero);
+      if (d.noNumero) return no.closest(SEL_ACAO) || no;
+      let el = linha;
+      for (const passo of d.caminho) { const c = el && el.children[passo.i]; if (!c || c.tagName !== passo.tag) { el = null; break; } el = c; }
+      if (el && pontuar(el, d) >= 2) return el;
+      // layout mudou um pouco: procura dentro da linha o elemento mais parecido
+      let melhor = null, nota = 2;
+      for (const c of linha.querySelectorAll(d.tag)) { const p = pontuar(c, d); if (p > nota && visivel(c)) { melhor = c; nota = p; } }
+      return melhor;
+    }
+    let melhor = null, nota = 3;
+    for (const c of document.querySelectorAll(d.tag)) { const p = pontuar(c, d); if (p > nota && visivel(c)) { melhor = c; nota = p; } }
+    return melhor;
+  }
+
+  function clicar(el) {
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 };
+    try { el.dispatchEvent(new PointerEvent('pointerdown', o)); } catch (e) { /* antigo */ }
+    el.dispatchEvent(new MouseEvent('mousedown', o));
+    try { el.dispatchEvent(new PointerEvent('pointerup', o)); } catch (e) { /* antigo */ }
+    el.dispatchEvent(new MouseEvent('mouseup', o));
+    el.click();
+  }
+
+  async function repetirClique(d, numero, exigirQuadro) {
+    if (exigirQuadro && d.quadro && d.quadro !== quadroAtual()) return false;
+    for (let k = 0; k < 4; k++) {
+      const el = acharAlvo(d, numero);
+      if (el) { clicar(el); return true; }
+      await new Promise((ok) => setTimeout(ok, 700));
+    }
+    return false;
+  }
+
   const responder = (tipo, dados) => {
     try { chrome.runtime.sendMessage({ origem: 'pje', frame: FRAME, tipo, ...dados }); } catch (e) { /* painel fechado */ }
   };
@@ -525,6 +631,9 @@
             responder('documento', { req, ...r });
             break;
           }
+          case 'repetirClique':
+            if (await repetirClique(msg.passo, msg.numero, msg.exigirQuadro)) responder('ok', { req });
+            break;
           case 'urlDoDocumento':
             await urlDoDocumento(msg.id, req);
             break;

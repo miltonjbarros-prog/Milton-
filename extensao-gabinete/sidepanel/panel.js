@@ -41,7 +41,9 @@ function mesclar(base, extra) {
 }
 
 async function carregar() {
-  const r = await chrome.storage.local.get(['config', 'modelos', 'mapa']);
+  const r = await chrome.storage.local.get(['config', 'modelos', 'mapa', 'caminhoLote']);
+  E.caminho = r.caminhoLote || null;
+  chrome.storage.local.set({ gravandoCaminho: false }); // gravação interrompida (painel fechado) não fica ligada
   E.config = aplicarPolitica(mesclar(structuredClone(CONFIG_PADRAO), r.config || {}), E.politica);
   E.modelos = r.modelos?.length ? r.modelos : structuredClone(MODELOS_PADRAO);
   E.mapa = r.mapa || {};
@@ -196,14 +198,17 @@ async function lerTarefas() {
   botao.disabled = true;
   const todos = new Map();
   const falhas = [];
+  const abaP = await abaPJe();
+  const urlPainel = abaP.url;
+  E.urlPainel = urlPainel; chrome.storage.local.set({ urlPainelPJe: urlPainel }); // para o lote achar as outras tarefas
   try {
     for (let k = 0; k < marcadas.length; k++) {
       const t = marcadas[k];
       const prefixo = `Tarefa ${k + 1}/${marcadas.length}: `;
+      await voltarParaLista(abaP.id, urlPainel);
       botao.textContent = prefixo + 'abrindo...';
       let ok = (await pedirAoPJe('abrirTarefa', { nome: t.nome }, { primeira: true, ms: 2000 })).some((x) => x.tipo === 'ok');
-      if (!ok) { // a lista de tarefas não está à vista: volta ao painel e tenta de novo
-        await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 });
+      if (!ok) { // a lista de tarefas não está à vista: espera mais um pouco e tenta de novo
         await espera(3000);
         ok = (await pedirAoPJe('abrirTarefa', { nome: t.nome }, { primeira: true, ms: 2000 })).some((x) => x.tipo === 'ok');
       }
@@ -217,9 +222,8 @@ async function lerTarefas() {
       }
       await lerPaginas(botao, prefixo, todos, t.nome.replace(/\s+/g, ' '));
       if (todos.size === antes) falhas.push(t.nome);
-      await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 });
-      await espera(3000);
     }
+    await voltarParaLista(abaP.id, urlPainel);
   } finally {
     botao.disabled = false;
     botao.textContent = 'Ler processos das tarefas marcadas';
@@ -349,6 +353,7 @@ function abrirLote(de) {
   $('#loteResultado').innerHTML = '';
   $('#loteProgresso').textContent = '';
   $('#caixaLote').hidden = false;
+  renderCaminho();
   window.scrollTo(0, 0);
 }
 
@@ -745,8 +750,7 @@ async function liberarJanelasDoPJe() {
 
 /** Devolve a aba do PJe à lista de onde saiu (sem travar se o histórico não responder). */
 async function voltarParaLista(tabId, urlAntes) {
-  await comLimite(chrome.scripting.executeScript({ target: { tabId }, func: () => history.back() }).catch(() => {}), 4000);
-  await espera(3500);
+  // Não usa o "voltar" do navegador: no PJe novo ele leva a uma tela vazia. Recoloca o endereço da lista.
   const agora = (await chrome.tabs.get(tabId).catch(() => ({}))).url;
   if (urlAntes && agora !== urlAntes) {
     await comLimite(chrome.tabs.update(tabId, { url: urlAntes }).catch(() => {}), 5000);
@@ -754,6 +758,175 @@ async function voltarParaLista(tabId, urlAntes) {
     await espera(2500);
   }
   await injetarNaAba(tabId);
+}
+
+// ---------------- CAMINHO ENSINADO (grava os cliques do usuário e repete) ----------------
+const G = { gravando: false };
+
+function rotuloPasso(p) {
+  const d = p.d;
+  const nome = (d.title || d.aria || (d.texto && d.texto.length <= 50 ? d.texto : '') || (d.icone ? 'ícone ' + d.icone.split(' ').filter((c) => /icon|fa-|mat/.test(c) || c.length < 20).slice(-1)[0] : '') || d.tag.toLowerCase()).replace(/<CNJ>/g, 'nº do processo');
+  const onde = p.ctx === 0 ? 'Na tela do PJe' : `Na janela ${p.ctx}`;
+  const efeito = { novaAba: '→ abre uma janela nova', mesmaAba: '→ muda a tela', download: '→ começa o download', nada: '' }[p.efeito] || '';
+  return `${onde}: clicar em “${nome}”${d.noNumero ? ' (no número do processo)' : d.naLinha && p.ctx === 0 ? ' na linha do processo' : ''} ${efeito}`;
+}
+
+function renderCaminho() {
+  const passos = G.gravando ? G.passos : (E.caminho ? E.caminho.passos : []);
+  $('#caminhoPassos').innerHTML = passos.map((p, i) => `<li>${esc(rotuloPasso(p))}${G.gravando ? '' : ` <button class="mini" data-acao="tirarPasso" data-i="${i}" title="Tirar este passo">×</button>`}</li>`).join('');
+  $('#botaoGravar').hidden = G.gravando;
+  $('#botaoConcluirCaminho').hidden = !G.gravando;
+  $('#botaoApagarCaminho').hidden = G.gravando || !E.caminho;
+  $('#caminhoStatus').textContent = G.gravando ? `gravando… ${passos.length} clique(s)` : E.caminho ? `pronto (${E.caminho.passos.length} passos) — o lote vai repetir estes cliques` : 'nenhum: a extensão tenta sozinha';
+}
+
+async function ensinarCaminho() {
+  const pje = await abaPJe().catch(() => null);
+  if (!pje) return aviso('Abra o PJe na lista de processos (Painel do usuário ou uma tarefa) e tente de novo.', true);
+  Object.assign(G, { gravando: true, passos: [], eventos: [], abas: new Map([[pje.id, 0]]), numero: '', listaUrl: pje.url, abaLista: pje.id });
+  await chrome.storage.local.set({ gravandoCaminho: true });
+  await injetarNaAba(pje.id);
+  await chrome.storage.local.set({ gravandoCaminho: true }); // reavisa os quadros recém-injetados
+  G.ouv = {
+    msg: (msg, sender) => {
+      if (!G.gravando || msg?.origem !== 'pje' || msg.tipo !== 'clique' || msg.req !== 'gravacao') return;
+      const tabId = sender.tab && sender.tab.id;
+      if (!G.abas.has(tabId)) G.abas.set(tabId, G.abas.size);
+      if (!G.numero && msg.numero) G.numero = msg.numero;
+      G.passos.push({ ctx: G.abas.get(tabId), d: msg.d, momento: msg.momento || Date.now(), efeito: 'nada' });
+      renderCaminho();
+    },
+    criada: (tab) => { if (!G.gravando) return; G.abas.set(tab.id, G.abas.size); G.eventos.push({ tipo: 'novaAba', t: Date.now(), ctx: G.abas.get(tab.id) }); },
+    atualizada: (tabId, ch) => { if (G.gravando && ch.url && G.abas.has(tabId)) G.eventos.push({ tipo: 'mesmaAba', t: Date.now(), ctx: G.abas.get(tabId) }); },
+    download: () => { if (G.gravando) G.eventos.push({ tipo: 'download', t: Date.now() }); },
+  };
+  chrome.runtime.onMessage.addListener(G.ouv.msg);
+  chrome.tabs.onCreated.addListener(G.ouv.criada);
+  chrome.tabs.onUpdated.addListener(G.ouv.atualizada);
+  chrome.downloads.onCreated.addListener(G.ouv.download);
+  renderCaminho();
+  aviso('Gravando. No PJe, com UM processo da lista: clique para abrir os autos (e, se quiser o PDF completo, clique no download até o arquivo começar a baixar). Depois volte aqui e clique em Concluir.', false, 20000);
+}
+
+/** Liga cada clique ao que aconteceu depois dele (janela nova, mudança de tela, download). */
+function efeitosDaGravacao() {
+  const ps = G.passos;
+  for (let i = 0; i < ps.length; i++) {
+    const ini = ps[i].momento - 300, fim = i + 1 < ps.length ? ps[i + 1].momento - 300 : ps[i].momento + 20000;
+    const ev = G.eventos.filter((e) => e.t >= ini && e.t < fim);
+    const nova = ev.find((e) => e.tipo === 'novaAba');
+    if (ev.some((e) => e.tipo === 'download')) ps[i].efeito = 'download';
+    else if (nova) { ps[i].efeito = 'novaAba'; ps[i].novaCtx = nova.ctx; }
+    else if (ev.some((e) => e.tipo === 'mesmaAba' && e.ctx === ps[i].ctx)) ps[i].efeito = 'mesmaAba';
+  }
+  // cliques repetidos no mesmo lugar sem efeito (duplo clique, foco) não precisam ser repetidos
+  return ps.filter((p, i) => !(i > 0 && p.efeito === 'nada' && JSON.stringify(p.d) === JSON.stringify(ps[i - 1].d) && p.ctx === ps[i - 1].ctx));
+}
+
+async function concluirCaminho() {
+  if (!G.gravando) return;
+  await espera(800);
+  G.gravando = false;
+  await chrome.storage.local.set({ gravandoCaminho: false });
+  chrome.runtime.onMessage.removeListener(G.ouv.msg);
+  chrome.tabs.onCreated.removeListener(G.ouv.criada);
+  chrome.tabs.onUpdated.removeListener(G.ouv.atualizada);
+  chrome.downloads.onCreated.removeListener(G.ouv.download);
+  const passos = efeitosDaGravacao().map(({ ctx, d, efeito, novaCtx }) => ({ ctx, d, efeito, novaCtx }));
+  if (!passos.length) { renderCaminho(); return aviso('Não gravei nenhum clique no PJe. Clique em Ensinar o caminho e faça os cliques na página do PJe (não neste painel).', true, 10000); }
+  E.caminho = { passos, criadoEm: new Date().toISOString(), versao: chrome.runtime.getManifest().version };
+  await chrome.storage.local.set({ caminhoLote: E.caminho });
+  renderCaminho();
+  const avisos = [];
+  if (!passos[0].d.naLinha) avisos.push('o 1º clique não foi na linha de um processo da lista — comece clicando no processo (ou no ícone dele) na lista');
+  if (passos.some((p) => p.ctx > 0 && ![...passos].some((q) => q.novaCtx === p.ctx))) avisos.push('houve clique numa janela que não foi aberta durante a gravação');
+  // arquivo para o suporte calibrar (sem nomes; número do processo mascarado)
+  const telas = [];
+  for (const [tabId, ctx] of G.abas) {
+    const r = await pedirAoPJe('diagnostico', {}, { tabId, ms: 2000 }).catch(() => []);
+    for (const x of r) telas.push(`===== janela ${ctx} · ${x.frame ? 'QUADRO' : 'PÁGINA'} ${x.url}\n${x.estrutura}`);
+  }
+  await baixarArquivo(`EMES GAB ${E.caminho.versao} · caminho ensinado\n\n${passos.map((p, i) => `${i + 1}. ${rotuloPasso(p)}\n   ${JSON.stringify(p.d)}`).join('\n')}\n\n${telas.join('\n\n')}`, `${nomeSeguro(E.config.pasta)}/caminho-ensinado ${hojeISO()}.txt`);
+  aviso(`Caminho gravado com ${passos.length} passos.` + (avisos.length ? ' Atenção: ' + avisos.join('; ') + '.' : ' Agora clique em Iniciar para repetir em todos os processos.'), !!avisos.length, 14000);
+}
+
+async function apagarCaminho() {
+  E.caminho = null;
+  await chrome.storage.local.remove('caminhoLote');
+  renderCaminho();
+}
+
+function esperarDownloadNovo(ms) {
+  return new Promise((ok) => {
+    const t = setTimeout(() => { chrome.downloads.onCreated.removeListener(f); ok(null); }, ms);
+    function f(item) { clearTimeout(t); chrome.downloads.onCreated.removeListener(f); ok(item); }
+    chrome.downloads.onCreated.addListener(f);
+  });
+}
+
+/** Repete o caminho ensinado para um processo. */
+async function repetirCaminho(it, modo, abaPJeId) {
+  const passos = E.caminho.passos;
+  const urlLista = (await chrome.tabs.get(abaPJeId).catch(() => ({}))).url;
+  const ctxAba = new Map([[0, abaPJeId]]);
+  const abertas = [];
+  let ultima = abaPJeId, baixou = false;
+  logLote(`— ${mascNum(it.numero)} · caminho ensinado (${passos.length} passos) · ${mascUrl(urlLista)}`);
+  try {
+    for (let k = 0; k < passos.length; k++) {
+      if (E.lote.parar) return { ok: false, msg: 'interrompido' };
+      const p = passos[k];
+      const tabId = ctxAba.get(p.ctx);
+      if (!tabId) return { ok: false, msg: `passo ${k + 1}: a janela ${p.ctx} não abriu` };
+      progLote(`${E.lote.rotulo} · passo ${k + 1}/${passos.length}`);
+      await injetarNaAba(tabId);
+      const urlAntes = (await chrome.tabs.get(tabId).catch(() => ({}))).url;
+      const novaAba = p.efeito === 'novaAba' ? esperarNovaAba(25000) : null;
+      let dl = null;
+      if (p.efeito === 'download') {
+        await chrome.runtime.sendMessage({ alvo: 'bg', acao: 'esperarDownload', numero: it.numero, pasta: E.config.pasta, data: hojeISO() });
+        dl = esperarDownloadNovo(180000);
+      }
+      let clicou = false;
+      for (let t = 0; t < 10 && !clicou && !E.lote.parar; t++) {
+        let r = await pedirAoPJe('repetirClique', { passo: p.d, numero: it.numero, exigirQuadro: true }, { tabId, primeira: true, ms: 4000 });
+        if (!r.some((x) => x.tipo === 'ok') && t >= 2) r = await pedirAoPJe('repetirClique', { passo: p.d, numero: it.numero, exigirQuadro: false }, { tabId, primeira: true, ms: 4000 });
+        clicou = r.some((x) => x.tipo === 'ok');
+        if (!clicou) { await espera(1500); await injetarNaAba(tabId); }
+      }
+      logLote(`passo ${k + 1} (${rotuloPasso(p)}): ${clicou ? 'cliquei' : 'não achei onde clicar'}`);
+      if (!clicou) {
+        if (novaAba) novaAba.then((t) => t && chrome.tabs.remove(t.id).catch(() => {}));
+        await resumoAba(tabId, `passo ${k + 1}`);
+        return { ok: false, msg: `passo ${k + 1}: não achei onde clicar (“${rotuloPasso(p)}”)` };
+      }
+      if (p.efeito === 'novaAba') {
+        const t = await novaAba;
+        if (!t) return { ok: false, msg: `passo ${k + 1}: o PJe não abriu a janela (pop-up bloqueado?)` };
+        ctxAba.set(p.novaCtx, t.id); abertas.push(t.id); ultima = t.id;
+        await prepararAbaAberta(t.id);
+      } else if (p.efeito === 'mesmaAba') {
+        for (let i = 0; i < 30; i++) { await espera(500); if ((await chrome.tabs.get(tabId).catch(() => ({}))).url !== urlAntes) break; }
+        await prepararAbaAberta(tabId); ultima = tabId;
+      } else if (p.efeito === 'download') {
+        progLote(`${E.lote.rotulo} · esperando o PJe gerar o PDF...`);
+        const item = await comLimite(dl, 185000, null);
+        logLote(`download: ${item ? 'começou' : 'não começou'}`);
+        if (!item) return { ok: false, msg: `passo ${k + 1}: o download não começou (o PJe pode estar gerando o PDF; tente de novo mais tarde)` };
+        baixou = true;
+        await espera(3000);
+      } else {
+        await espera(2000);
+        ultima = tabId;
+      }
+    }
+    if (baixou) return { ok: true, msg: 'PDF baixado pelo caminho ensinado' };
+    // O caminho terminou nos autos: baixa as peças daqui.
+    return await processarAutos(ultima, it, modo, 1);
+  } finally {
+    for (const id of abertas) chrome.tabs.remove(id).catch(() => {});
+    if ((await chrome.tabs.get(abaPJeId).catch(() => ({}))).url !== urlLista) await voltarParaLista(abaPJeId, urlLista);
+  }
 }
 
 /** Baixa as peças de todos os autos que o usuário deixou abertos em abas/janelas do PJe. */
@@ -813,7 +986,7 @@ async function iniciarLote() {
   const registrar = (it, r) => { feitos++; r.ok ? ok++ : falhas++; resultadoLote(it.numero, r.ok, r.msg); };
   try {
     // 1) processos com link direto para os autos
-    for (const it of pendentes.filter((i) => i.link)) {
+    for (const it of pendentes.filter((i) => i.link && !E.caminho)) {
       if (E.lote.parar) break;
       E.lote.rotulo = `${conta()} ${it.numero}`;
       progLote(E.lote.rotulo + ' · abrindo os autos...');
@@ -823,7 +996,7 @@ async function iniciarLote() {
       finally { chrome.tabs.remove(tab.id).catch(() => {}); }
     }
     // 2) sem link: abre pela lista do PJe (tarefa a tarefa)
-    const semLink = pendentes.filter((i) => !i.link);
+    const semLink = pendentes.filter((i) => !i.link || E.caminho);
     if (semLink.length && !E.lote.parar) {
       await prepararAbaPJe();
       const abaId = (await abaPJe()).id;
@@ -832,12 +1005,19 @@ async function iniciarLote() {
       const visiveis = async () => (await pedirAoPJe('numerosVisiveis', {}, { ms: 1200 })).flatMap((x) => x.numeros || []);
       const naoAchados = new Map();
       // Abre a tarefa (se preciso), percorre as páginas e baixa os processos de "falta" que aparecerem.
+      const urlPainel = (await chrome.tabs.get(abaId).catch(() => ({}))).url;
       const varrerTarefa = async (tarefa, falta) => {
         let abriuTarefa = false;
+        await voltarParaLista(abaId, urlPainel);
         if (!(await visiveis()).some((n) => falta.has(n)) && tarefa) {
           progLote(`Abrindo a tarefa ${tarefa}...`);
           let r = await pedirAoPJe('abrirTarefa', { nome: tarefa }, { primeira: true, ms: 2000 });
-          if (!r.some((x) => x.tipo === 'ok')) { await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 }); await espera(3000); r = await pedirAoPJe('abrirTarefa', { nome: tarefa }, { primeira: true, ms: 2000 }); }
+          if (!r.some((x) => x.tipo === 'ok')) {
+            // a lista de tarefas não está à vista: vai ao Painel de tarefas (endereço guardado na leitura)
+            const painel = E.urlPainel || (await chrome.storage.local.get('urlPainelPJe')).urlPainelPJe;
+            if (painel) await voltarParaLista(abaId, painel); else await espera(3000);
+            r = await pedirAoPJe('abrirTarefa', { nome: tarefa }, { primeira: true, ms: 2000 });
+          }
           abriuTarefa = r.some((x) => x.tipo === 'ok');
           if (!abriuTarefa) return;
           for (let i = 0; i < 8; i++) { await espera(1500); if ((await visiveis()).some((n) => falta.has(n))) break; }
@@ -851,7 +1031,7 @@ async function iniciarLote() {
             E.lote.rotulo = `${conta()} ${n}`;
             progLote(E.lote.rotulo + ' · abrindo os autos...');
             const urlLista = (await chrome.tabs.get(abaId).catch(() => ({}))).url;
-            try { registrar(it, await comLimite(capturarEProcessar(it, modo, abaId), 300000, { ok: false, msg: E.lote.parar ? 'interrompido' : 'o PJe não respondeu em 5 minutos' })); } catch (e) { registrar(it, { ok: false, msg: e.message }); }
+            try { registrar(it, await comLimite(E.caminho ? repetirCaminho(it, modo, abaId) : capturarEProcessar(it, modo, abaId), 300000, { ok: false, msg: E.lote.parar ? 'interrompido' : 'o PJe não respondeu em 5 minutos' })); } catch (e) { registrar(it, { ok: false, msg: e.message }); }
             falta.delete(n);
             if (urlLista && (await chrome.tabs.get(abaId).catch(() => ({}))).url !== urlLista) await voltarParaLista(abaId, urlLista);
             await espera(800);
@@ -861,7 +1041,7 @@ async function iniciarLote() {
           if (!prox.some((x) => x.tipo === 'ok')) break;
           await espera(2500);
         }
-        if (abriuTarefa) { await pedirAoPJe('voltar', {}, { primeira: true, ms: 1500 }); await espera(3000); }
+        if (abriuTarefa) await voltarParaLista(abaId, urlPainel);
       };
       for (const [tarefa, grupo] of porTarefa) {
         if (E.lote.parar) break;
@@ -1564,6 +1744,10 @@ const ACOES = {
   abrirLote: (el) => abrirLote(el.dataset.de),
   iniciarLote,
   loteAbas: () => loteDasAbas(),
+  gravarCaminho: () => ensinarCaminho(),
+  concluirCaminho: () => concluirCaminho(),
+  apagarCaminho: () => { if (confirm('Apagar o caminho ensinado?')) apagarCaminho(); },
+  tirarPasso: (el) => { E.caminho.passos.splice(Number(el.dataset.i), 1); if (!E.caminho.passos.length) apagarCaminho(); else { chrome.storage.local.set({ caminhoLote: E.caminho }); renderCaminho(); } },
   pararLote: () => { if (E.lote) E.lote.parar = true; progLote('Parando depois do processo atual...'); },
   fecharLote: () => { if ($('#botaoLote').disabled) return aviso('Clique em Parar antes de fechar.', true); $('#caixaLote').hidden = true; },
   exportarTriagem: () => baixarArquivo(exportarCSV(E.triagem), `${nomeSeguro(E.config.pasta)}/${hojeISO()}/triagem ${hojeISO()}.csv`, 'text/csv'),
